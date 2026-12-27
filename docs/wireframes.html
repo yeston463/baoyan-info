@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>保研信息网 · 页面走查稿 0.1</title>
+<style>
+  :root {
+    color-scheme:light dark;
+    --desk:#edf1f3; --paper:#fff; --soft:#f5f8f9; --line:#dbe3e7; --ink:#152b38; --sub:#50636e;
+    --accent:#116858; --faint:#e5f4ef; --warn:#99400c; --pale:#fef2e5; --on:#fff;
+  }
+  @media (prefers-color-scheme:dark) {
+    :root { --desk:#111a20; --paper:#19252d; --soft:#202f38; --line:#374955; --ink:#edf5f6; --sub:#b6c6cd;
+      --accent:#7ddcc4; --faint:#183e37; --warn:#ffbb8d; --pale:#432f23; --on:#102921; }
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--desk); color:var(--ink); font:15px/1.65 system-ui,'Microsoft YaHei',sans-serif; font-variant-numeric:tabular-nums }
+  main,header { width:min(1160px,94%); margin:auto }
+  header { padding:24px 0 20px }
+  h1,h2,h3,p,ul,figure,dl,dd { margin:0 }
+  h1 { font-size:18px } h2 { font-size:24px; line-height:1.4 } h3 { font-size:17px; line-height:1.5 }
+  p+p { margin-top:8px }
+  a { text-decoration:none; color:var(--accent); font-weight:600 }
+  a:hover { text-decoration:underline; text-underline-offset:4px }
+  a:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+  small,.sub,dt { color:var(--sub); font-size:14px }
+  .row,nav,.actions,.left { display:flex; flex-wrap:wrap; align-items:center; gap:12px }
+  .row { justify-content:space-between }
+  nav { gap:4px; border-bottom:1px solid var(--line); margin-top:12px }
+  nav a { padding:9px 14px; color:var(--sub); font-size:14px; border-bottom:3px solid transparent }
+  nav a:hover,body:not(:has(.page:target)) nav a:first-child,
+  body:has(#search:target) a[href="#search"].tab,body:has(#detail:target) a[href="#detail"].tab,
+  body:has(#login:target) a[href="#login"].tab,body:has(#list:target) a[href="#list"].tab,
+  body:has(#month:target) a[href="#month"].tab,body:has(#mobile:target) a[href="#mobile"].tab,
+  body:has(#admin:target) a[href="#admin"].tab,body:has(#coverage:target) a[href="#coverage"].tab { color:var(--accent); border-color:var(--accent); text-decoration:none }
+  .page { display:none; scroll-margin-top:260px; padding-bottom:40px }
+  .page:target,body:not(:has(.page:target)) #search { display:block }
+  .frame { background:var(--paper); border:1px solid var(--line); border-radius:12px; overflow:hidden }
+  .bar { padding:16px 3.6%; border-bottom:1px solid var(--line); font-size:14px }
+  .brand { font-size:19px; font-weight:800; letter-spacing:.035em; display:flex; align-items:center; gap:10px }
+  .brand::before { content:''; width:6px; height:19px; background:var(--accent); border-radius:2px }
+  .menu { gap:28px } .menu a { color:var(--sub); font-weight:500 } .current,.menu .current { font-weight:700; color:var(--accent) }
+  .pad { padding:26px 3.6% }
+  .stack>*+* { margin-top:18px }
+  .chip,.tag { font-size:13px; padding:3px 8px; border-radius:5px; background:var(--soft); color:var(--sub); white-space:nowrap }
+  .tag { background:var(--faint); color:var(--accent); font-weight:600 }
+  .btn,.action { border:1px solid var(--line); padding:8px 16px; border-radius:6px; font-size:14px; font-weight:600; white-space:nowrap }
+  .action { background:var(--accent); color:var(--on); border-color:var(--accent) }
+  .actions { gap:8px }
+  .input { padding:9px 13px; background:var(--paper); border:1px solid var(--line); border-radius:6px; flex:1; min-width:125px }
+  .filter { padding:18px 3.6%; background:var(--soft); border-bottom:1px solid var(--line) }
+  .filter .input { border-color:var(--accent) } .filter .btn { background:var(--paper) }
+  .tabs { border-bottom:1px solid var(--line); gap:22px; font-size:14px; color:var(--sub) }
+  .tabs>* { padding-bottom:10px } .tabs .current { box-shadow:0 2px var(--accent) }
+  .result { display:grid; grid-template-columns:1fr 160px 112px; align-items:center; gap:20px; padding:19px 0; border-bottom:1px solid var(--line) }
+  .result:last-child { border:0; padding-bottom:0 }
+  .result h3 { margin-bottom:5px } .result h3 a { color:var(--ink) }
+  .deadline { font-size:17px; font-weight:650 } .urgent { color:var(--warn) }
+  .end { justify-self:end } .result small { display:block }
+  .note { display:grid; grid-template-columns:95px 1fr auto; gap:18px; align-items:start; padding:19px 4px; color:var(--sub); font-size:14px }
+  .note b { color:var(--ink) } .note a { white-space:nowrap }
+  .cols { display:grid; grid-template-columns:1.65fr 1fr; gap:34px }
+  .side,.message,.alert { background:var(--soft); border-radius:8px; padding:20px }
+  .message { background:var(--faint) } .alert { background:var(--pale) }
+  .message strong { color:var(--accent) } .alert strong { color:var(--warn) }
+  .big { font-size:25px; line-height:1.4; font-weight:700; margin:4px 0 }
+  dl { display:grid; grid-template-columns:88px 1fr; gap:14px; padding:20px 0; border-top:1px solid var(--line) }
+  .center { padding:36px 16px; background:var(--soft) }
+  .dialog { width:min(435px,100%); padding:28px; margin:auto }
+  .dialog .action { display:block; text-align:center }
+  .code { letter-spacing:.24em; font-size:18px }
+  .calendar { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center }
+  .calendar>* { padding:7px 0; border-radius:5px }
+  .calendar span { background:var(--soft); min-height:52px }
+  .calendar .today { border:1px solid var(--accent); color:var(--accent) }
+  .calendar .selected { color:var(--on); background:var(--accent); font-weight:bold }
+  .calendar em { font-size:12px; display:block; font-style:normal }
+  .phones { display:flex; align-items:flex-start; gap:36px; justify-content:center; flex-wrap:wrap }
+  .phone { width:min(365px,100%); border-radius:18px; padding:22px; border:3px solid var(--line) }
+  .phone hr { border:0; border-top:1px solid var(--line) }
+  .phone .tabs { justify-content:space-between; gap:6px }
+  .compare { display:grid; grid-template-columns:repeat(2,1fr); gap:15px }
+  .compare h3 { margin:8px 0 }
+  @media (max-width:760px) {
+    body { font-size:14px } h2 { font-size:21px } h3 { font-size:16px }
+    header { padding:14px 0 } nav a { padding:6px 8px } .menu { gap:16px; order:3; width:100% }
+    .result { grid-template-columns:1fr auto; gap:10px } .result>div:first-child { grid-column:1/-1 }
+    .cols,.compare { grid-template-columns:1fr; gap:20px } .note { grid-template-columns:1fr; gap:8px }
+    .bar,.pad,.filter { padding:16px } .btn,.action { padding:7px 11px } .tabs { gap:14px }
+    dl { grid-template-columns:65px 1fr } .dialog { padding:18px } .center { padding:20px 8px }
+    .calendar span { min-height:42px } .calendar em { font-size:10px } .phones { gap:12px }
+    .calendar>* { padding:4px 0 } .page { scroll-margin-top:340px }
+  }
+  @media print {
+    :root { color-scheme:light; --desk:white; --paper:white; --ink:#172831; --sub:#334752; --accent:#115d50; --on:#fff }
+    body { print-color-adjust:exact } nav { display:none } .page { display:block; break-after:page }
+    .note a { display:none } .phone { width:44% } .phones { gap:10px } .frame { break-inside:avoid }
+  }
+</style>
+<body>
+<header>
+  <div class="row"><h1>保研信息网　/　页面走查稿 0.1</h1><small>静态草图 · 院校与数据均为虚构 · 点序号切换画面</small></div>
+  <nav aria-label="评审场景">
+    <a class="tab" href="#search">01　查通知</a><a class="tab" href="#detail">02　看详情</a>
+    <a class="tab" href="#login">03　邮箱登录</a><a class="tab" href="#list">04　申请与延期</a>
+    <a class="tab" href="#month">05　截止日历</a><a class="tab" href="#mobile">06　手机端</a><a class="tab" href="#admin">07　运营复核</a><a class="tab" href="#coverage">08　院校覆盖</a>
+  </nav>
+</header>
+<main>
+  <section class="page" id="search">
+    <div class="frame">
+      <div class="bar row"><b class="brand">保研信息网</b><div class="menu left"><span class="current">通知</span><a href="#month">截止日历</a><a href="#list">我的申请</a></div><a href="#login">登录</a></div>
+      <div class="filter stack">
+        <div class="row"><h2>查保研通知</h2><small><a href="#coverage">院校覆盖范围</a>　 /　 2027 年 6 月 7 日　10:00</small></div>
+        <div class="actions"><div class="input">计算机</div><span class="action">搜索</span></div>
+        <div class="actions"><span class="btn">院校与校区 ﹀</span><span class="btn">学科专业 ﹀</span><span class="btn">2028 级 ﹀</span><span class="btn">未结束 ﹀</span><span class="btn">更多筛选 ﹀</span><small>清空条件</small></div>
+      </div>
+      <div class="pad">
+        <div class="row"><div class="left tabs"><b class="current">全部 3</b><span>夏令营</span><span>预推免</span><span>正式推免</span><span>其他</span></div><small>默认排序 ﹀</small></div>
+        <div class="result">
+          <div><h3><a href="#detail">云岫大学计算机学院优秀大学生夏令营</a></h3><div class="left"><span class="tag">报名中</span><small>云岫大学 · 主校区　 /　 计算机学院　 /　 夏令营</small><a href="#detail">查看详情</a></div></div>
+          <div><div class="deadline urgent">06-08　17:00</div><small>明天截止</small></div><span class="btn end">收藏</span>
+        </div>
+        <div class="result">
+          <div><h3>松汀理工大学数据科学学院夏令营招募</h3><div class="left"><span class="tag">报名中</span><small>松汀理工大学 · 南校区　 /　 数据科学学院　 /　 计算机方向</small></div></div>
+          <div><div class="deadline">06-10</div><small>截止时刻未注明</small></div><span class="btn end">收藏</span>
+        </div>
+        <div class="result">
+          <div><h3>溪原大学计算机系推免生预报名</h3><div class="left"><span class="chip">余量待确认</span><small>溪原大学 · 西校区　 /　 计算机系　 /　 预推免</small></div></div>
+          <div><div class="deadline">招满即止</div><small>未指定日期</small></div><span class="btn end">收藏</span>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>01 / 找机会</b><span>同一组搜索结果里，学生能否一眼分清精确截止、只有日期、招满即止？点击第一条标题或“查看详情”继续。</span><a href="#detail">下一步：看详情 →</a></div>
+  </section>
+  <section class="page" id="detail">
+    <div class="frame">
+      <div class="bar row"><b class="brand">保研信息网</b><a href="#search">← 返回“计算机”的 3 条结果</a></div>
+      <div class="pad stack">
+        <div class="left"><span class="tag">报名中</span><small>2028 级　/　夏令营　/　云岫大学 · 主校区</small></div>
+        <h2>云岫大学计算机学院优秀大学生夏令营</h2>
+        <div class="cols">
+          <div class="stack">
+            <dl>
+              <dt>招生范围</dt><dd>计算机科学与技术、软件工程及相关专业，面向 2028 届本科毕业生。</dd>
+              <dt>报名材料</dt><dd>申请表、本科成绩单、专业排名证明、个人陈述。按学院要求合并上传。</dd>
+              <dt>材料补交</dt><dd>6 月 9 日 12:00 前，仅限已完成网上报名的学生。</dd>
+              <dt>考核安排</dt><dd>6 月 15 日线上考核，具体场次另行通知。</dd>
+            </dl>
+            <div class="side"><b>来源：云岫大学计算机学院 · 招生信息</b><p class="sub">6 月 1 日发布，6 月 7 日 09:45 核对</p><p class="current">查看官方原文 ↗　　　<span class="sub">信息有误？</span></p></div>
+          </div>
+          <div class="side stack">
+            <div><small>网上报名截止 · 北京时间</small><div class="big urgent">6 月 8 日 17:00</div><p>明天截止</p></div>
+            <p class="sub">开放报名：6 月 1 日 09:00</p>
+            <div class="actions"><span class="action">去官网报名 ↗</span><span class="btn">收藏</span></div>
+            <p><a href="#login">＋ 加入申请清单</a></p>
+            <small>清单用来跟进进度。请到学校官网提交申请。</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>02 / 核对</b><span>网报、补交材料和考核分别列出。官网链接在正式版可直接访问；走查稿从“加入申请清单”进入登录。</span><a href="#login">下一步：加入清单 →</a></div>
+  </section>
+  <section class="page" id="login">
+    <div class="frame">
+      <div class="bar row"><b class="brand">保研信息网</b><a href="#detail">取消，返回通知</a></div>
+      <div class="center">
+        <div class="dialog frame stack">
+          <h2>登录后加入申请清单</h2>
+          <p class="sub">将保存：云岫大学计算机学院夏令营</p>
+          <div><b>邮箱</b><div class="input">student@example.com</div></div>
+          <div><b>邮箱验证码</b><div class="row"><div class="input code">• • • • • •</div><small>45 秒后重发</small></div></div>
+          <a class="action" href="#list">验证并加入清单</a>
+          <p class="sub">首次验证后自动创建账号。邮件提醒可在清单中另行开启。</p>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>03 / 登录</b><span>验证成功只执行一次加入操作。此处展示的是填好验证码的画面，走查不会发送邮件或保存信息。</span><a href="#list">下一步：查看延期 →</a></div>
+  </section>
+  <section class="page" id="list">
+    <div class="frame">
+      <div class="bar row"><b class="brand">保研信息网</b><div class="menu left"><a href="#search">通知</a><a href="#month">截止日历</a><span class="current">我的申请</span></div><small>个人设置</small></div>
+      <div class="pad stack">
+        <div class="row"><h2>我的申请</h2><small>2027 年 6 月 7 日　11:30</small></div>
+        <div class="left tabs"><b class="current">申请清单 1</b><span>收藏 0</span><span>消息 1</span><span>提醒设置</span></div>
+        <div class="message"><div class="row"><strong>云岫大学计算机学院延长了报名时间</strong><small>刚刚</small></div>
+          <p>截止时间从 <s>6 月 8 日 17:00</s> 改为 <b>6 月 11 日 17:00</b>。日历和提醒已更新。</p><p class="sub">来源：学院延期公告　 /　 查看原文 ↗</p>
+        </div>
+        <div class="cols">
+          <div class="stack"><h3>云岫大学计算机学院优秀大学生夏令营</h3>
+            <div class="actions"><span class="tag">报名中</span><span>6 月 11 日 17:00 截止</span></div>
+            <div class="left"><span>进度</span><span class="btn">准备中 ﹀</span><span>结果</span><span class="btn">未出结果 ﹀</span></div>
+            <p class="sub">私人备注：还需准备排名证明。</p>
+          </div>
+          <div class="side stack"><div class="row"><h3>报名提醒</h3><a href="#month">看日历 →</a></div>
+            <p>6 月 8 日 09:00　<small>提前 3 天</small></p><p>6 月 10 日 09:00　<small>提前 1 天</small></p>
+            <p class="sub">站内已开 · 邮件已订阅　 /　 修改</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>04 / 改期</b><span>假设学生已主动开启邮件，随后学院发布了明确延期公告。旧时间保留用于核对，申请进度保持“准备中”。</span><a href="#month">下一步：看日历 →</a></div>
+  </section>
+  <section class="page" id="month">
+    <div class="frame">
+      <div class="bar row"><b class="brand">保研信息网</b><div class="menu left"><a href="#search">通知</a><span class="current">截止日历</span><a href="#list">我的申请</a></div><small>个人设置</small></div>
+      <div class="pad stack">
+        <div class="row"><h2>报名截止日历</h2><div class="left tabs"><span>全部通知</span><b class="current">我的清单</b></div></div>
+        <div class="cols">
+          <div class="stack">
+            <div class="row"><h3>2027 年 6 月</h3><span class="sub">‹　 上月　　 今天　　 下月　 ›</span></div>
+            <div class="calendar">
+              <small>一</small><small>二</small><small>三</small><small>四</small><small>五</small><small>六</small><small>日</small>
+              <i></i><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+              <span class="today">7<em>今天</em></span><span>8</span><span>9</span><span>10</span><span class="selected">11<em>1 项</em></span><span>12</span><span>13</span>
+              <span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
+              <span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span>
+              <span>28</span><span>29</span><span>30</span>
+            </div>
+          </div>
+          <div class="side stack"><h3>6 月 11 日　星期五</h3><p class="sub">当天有 1 项报名截止</p>
+            <div class="big">17:00</div><h3>云岫大学计算机学院优秀大学生夏令营</h3>
+            <div class="left"><span class="tag">已延期</span><small>准备中</small></div><p><a href="#list">查看申请记录 →</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>05 / 排期</b><span>截止已从 8 日移至 11 日。8 日的邮件是提前提醒，不算当天截止，9 日补交材料也不计入报名截止。</span><a href="#mobile">下一步：手机端 →</a></div>
+  </section>
+  <section class="page" id="mobile">
+    <div class="phones">
+      <div class="frame phone stack">
+        <div class="row"><b class="brand">保研信息网</b><small>已登录</small></div>
+        <div class="left tabs"><b class="current">通知</b><span>截止日历</span><span>我的申请</span></div>
+        <div class="actions"><div class="input">计算机</div><span class="btn">筛选 2</span></div>
+        <div class="left"><span class="tag">2028 级 ×</span><span class="tag">未结束 ×</span><small>清空</small></div>
+        <div><small>松汀理工大学 · 南校区</small><h3>数据科学学院夏令营招募</h3></div>
+        <div class="row"><b>6 月 10 日截止</b><span class="tag">报名中</span></div><small>截止时刻未注明</small><hr>
+        <div><small>云岫大学 · 主校区</small><h3>计算机学院优秀大学生夏令营</h3></div>
+        <div class="row"><b>6 月 11 日 17:00</b><span class="tag">报名中</span></div><p class="current">已延期 · 已加入清单</p>
+      </div>
+      <div class="frame phone stack">
+        <small>‹　返回通知</small><h2>云岫大学计算机学院优秀大学生夏令营</h2>
+        <div class="message"><strong>报名已延期</strong><p><s>6 月 8 日 17:00</s></p><h3>6 月 11 日 17:00 截止</h3></div>
+        <div><b>招生范围</b><p>计算机科学与技术、软件工程及相关专业，面向 2028 届本科毕业生。</p></div>
+        <div><b>报名材料</b><p>申请表、成绩单、排名证明、个人陈述。</p></div>
+        <p class="current">查看官方原文 ↗</p><hr>
+        <div class="actions"><span class="action">去官网报名 ↗</span><a href="#list" class="btn">查看申请</a></div>
+      </div>
+    </div>
+    <div class="note"><b>06 / 手机</b><span>改期后的两个画面。筛选条件收起，已选条件可见，院系、截止时间和变更提示优先。报名跳转与个人清单分开。</span><a href="#admin">下一步：运营复核 →</a></div>
+  </section>
+  <section class="page" id="admin">
+    <div class="frame">
+      <div class="bar row"><b class="brand">保研信息网 · 运营</b><div class="menu left"><span>来源与覆盖</span><span class="current">审核队列</span><span>通知管理</span><span>运行记录</span></div></div>
+      <div class="pad stack">
+        <div class="row"><h2>核对延期适用批次</h2><small>溪原大学 · 西校区 · 工程学院</small></div>
+        <div class="alert"><strong>两个批次都符合标题，公告没有说明适用范围。</strong><p>两批的相关时间已标为核实中，临期提醒暂停。请核对院系附件，确认后再更新。</p></div>
+        <div class="compare">
+          <div class="side stack"><small>当前公开记录</small><h3>工程学院预推免 · 两个批次</h3><p>第一批　6 月 12 日 12:00 截止</p><p>第二批　6 月 20 日 12:00 截止</p><p class="sub">查看原通知与历史版本 ↗</p></div>
+          <div class="side stack"><small>候选变更 · 学院通知公告</small><h3>关于延长预推免报名时间的通知</h3><p>“报名截止时间延至 6 月 22 日中午 12 时，具体安排见附件。”</p><p class="sub">附件暂时无法读取　 /　 查看公告 ↗</p></div>
+        </div>
+        <div class="row"><div class="actions"><span class="btn">适用批次：待确认 ﹀</span><span class="btn">添加依据</span></div><div class="actions"><span class="btn">保留待核实</span><span class="chip">确认依据后可发布</span></div></div>
+      </div>
+    </div>
+    <div class="note"><b>07 / 复核</b><span>另一所院校的异常示例。与第 04 屏的明确延期对比：这里无法自动确定批次，先暂停相关排期，避免发错时间。</span><a href="#coverage">下一步：院校覆盖 →</a></div>
+  </section>
+  <section class="page" id="coverage">
+    <div class="frame">
+      <div class="bar row"><b class="brand">保研信息网</b><a href="#search">← 返回通知检索</a></div>
+      <div class="pad stack">
+        <div class="row"><h2>院校覆盖范围</h2><small>2028 级　/　2027 年 6 月 7 日　11:30</small></div>
+        <div class="actions"><div class="input">云岫大学</div><span class="btn">全部校区 ﹀</span><span class="btn">全部院系 ﹀</span></div>
+        <div class="alert"><strong>东校区数学系的公告栏目暂时无法更新</strong><p>该系的最新通知可能尚未收录。请先查看数学系官网。主校区的通知仍正常更新。</p></div>
+        <div>
+          <div class="result"><div><h3>研究生院 · 全校</h3><small>校级发布　 /　 推荐免试、招生简章</small></div><div><b class="current">正常</b><small>今日 11:15 核对</small></div><span class="end sub">研招网 ↗</span></div>
+          <div class="result"><div><h3>主校区 · 计算机学院</h3><small>院系独立发布　 /　 招生信息、通知公告</small></div><div><b class="current">正常</b><small>今日 11:30 核对</small></div><span class="end sub">学院官网 ↗</span></div>
+          <div class="result"><div><h3>主校区 · 外国语学院</h3><small>研究生院统一发布　 /　 依据：本年度接收办法第三条</small></div><div><b class="current">统一发布</b><small>今日 11:15 核对</small></div><span class="end sub">查看依据 ↗</span></div>
+          <div class="result"><div><h3>东校区 · 数学系</h3><small>院系独立发布　 /　 系内公告</small></div><div><b class="urgent">更新异常</b><small>上次成功：09:45</small></div><span class="end sub">数学系官网 ↗</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>08 / 查来源</b><span>演示上线后单个栏目失效的情况。学校不能继续标记为全覆盖，学生可以定位到受影响院系，查看上次核对时间和官方入口。</span><a href="#search">回到检索页 ↑</a></div>
+  </section>
+</main>
+</body>
+</html>
