@@ -28,6 +28,7 @@ from .domain import (
     parse_beijing_dt,
     pick_primary_batch,
 )
+from .mailer import build_unsubscribe_token
 from .models import (
     Application,
     AuditLog,
@@ -973,6 +974,25 @@ def create_app() -> FastAPI:
         db.add(report)
         db.commit()
         return {"id": report.id, "status": report.status}
+
+    @app.get("/api/v1/unsubscribe")
+    def unsubscribe_email(
+        uid: str = Query(min_length=1),
+        token: str = Query(min_length=1),
+        db: Session = Depends(get_db),
+        cfg: Settings = Depends(get_settings),
+    ):
+        expected = build_unsubscribe_token(cfg.session_secret, uid)
+        if not constant_time_equal(token, expected):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={"code": "INVALID_UNSUBSCRIBE_TOKEN", "message": "退订链接无效或已损坏。"},
+            )
+        pref = db.get(NotificationPreference, uid)
+        if pref is not None:
+            pref.email_enabled = False
+            db.commit()
+        return {"unsubscribed": True, "message": "已退订邮件提醒，站内提醒不受影响。"}
 
     # -------------------- 运营后台接口（严格权限隔离） --------------------
 

@@ -75,6 +75,30 @@ services:
       timeout: 5s
       retries: 5
 
+  scheduler:
+    build:
+      context: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://baoyan:baoyan@postgres:5432/baoyan}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      TZ: Asia/Shanghai
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+      api:
+        condition: service_healthy
+    command: ["python", "-m", "app.scheduler", "--interval-seconds", "60"]
+
 volumes:
   postgres_data:
   redis_data:
