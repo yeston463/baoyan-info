@@ -115,7 +115,23 @@ def serialize_opportunity(opp: Opportunity, now: datetime = DEMO_NOW) -> dict[st
     }
 
 
-def serialize_institution(inst: Institution) -> dict[str, Any]:
+def serialize_institution(
+    inst: Institution,
+    *,
+    unit_count: int | None = None,
+    candidate_college_count: int = 0,
+    tuimian_count: int = 0,
+    source_count: int | None = None,
+    enabled_source_count: int = 0,
+    root_domain: str | None = None,
+    audit_errors: list[str] | None = None,
+) -> dict[str, Any]:
+    if candidate_college_count >= 8:
+        audit_status = "discovered"
+    elif candidate_college_count >= 1:
+        audit_status = "partial"
+    else:
+        audit_status = "manual_review"
     return {
         "id": inst.id,
         "canonicalName": inst.canonical_name,
@@ -128,7 +144,16 @@ def serialize_institution(inst: Institution) -> dict[str, Any]:
         "needsMultiCampusCheck": inst.needs_multi_campus_check,
         "renameNote": inst.rename_note,
         "coverageStatus": inst.coverage_status,
+        "officialPortalUrl": inst.official_portal_url,
         "lastCheckedAt": inst.last_checked_at.isoformat() if inst.last_checked_at else None,
+        "unitCount": unit_count,
+        "candidateCollegeCount": candidate_college_count,
+        "tuimianCount": tuimian_count,
+        "sourceCount": source_count,
+        "verifiedSourceCount": enabled_source_count,
+        "auditStatus": audit_status,
+        "rootDomain": root_domain,
+        "auditErrors": audit_errors or [],
         "campusNotes": [
             {"name": c.name, "city": c.city, "note": c.scope_note or ""}
             for c in inst.campuses

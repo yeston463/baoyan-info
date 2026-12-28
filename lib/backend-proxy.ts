@@ -6,15 +6,21 @@ const DEFAULT_TIMEOUT_MS = 3000;
  */
 export async function proxyBackendJson(
   pathAndQuery: string,
+  options?: { authorization?: string | null },
 ): Promise<{ status: number; body: unknown } | null> {
   const baseUrl = process.env.API_BASE_URL?.trim().replace(/\/+$/, "");
   if (!baseUrl) return null;
+
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (options?.authorization) {
+    headers.Authorization = options.authorization;
+  }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
   try {
     const response = await fetch(`${baseUrl}${pathAndQuery}`, {
-      headers: { Accept: "application/json" },
+      headers,
       cache: "no-store",
       signal: controller.signal,
     });

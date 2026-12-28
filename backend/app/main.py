@@ -4,12 +4,14 @@ import json
 import logging
 import re
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
+from pathlib import Path
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import text
+from sqlalchemy import case, func, or_, text
 from sqlalchemy.orm import Session, selectinload
 
 from .auth import get_current_user, require_operator
@@ -30,9 +32,12 @@ from .domain import (
 )
 from .mailer import build_unsubscribe_token
 from .models import (
+    AcademicUnit,
     Application,
     AuditLog,
     BugReport,
+    Campus,
+    CoverageAssertion,
     Institution,
     LoginCode,
     NotificationPreference,
@@ -74,6 +79,34 @@ from .serializers import (
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 logger = logging.getLogger("baoyan.api")
+TUIMIAN_UNIT_NAME = "研究生院（推免专栏候选）"
+CANDIDATE_UNIT_TYPES = (
+    "college",
+    "department",
+    "institute",
+    "medical_school",
+    "affiliated_hospital",
+)
+CLEAN_AUDIT_PATH = (
+    Path(__file__).resolve().parent.parent / "seeds" / "discovered_colleges_112_clean.json"
+)
+
+
+@lru_cache(maxsize=1)
+def _load_college_audit_meta() -> dict[str, dict[str, object]]:
+    if not CLEAN_AUDIT_PATH.exists():
+        return {}
+    try:
+        payload = json.loads(CLEAN_AUDIT_PATH.read_text(encoding="utf-8"))
+        return {
+            str(item["institution_id"]): {
+                "rootDomain": item.get("root_domain"),
+                "errors": list(item.get("errors") or []),
+            }
+            for item in payload.get("schools", [])
+        }
+    except Exception:
+        return {}
 
 
 def _as_utc(dt: datetime) -> datetime:
@@ -445,10 +478,47 @@ def create_app() -> FastAPI:
         )
         total_211 = len(rows)
         total_985 = sum(1 for r in rows if r.moe_985)
+        audit_meta = _load_college_audit_meta()
+
+        # 一次性 SQL 聚合各校单元、来源与推免专栏数（避免 N+1）
+        unit_agg_rows = (
+            db.query(
+                Campus.institution_id,
+                func.count(AcademicUnit.id),
+                func.sum(case((AcademicUnit.unit_type.in_(CANDIDATE_UNIT_TYPES), 1), else_=0)),
+            )
+            .join(AcademicUnit, AcademicUnit.campus_id == Campus.id)
+            .group_by(Campus.institution_id)
+            .all()
+        )
+        total_units_by_inst = {
+            inst_id: int(total_cnt or 0) for inst_id, total_cnt, _ in unit_agg_rows
+        }
+        candidate_by_inst = {inst_id: int(cand_cnt or 0) for inst_id, _, cand_cnt in unit_agg_rows}
+
+        src_agg_rows = (
+            db.query(
+                Campus.institution_id,
+                func.count(OfficialSource.id),
+                func.sum(case((OfficialSource.enabled.is_(True), 1), else_=0)),
+                func.sum(case((AcademicUnit.name == TUIMIAN_UNIT_NAME, 1), else_=0)),
+            )
+            .join(AcademicUnit, AcademicUnit.campus_id == Campus.id)
+            .join(OfficialSource, OfficialSource.academic_unit_id == AcademicUnit.id)
+            .group_by(Campus.institution_id)
+            .all()
+        )
+        src_by_inst = {inst_id: int(sc or 0) for inst_id, sc, _, _ in src_agg_rows}
+        enabled_by_inst = {inst_id: int(ec or 0) for inst_id, _, ec, _ in src_agg_rows}
+        tuimian_by_inst = {inst_id: int(tc or 0) for inst_id, _, _, tc in src_agg_rows}
+
         keywords = [item.lower() for item in q.strip().split() if item.strip()]
+        provinces = sorted({p.strip() for r in rows for p in r.province.split("/") if p.strip()})
 
         filtered = []
         for inst in rows:
+            cand_cnt = candidate_by_inst.get(inst.id, 0)
+            tm_cnt = tuimian_by_inst.get(inst.id, 0)
             if tier == "985" and not inst.moe_985:
                 continue
             if tier == "only211" and inst.moe_985:
@@ -456,6 +526,10 @@ def create_app() -> FastAPI:
             if tier == "multiCampus" and not inst.needs_multi_campus_check:
                 continue
             if tier == "renamed" and not inst.rename_note:
+                continue
+            if tier == "manualReview" and cand_cnt >= 8:
+                continue
+            if tier == "withTuimian" and tm_cnt == 0:
                 continue
             if province != "全部" and province not in inst.province:
                 continue
@@ -472,21 +546,196 @@ def create_app() -> FastAPI:
             ).lower()
             if keywords and not all(kw in hay for kw in keywords):
                 continue
-            filtered.append(inst)
+            meta = audit_meta.get(inst.id, {})
+            filtered.append(
+                serialize_institution(
+                    inst,
+                    unit_count=total_units_by_inst.get(inst.id, 0),
+                    candidate_college_count=cand_cnt,
+                    tuimian_count=tm_cnt,
+                    source_count=src_by_inst.get(inst.id, 0),
+                    enabled_source_count=enabled_by_inst.get(inst.id, 0),
+                    root_domain=(
+                        meta.get("rootDomain")
+                        if isinstance(meta.get("rootDomain"), str)
+                        else None
+                    ),
+                    audit_errors=meta.get("errors") if isinstance(meta.get("errors"), list) else [],
+                )
+            )
+
+        total_campuses = db.query(func.count(Campus.id)).scalar() or 0
+        total_units = sum(total_units_by_inst.values())
+        total_candidates = sum(candidate_by_inst.values())
+        total_sources = sum(src_by_inst.values())
+        total_enabled = sum(enabled_by_inst.values())
+        total_tuimian = sum(tuimian_by_inst.values())
+        ge1 = sum(1 for r in rows if candidate_by_inst.get(r.id, 0) >= 1)
+        ge8 = sum(1 for r in rows if candidate_by_inst.get(r.id, 0) >= 8)
+        with_tm = sum(1 for r in rows if tuimian_by_inst.get(r.id, 0) >= 1)
 
         return {
-            "data": [serialize_institution(inst) for inst in filtered],
+            "data": filtered,
             "total": len(filtered),
+            "provinces": provinces,
             "stats": {
                 "total211": total_211,
                 "total985": total_985,
                 "only211": total_211 - total_985,
+                "multiCampusFlagged": sum(1 for r in rows if r.needs_multi_campus_check),
+                "renameFlagged": sum(1 for r in rows if r.rename_note),
+                "totalCampuses": int(total_campuses),
+                "totalUnits": total_units,
+                "totalCandidateColleges": total_candidates,
+                "totalSources": total_sources,
+                "totalTuimianColumns": total_tuimian,
+                "institutionsWithGe1Unit": ge1,
+                "institutionsWithGe8Units": ge8,
+                "institutionsWithTuimian": with_tm,
+                "institutionsNeedingManualReview": total_211 - ge8,
+                "enabledSourceCount": total_enabled,
+                # 验收口径强约束：完成全量目录核定与双次检查前绝不虚标 100%
                 "mappedUnitCount": None,
-                "verifiedSourceCount": 0,
+                "verifiedSourceCount": total_enabled,
                 "requiredSourceCount": None,
                 "pendingReviewCount": None,
                 "coverageDenominatorPending": True,
             },
+            "meta": {
+                "live": True,
+                "baselineSources": [
+                    "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+                    "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+                ],
+                "coverageDenominatorPending": True,
+            },
+        }
+
+    @app.get("/api/v1/coverage/{institution_id}")
+    def get_coverage_detail(
+        institution_id: str,
+        q: str = Query(default=""),
+        unit_type: str = Query(default="all", alias="unitType"),
+        db: Session = Depends(get_db),
+    ):
+        inst = (
+            db.query(Institution)
+            .options(selectinload(Institution.campuses))
+            .filter(Institution.id == institution_id)
+            .first()
+        )
+        if inst is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "INSTITUTION_NOT_FOUND", "message": "未找到对应的基线高校。"},
+            )
+
+        campus_ids = [c.id for c in inst.campuses]
+        campus_map = {c.id: c.name for c in inst.campuses}
+        units = (
+            db.query(AcademicUnit)
+            .options(selectinload(AcademicUnit.sources))
+            .filter(AcademicUnit.campus_id.in_(campus_ids))
+            .order_by(AcademicUnit.unit_type, AcademicUnit.code, AcademicUnit.name)
+            .all()
+            if campus_ids
+            else []
+        )
+        unit_ids = [u.id for u in units]
+        assertions_by_unit: dict[str, CoverageAssertion] = {}
+        if unit_ids:
+            for row in (
+                db.query(CoverageAssertion)
+                .filter(CoverageAssertion.academic_unit_id.in_(unit_ids))
+                .order_by(CoverageAssertion.admission_year.desc())
+                .all()
+            ):
+                assertions_by_unit.setdefault(row.academic_unit_id, row)
+
+        kw = q.strip().lower()
+        tuimian_columns: list[dict[str, object]] = []
+        school_portals: list[dict[str, object]] = []
+        colleges: list[dict[str, object]] = []
+        total_sources = 0
+        candidate_total = 0
+
+        for u in units:
+            if u.unit_type in CANDIDATE_UNIT_TYPES:
+                candidate_total += 1
+            total_sources += len(u.sources)
+            serialized_sources = [
+                {
+                    "id": s.id,
+                    "url": s.url,
+                    "sourceKind": s.source_kind,
+                    "scopeNote": s.scope_note,
+                    "checkPolicy": s.check_policy,
+                    "enabled": s.enabled,
+                }
+                for s in u.sources
+            ]
+            if u.name == TUIMIAN_UNIT_NAME:
+                for s in serialized_sources:
+                    hay = f"{s['scopeNote'] or ''} {s['url']}".lower()
+                    if kw and kw not in hay:
+                        continue
+                    tuimian_columns.append(s)
+                continue
+
+            if unit_type != "all" and u.unit_type != unit_type:
+                continue
+            hay = " ".join(
+                [
+                    u.name,
+                    u.code or "",
+                    campus_map.get(u.campus_id, ""),
+                    *[str(s["url"]) for s in serialized_sources],
+                ]
+            ).lower()
+            if kw and kw not in hay:
+                continue
+
+            assertion = assertions_by_unit.get(u.id)
+            item = {
+                "id": u.id,
+                "name": u.name,
+                "code": u.code,
+                "unitType": u.unit_type,
+                "campusName": campus_map.get(u.campus_id, "校本部"),
+                "coverageStatus": u.coverage_status,
+                "assertionType": assertion.assertion_type if assertion else "pending",
+                "admissionYear": assertion.admission_year if assertion else "2028",
+                "evidenceNote": assertion.note if assertion else None,
+                "sources": serialized_sources,
+            }
+            if u.unit_type in {"graduate_school", "campus_graduate_office"}:
+                school_portals.append(item)
+            else:
+                colleges.append(item)
+
+        meta = _load_college_audit_meta().get(inst.id, {})
+        summary = serialize_institution(
+            inst,
+            unit_count=len(units),
+            candidate_college_count=candidate_total,
+            tuimian_count=len(
+                [s for u in units if u.name == TUIMIAN_UNIT_NAME for s in u.sources]
+            ),
+            source_count=total_sources,
+            enabled_source_count=sum(
+                1 for u in units for s in u.sources if s.enabled
+            ),
+            root_domain=meta.get("rootDomain") if isinstance(meta.get("rootDomain"), str) else None,
+            audit_errors=meta.get("errors") if isinstance(meta.get("errors"), list) else [],
+        )
+        return {
+            "data": {
+                "institution": summary,
+                "tuimianColumns": tuimian_columns,
+                "schoolPortals": school_portals,
+                "colleges": colleges,
+                "filteredCollegeCount": len(colleges),
+            }
         }
 
     # -------------------- 邮箱验证码认证 --------------------
@@ -1070,23 +1319,76 @@ def create_app() -> FastAPI:
 
     @app.get("/api/v1/admin/sources")
     def admin_list_sources(
+        q: str = Query(default=""),
+        institution_id: str = Query(default="", alias="institutionId"),
+        enabled: str = Query(default="all"),
+        policy: str = Query(default="all"),
+        page: int = Query(default=1, ge=1),
+        page_size: int = Query(default=30, ge=1, le=100, alias="pageSize"),
         _operator: User = Depends(require_operator),
         db: Session = Depends(get_db),
     ):
-        rows = db.query(OfficialSource).order_by(OfficialSource.id).all()
+        base = (
+            db.query(OfficialSource, AcademicUnit, Campus, Institution)
+            .join(AcademicUnit, OfficialSource.academic_unit_id == AcademicUnit.id)
+            .join(Campus, AcademicUnit.campus_id == Campus.id)
+            .join(Institution, Campus.institution_id == Institution.id)
+        )
+        if institution_id.strip():
+            base = base.filter(Institution.id == institution_id.strip())
+        if enabled == "true":
+            base = base.filter(OfficialSource.enabled.is_(True))
+        elif enabled == "false":
+            base = base.filter(OfficialSource.enabled.is_(False))
+        if policy != "all" and policy.strip():
+            base = base.filter(OfficialSource.check_policy == policy.strip())
+        if q.strip():
+            pattern = f"%{q.strip()}%"
+            base = base.filter(
+                or_(
+                    OfficialSource.url.ilike(pattern),
+                    OfficialSource.scope_note.ilike(pattern),
+                    AcademicUnit.name.ilike(pattern),
+                    Institution.canonical_name.ilike(pattern),
+                    Institution.id.ilike(pattern),
+                )
+            )
+
+        total = base.count()
+        enabled_count = db.query(func.count(OfficialSource.id)).filter(
+            OfficialSource.enabled.is_(True)
+        ).scalar() or 0
+        total_pages = max(1, (total + page_size - 1) // page_size)
+        safe_page = min(page, total_pages)
+        rows = (
+            base.order_by(Institution.id, AcademicUnit.name, OfficialSource.id)
+            .offset((safe_page - 1) * page_size)
+            .limit(page_size)
+            .all()
+        )
         return {
             "data": [
                 {
-                    "id": row.id,
-                    "academicUnitId": row.academic_unit_id,
-                    "url": row.url,
-                    "sourceKind": row.source_kind,
-                    "scopeNote": row.scope_note,
-                    "checkPolicy": row.check_policy,
-                    "enabled": row.enabled,
+                    "id": src.id,
+                    "academicUnitId": src.academic_unit_id,
+                    "institutionId": inst.id,
+                    "schoolName": inst.current_display_name or inst.canonical_name,
+                    "campusName": campus.name,
+                    "unitName": unit.name,
+                    "unitType": unit.unit_type,
+                    "url": src.url,
+                    "sourceKind": src.source_kind,
+                    "scopeNote": src.scope_note,
+                    "checkPolicy": src.check_policy,
+                    "enabled": src.enabled,
                 }
-                for row in rows
-            ]
+                for src, unit, campus, inst in rows
+            ],
+            "total": total,
+            "page": safe_page,
+            "pageSize": page_size,
+            "totalPages": total_pages,
+            "enabledCount": int(enabled_count),
         }
 
     @app.post("/api/v1/admin/sources", status_code=status.HTTP_201_CREATED)

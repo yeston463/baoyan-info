@@ -215,4 +215,57 @@ def test_p6_batch6_and_batch7_validate_and_stay_pending_disabled(env):
     assert all(src.enabled is False for src in env.query(OfficialSource).all())
 
 
+def test_coverage_detail_and_admin_sources_pagination(env):
+    batch1 = json.loads((SEEDS_DIR / "coverage_batch1_highrisk.json").read_text(encoding="utf-8"))
+    assert import_coverage_payload(env, batch1).ok is True
+
+    app = create_app()
+    settings = get_settings()
+    with TestClient(app) as client:
+        cov = client.get("/api/v1/coverage")
+        assert cov.status_code == 200
+        body = cov.json()
+        assert body["stats"]["totalSources"] == 18
+        assert body["stats"]["enabledSourceCount"] == 0
+        assert body["stats"]["coverageDenominatorPending"] is True
+        assert body["meta"]["live"] is True
+
+        detail = client.get("/api/v1/coverage/003")
+        assert detail.status_code == 200
+        d = detail.json()["data"]
+        assert d["institution"]["id"] == "003"
+        assert len(d["schoolPortals"]) + len(d["colleges"]) >= 1
+
+        assert client.get("/api/v1/coverage/999").status_code == 404
+
+        # 管理员分页搜索
+        req = client.post("/api/v1/auth/request-code", json={"email": "ops2@example.edu.cn"})
+        ver = client.post(
+            "/api/v1/auth/verify",
+            json={"email": "ops2@example.edu.cn", "code": req.json()["devCode"]},
+        )
+        headers = {"Authorization": f"Bearer {ver.json()['token']}"}
+        assert client.get("/api/v1/admin/sources", headers=headers).status_code == 403
+
+        user_hash = hmac_sha256(
+            settings.session_secret, "ops2@example.edu.cn", purpose="email_lookup"
+        )
+        user = env.query(User).filter(User.email_lookup_hash == user_hash).first()
+        assert user is not None
+        user.role = "operator"
+        env.commit()
+
+        page1 = client.get(
+            "/api/v1/admin/sources?page=1&pageSize=5&enabled=false", headers=headers
+        )
+        assert page1.status_code == 200
+        p = page1.json()
+        assert p["total"] == 18
+        assert p["totalPages"] == 4
+        assert p["enabledCount"] == 0
+        assert len(p["data"]) == 5
+        assert all("schoolName" in row and "unitName" in row for row in p["data"])
+
+
+
 

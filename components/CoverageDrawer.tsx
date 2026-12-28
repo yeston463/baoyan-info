@@ -1,0 +1,330 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import type { CoverageDetailResponse, Institution } from "@/lib/types";
+
+const UNIT_TYPE_LABELS: Record<string, string> = {
+  all: "全部",
+  college: "学院",
+  department: "系",
+  institute: "研究院/所",
+  medical_school: "医学院/部",
+  affiliated_hospital: "附属医院",
+  graduate_school: "研究生院",
+  campus_graduate_office: "分校区研办",
+};
+
+const UNIT_FILTER_KEYS = [
+  "all",
+  "college",
+  "department",
+  "institute",
+  "medical_school",
+  "affiliated_hospital",
+] as const;
+
+export function CoverageDrawer({
+  institution,
+  onClose,
+}: {
+  institution: Institution;
+  onClose: () => void;
+}) {
+  const [detail, setDetail] = useState<CoverageDetailResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [unitFilter, setUnitFilter] = useState<string>("all");
+  const [keyword, setKeyword] = useState("");
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/coverage/${encodeURIComponent(institution.id)}`, { cache: "no-store" })
+      .then(async (res) => {
+        const payload = (await res.json()) as {
+          data?: CoverageDetailResponse;
+          message?: string;
+        };
+        if (!res.ok || !payload.data) {
+          throw new Error(payload.message || "暂无法读取该校院系明细（后端未连接）。");
+        }
+        return payload.data;
+      })
+      .then((data) => {
+        if (!cancelled) {
+          setDetail(data);
+          setLoading(false);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setErrorMsg(err instanceof Error ? err.message : "加载失败，请稍后重试。");
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [institution.id]);
+
+  const kw = keyword.trim().toLowerCase();
+
+  const filteredTuimian = useMemo(() => {
+    const list = detail?.tuimianColumns ?? [];
+    if (!kw) return list;
+    return list.filter(
+      (s) =>
+        (s.scopeNote ?? "").toLowerCase().includes(kw) || s.url.toLowerCase().includes(kw),
+    );
+  }, [detail, kw]);
+
+  const filteredColleges = useMemo(() => {
+    const list = detail?.colleges ?? [];
+    return list.filter((u) => {
+      if (unitFilter !== "all" && u.unitType !== unitFilter) return false;
+      if (!kw) return true;
+      const hay = [u.name, u.code ?? "", u.campusName, ...u.sources.map((s) => s.url)]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(kw);
+    });
+  }, [detail, unitFilter, kw]);
+
+  const unitCounts = useMemo(() => {
+    const map: Record<string, number> = { all: detail?.colleges.length ?? 0 };
+    for (const u of detail?.colleges ?? []) {
+      map[u.unitType] = (map[u.unitType] ?? 0) + 1;
+    }
+    return map;
+  }, [detail]);
+
+  const displayName = institution.currentDisplayName ?? institution.canonicalName;
+  const auditErrors = detail?.institution.auditErrors ?? institution.auditErrors ?? [];
+  const portalUrl = detail?.institution.officialPortalUrl ?? institution.officialPortalUrl;
+
+  return (
+    <div className="modal-backdrop" role="presentation" onClick={onClose}>
+      <aside
+        className="detail-panel coverage-detail-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${displayName} 院系与官方入口清册`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="panel-header">
+          <div>
+            <p className="eyebrow">
+              {institution.id} · {institution.province} · {institution.rootDomain ?? "官方域名待核"}
+            </p>
+            {portalUrl ? (
+              <a href={portalUrl} target="_blank" rel="noreferrer" className="text-button">
+                打开校级研招入口 ↗
+              </a>
+            ) : (
+              <span className="subtle-meta">校级入口待核定</span>
+            )}
+          </div>
+          <button type="button" className="close-button" onClick={onClose} aria-label="关闭详情">
+            ×
+          </button>
+        </div>
+
+        <div className="panel-content">
+          <div className="detail-tags">
+            {institution.moe985 && <span className="tag tag-accent">985</span>}
+            <span className="tag">211</span>
+            <span className="tag tag-status-warn">候选待核验 · 采集已禁用</span>
+          </div>
+
+          <h2>{displayName}</h2>
+          <p className="detail-school">
+            以下条目源自官网公开页面自动发现并入库（PostgreSQL 16），尚未完成 2028
+            当年推免资格核定，不代表已启用自动采集。
+          </p>
+
+          {auditErrors.length > 0 && (
+            <div className="callout-warning">
+              <strong>访问受限 / 需人工补查</strong>
+              <p>
+                未绕过 WAF、403/412 或 TLS 校验限制。原始记录：{auditErrors.join("；")}
+              </p>
+            </div>
+          )}
+
+          {loading ? (
+            <div className="drawer-skeleton" aria-busy="true">
+              <div className="skeleton-line wide" />
+              <div className="skeleton-line" />
+              <div className="skeleton-line" />
+            </div>
+          ) : errorMsg ? (
+            <div className="callout-warning">
+              <strong>暂未读取到数据库明细</strong>
+              <p>{errorMsg}</p>
+            </div>
+          ) : detail ? (
+            <>
+              <div className="coverage-drawer-summary">
+                <div>
+                  <span>候选二级单元</span>
+                  <strong>{detail.institution.candidateCollegeCount ?? 0}</strong>
+                </div>
+                <div>
+                  <span>推免/夏令营专栏</span>
+                  <strong>{detail.tuimianColumns.length}</strong>
+                </div>
+                <div>
+                  <span>校级/校区入口</span>
+                  <strong>{detail.schoolPortals.length}</strong>
+                </div>
+                <div>
+                  <span>已启用来源</span>
+                  <strong>{detail.institution.verifiedSourceCount}</strong>
+                </div>
+              </div>
+
+              <div className="coverage-drawer-controls">
+                <input
+                  type="search"
+                  className="toolbar-search"
+                  placeholder="搜学院名称、代码或 URL（如：计算机、医学、tjms）"
+                  value={keyword}
+                  onChange={(event) => setKeyword(event.target.value)}
+                  aria-label="筛选该校二级学院与专栏"
+                />
+                <div className="pill-filter-row" role="tablist" aria-label="按单位类型筛选">
+                  {UNIT_FILTER_KEYS.filter((k) => k === "all" || (unitCounts[k] ?? 0) > 0).map(
+                    (key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        aria-selected={unitFilter === key}
+                        className={`pill-btn ${unitFilter === key ? "active" : ""}`}
+                        onClick={() => setUnitFilter(key)}
+                      >
+                        {UNIT_TYPE_LABELS[key]} ({unitCounts[key] ?? 0})
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+
+              {filteredTuimian.length > 0 && (
+                <section className="drawer-section">
+                  <h3>推免 / 夏令营候选专栏（{filteredTuimian.length}）</h3>
+                  <ul className="college-list">
+                    {filteredTuimian.map((src) => {
+                      const cleanLabel =
+                        src.scopeNote?.replace(/^推免\/夏令营候选栏目：/, "").split("（来源页：")[0] ||
+                        "推荐免试/夏令营专栏";
+                      return (
+                        <li key={src.id} className="college-row">
+                          <div className="college-row-main">
+                            <span className="tag tag-accent">推免专栏</span>
+                            <strong>{cleanLabel}</strong>
+                          </div>
+                          <a
+                            href={src.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="subtle-link college-link"
+                          >
+                            {src.url} ↗
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
+
+              {detail.schoolPortals.length > 0 && (
+                <section className="drawer-section">
+                  <h3>校级 / 分校区 / 独立医学院入口（{detail.schoolPortals.length}）</h3>
+                  <ul className="college-list">
+                    {detail.schoolPortals.map((unit) => (
+                      <li key={unit.id} className="college-row">
+                        <div className="college-row-main">
+                          <span className="tag">
+                            {UNIT_TYPE_LABELS[unit.unitType] ?? unit.unitType}
+                          </span>
+                          <strong>{unit.name}</strong>
+                          <span className="college-campus">{unit.campusName}</span>
+                        </div>
+                        {unit.sources.map((src) => (
+                          <a
+                            key={src.id}
+                            href={src.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="subtle-link college-link"
+                          >
+                            {src.url} ↗
+                          </a>
+                        ))}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              <section className="drawer-section">
+                <h3>
+                  二级学院 / 系 / 研究院 / 附属医院（{filteredColleges.length} /{" "}
+                  {detail.colleges.length}）
+                </h3>
+                {filteredColleges.length === 0 ? (
+                  <p className="section-note">
+                    {detail.colleges.length === 0
+                      ? "暂未自动发现该校二级学院静态链接，请参考上方访问受限提示并通过校级入口人工核查。"
+                      : "没有匹配当前筛选条件的二级单位。"}
+                  </p>
+                ) : (
+                  <ul className="college-list">
+                    {filteredColleges.map((unit) => (
+                      <li key={unit.id} className="college-row">
+                        <div className="college-row-main">
+                          <span className="tag">
+                            {UNIT_TYPE_LABELS[unit.unitType] ?? unit.unitType}
+                          </span>
+                          {unit.code && <span className="college-code">{unit.code}</span>}
+                          <strong>{unit.name}</strong>
+                          <span className="college-campus">{unit.campusName}</span>
+                        </div>
+                        <div className="college-row-links">
+                          {unit.sources.length > 0 ? (
+                            unit.sources.map((src) => (
+                              <a
+                                key={src.id}
+                                href={src.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="subtle-link college-link"
+                              >
+                                {src.url} ↗
+                              </a>
+                            ))
+                          ) : (
+                            <span className="subtle-meta">暂无直链</span>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </>
+          ) : null}
+        </div>
+      </aside>
+    </div>
+  );
+}

@@ -117,6 +117,29 @@ const INITIAL_SOURCES: DemoSourceRow[] = [
   },
 ];
 
+type LiveSourceRow = {
+  id: string;
+  institutionId: string;
+  schoolName: string;
+  campusName: string;
+  unitName: string;
+  unitType: string;
+  url: string;
+  sourceKind: string;
+  scopeNote: string | null;
+  checkPolicy: string;
+  enabled: boolean;
+};
+
+type LiveSourcePage = {
+  data: LiveSourceRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  enabledCount: number;
+};
+
 const STATUS_LABEL: Record<DemoReviewItem["status"], string> = {
   pending: "待复核",
   resolved_approve: "已批准记录",
@@ -146,6 +169,50 @@ export function AdminWorkspace() {
   const [newUrl, setNewUrl] = useState("");
   const [newKind, setNewKind] = useState<DemoSourceRow["kind"]>("html_list");
   const [sourceError, setSourceError] = useState<string | null>(null);
+
+  const [operatorToken, setOperatorToken] = useState("");
+  const [liveQuery, setLiveQuery] = useState("");
+  const [liveEnabled, setLiveEnabled] = useState<"all" | "false" | "true">("all");
+  const [livePage, setLivePage] = useState<LiveSourcePage | null>(null);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
+
+  const loadLiveSources = async (page = 1) => {
+    const token = operatorToken.trim();
+    if (!token) {
+      setLiveError("请先填写后端 operator / admin 访问令牌（仅保存在当前页面内存中，不写入 localStorage）。");
+      return;
+    }
+    setLiveLoading(true);
+    setLiveError(null);
+    const params = new URLSearchParams({
+      page: String(page),
+      pageSize: "20",
+      enabled: liveEnabled,
+    });
+    if (liveQuery.trim()) params.set("q", liveQuery.trim());
+    try {
+      const res = await fetch(`/api/admin/sources?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      const body = (await res.json()) as LiveSourcePage & {
+        error?: { message?: string };
+        message?: string;
+      };
+      if (!res.ok) {
+        if (res.status === 401) throw new Error("令牌无效或已过期（401）。");
+        if (res.status === 403) throw new Error("权限不足：仅 operator / admin 可访问来源管理接口（403）。");
+        throw new Error(body.error?.message || body.message || `请求失败（${res.status}）。`);
+      }
+      setLivePage(body);
+    } catch (err: unknown) {
+      setLivePage(null);
+      setLiveError(err instanceof Error ? err.message : "读取实时来源台账失败。");
+    } finally {
+      setLiveLoading(false);
+    }
+  };
 
   const pendingCount = queue.filter((q) => q.status === "pending").length;
 
@@ -393,8 +460,135 @@ export function AdminWorkspace() {
 
       {tab === "sources" && (
         <div className="tab-panel">
+          <div className="settings-card admin-live-sources">
+            <div className="admin-live-head">
+              <div>
+                <h2>连接实时来源台账（PostgreSQL 16 分页检索）</h2>
+                <p className="section-note">
+                  通过严格 RBAC 保护的 <code>/api/v1/admin/sources</code> 查询全部已入库候选来源（无需登录即可浏览公开版{" "}
+                  <Link href="/coverage" className="subtle-link">
+                    /coverage 院校与院系清册 →
+                  </Link>
+                  ）。
+                </p>
+              </div>
+              {livePage && (
+                <span className="tag tag-status-open">
+                  已加载 {livePage.total.toLocaleString("zh-CN")} 条 · 启用 {livePage.enabledCount}
+                </span>
+              )}
+            </div>
+
+            <div className="app-controls-grid">
+              <label className="field-block">
+                <span>Operator 访问令牌</span>
+                <input
+                  type="password"
+                  placeholder="粘贴后端签发的 Bearer Token"
+                  value={operatorToken}
+                  onChange={(e) => setOperatorToken(e.target.value)}
+                />
+              </label>
+              <label className="field-block">
+                <span>关键词（学校 / 学院 / URL）</span>
+                <input
+                  type="search"
+                  placeholder="例如：清华、计算机、tjms"
+                  value={liveQuery}
+                  onChange={(e) => setLiveQuery(e.target.value)}
+                />
+              </label>
+              <label className="field-block">
+                <span>启用状态</span>
+                <select
+                  value={liveEnabled}
+                  onChange={(e) =>
+                    setLiveEnabled(e.target.value as "all" | "false" | "true")
+                  }
+                >
+                  <option value="all">全部状态</option>
+                  <option value="false">已禁用 · 待核验</option>
+                  <option value="true">已启用</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="settings-actions">
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => void loadLiveSources(1)}
+                disabled={liveLoading}
+              >
+                {liveLoading ? "查询中…" : "查询实时台账"}
+              </button>
+            </div>
+
+            {liveError && (
+              <p className="field-error" role="alert">
+                {liveError}
+              </p>
+            )}
+
+            {livePage && (
+              <>
+                <div className="app-cards-list admin-source-list">
+                  {livePage.data.map((src) => (
+                    <article key={src.id} className="saved-row">
+                      <div>
+                        <div className="detail-tags">
+                          <span className="tag">{src.institutionId}</span>
+                          <span className="tag">{src.campusName}</span>
+                          <span className="tag">{src.sourceKind}</span>
+                          <span className={`tag ${src.enabled ? "tag-status-open" : "tag-status-warn"}`}>
+                            {src.enabled ? "已启用" : "已禁用 · 待核验"}
+                          </span>
+                        </div>
+                        <h3>
+                          {src.schoolName} · {src.unitName}
+                        </h3>
+                        <p className="notice-location college-link">
+                          <span>{src.url}</span>
+                        </p>
+                        {src.scopeNote && (
+                          <p className="section-note compact-note">{src.scopeNote}</p>
+                        )}
+                      </div>
+                      <a href={src.url} target="_blank" rel="noreferrer" className="subtle-link">
+                        查看入口 ↗
+                      </a>
+                    </article>
+                  ))}
+                </div>
+
+                <div className="pagination-bar">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={liveLoading || livePage.page <= 1}
+                    onClick={() => void loadLiveSources(livePage.page - 1)}
+                  >
+                    上一页
+                  </button>
+                  <span>
+                    第 {livePage.page} / {livePage.totalPages} 页（共{" "}
+                    {livePage.total.toLocaleString("zh-CN")} 条）
+                  </span>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={liveLoading || livePage.page >= livePage.totalPages}
+                    onClick={() => void loadLiveSources(livePage.page + 1)}
+                  >
+                    下一页
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+
           <form className="settings-card admin-source-form" onSubmit={addSource}>
-            <h2>登记候选官方来源（默认禁用）</h2>
+            <h2>登记候选官方来源（本地演示表单 · 默认禁用）</h2>
             <p className="section-note">
               新来源仅登记台账，需经脱敏回放和连续两次成功检查验收后方可启用采集。
             </p>

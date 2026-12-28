@@ -7,7 +7,15 @@ import {
   OBSERVED_SAMPLES,
 } from "@/lib/institutions";
 
-const allowedTiers = ["all", "985", "only211", "multiCampus", "renamed"] as const;
+const allowedTiers = [
+  "all",
+  "985",
+  "only211",
+  "multiCampus",
+  "renamed",
+  "manualReview",
+  "withTuimian",
+] as const;
 type TierParam = (typeof allowedTiers)[number];
 
 export async function GET(request: NextRequest) {
@@ -25,7 +33,12 @@ export async function GET(request: NextRequest) {
   const province = params.get("province") ?? "全部";
   const keyword = params.get("q") ?? "";
 
-  const data = filterInstitutions({ keyword, tier, province });
+  const baseTier =
+    tier === "manualReview" || tier === "withTuimian" ? "all" : tier;
+  const data =
+    tier === "withTuimian"
+      ? []
+      : filterInstitutions({ keyword, tier: baseTier, province });
 
   return NextResponse.json(
     {
@@ -35,6 +48,7 @@ export async function GET(request: NextRequest) {
       provinces: getProvinceOptions(),
       observedSamples: OBSERVED_SAMPLES,
       meta: {
+        live: false,
         baselineSources: [
           "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
           "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",

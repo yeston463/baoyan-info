@@ -222,6 +222,8 @@ export type CampusNote = {
   note: string;
 };
 
+export type InstitutionAuditStatus = "discovered" | "partial" | "manual_review";
+
 export type Institution = {
   id: string;
   canonicalName: string;
@@ -236,8 +238,66 @@ export type Institution = {
   renameNote?: string;
   coverageStatus: InstitutionCoverageStatus;
   unitCount: number | null;
+  candidateCollegeCount?: number;
+  tuimianCount?: number;
   sourceCount: number | null;
   verifiedSourceCount: number;
+  auditStatus?: InstitutionAuditStatus;
+  rootDomain?: string | null;
+  auditErrors?: string[];
   lastCheckedAt: string | null;
   officialPortalUrl?: string;
+};
+
+export type CoverageStats = {
+  total211: number;
+  total985: number;
+  only211: number;
+  multiCampusFlagged?: number;
+  renameFlagged?: number;
+  totalCampuses?: number;
+  totalUnits?: number;
+  totalCandidateColleges?: number;
+  totalSources?: number;
+  totalTuimianColumns?: number;
+  institutionsWithGe1Unit?: number;
+  institutionsWithGe8Units?: number;
+  institutionsWithTuimian?: number;
+  institutionsNeedingManualReview?: number;
+  enabledSourceCount?: number;
+  mappedUnitCount: number | null;
+  verifiedSourceCount: number;
+  requiredSourceCount: number | null;
+  pendingReviewCount: number | null;
+  coverageDenominatorPending: boolean;
+};
+
+export type CoverageSourceItem = {
+  id: string;
+  url: string;
+  sourceKind: string;
+  scopeNote: string | null;
+  checkPolicy: string;
+  enabled: boolean;
+};
+
+export type CoverageUnitItem = {
+  id: string;
+  name: string;
+  code: string | null;
+  unitType: string;
+  campusName: string;
+  coverageStatus: string;
+  assertionType: string;
+  admissionYear: string;
+  evidenceNote: string | null;
+  sources: CoverageSourceItem[];
+};
+
+export type CoverageDetailResponse = {
+  institution: Institution;
+  tuimianColumns: CoverageSourceItem[];
+  schoolPortals: CoverageUnitItem[];
+  colleges: CoverageUnitItem[];
+  filteredCollegeCount: number;
 };
