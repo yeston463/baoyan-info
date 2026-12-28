@@ -228,6 +228,16 @@ export function SavedCollegesWorkspace() {
                         <div className="detail-tags">
                           <span className="tag">{item.institutionId}</span>
                           {item.moe985 && <span className="tag tag-accent">985</span>}
+                          {item.moe211 === false ? (
+                            <>
+                              {item.doubleFirstClass && (
+                                <span className="tag tag-accent">双一流</span>
+                              )}
+                              {item.added2025 && (
+                                <span className="tag tag-status-open">2025新增</span>
+                              )}
+                            </>
+                          ) : null}
                           <span className={`tag ${item.isTuimianColumn ? "tag-accent" : ""}`}>
                             {UNIT_TYPE_LABELS[item.unitType] ?? item.unitType}
                           </span>

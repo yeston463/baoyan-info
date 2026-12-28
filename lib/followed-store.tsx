@@ -7,7 +7,10 @@ export type FollowedCollegeItem = {
   id: string;
   institutionId: string;
   schoolName: string;
+  moe211?: boolean;
   moe985: boolean;
+  doubleFirstClass?: boolean;
+  added2025?: boolean;
   campusName: string;
   unitName: string;
   unitType: string;

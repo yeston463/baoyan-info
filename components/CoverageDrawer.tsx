@@ -140,7 +140,10 @@ export function CoverageDrawer({
       ...entry,
       institutionId: institution.id,
       schoolName: displayName,
+      moe211: institution.moe211,
       moe985: institution.moe985,
+      doubleFirstClass: institution.doubleFirstClass,
+      added2025: institution.added2025,
     });
     notify(
       added
@@ -179,8 +182,24 @@ export function CoverageDrawer({
         <div className="panel-content">
           <div className="detail-tags">
             {institution.moe985 && <span className="tag tag-accent">985</span>}
-            <span className="tag">211</span>
-            <span className="tag">官方 .edu.cn 直链</span>
+            {institution.moe211 ? (
+              <span className="tag">211</span>
+            ) : (
+              <>
+                {institution.doubleFirstClass && (
+                  <span className="tag tag-accent">双一流</span>
+                )}
+                {institution.tuimianReceiverOnly ? (
+                  <span className="tag">科研院所</span>
+                ) : (
+                  <span className="tag">推免高校</span>
+                )}
+                {institution.added2025 && (
+                  <span className="tag tag-status-open">2025新增</span>
+                )}
+              </>
+            )}
+            <span className="tag">官方直链</span>
           </div>
 
           <div className="drawer-title-row">

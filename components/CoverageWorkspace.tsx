@@ -19,6 +19,9 @@ type TierKey =
   | "all"
   | "985"
   | "only211"
+  | "doubleFirstClass"
+  | "non211"
+  | "added2025"
   | "withTuimian"
   | "manualReview"
   | "multiCampus"
@@ -29,7 +32,10 @@ type FlatUnitRow = {
   institutionId: string;
   schoolName: string;
   aliases?: string[];
+  moe211?: boolean;
   moe985: boolean;
+  doubleFirstClass?: boolean;
+  added2025?: boolean;
   province: string;
   city: string;
   campusName: string;
@@ -37,6 +43,46 @@ type FlatUnitRow = {
   unitType: string;
   isTuimianColumn: boolean;
   url: string | null;
+};
+
+const CAS_TOKEN_ALIASES: Record<string, string> = {
+  计算所: "计算技术研究所",
+  信工所: "信息工程研究所",
+  空天院: "空天信息创新研究院",
+  数学院: "数学",
+  半导体所: "半导体研究所",
+  自动化所: "自动化研究所",
+  微电子所: "微电子研究所",
+  软件所: "软件研究所",
+  物理所: "物理研究所",
+  理论物理所: "理论物理研究所",
+  高能所: "高能物理研究所",
+  力学所: "力学研究所",
+  化学所: "化学研究所",
+  理化所: "理化技术研究所",
+  过程所: "过程工程研究所",
+  纳米中心: "国家纳米科学中心",
+  青藏所: "青藏高原研究所",
+  大气所: "大气物理研究所",
+  基因组所: "北京基因组研究所",
+  生物物理所: "生物物理研究所",
+  化物所: "大连化学物理研究所",
+  金属所: "金属研究所",
+  上海光机所: "上海光学精密机械研究所",
+  光机所: "光学精密机械研究所",
+  微系统所: "上海微系统与信息技术研究所",
+  有机所: "上海有机化学研究所",
+  药物所: "上海药物研究所",
+  宁波材料所: "宁波材料技术与工程研究所",
+  沈阳自动化所: "沈阳自动化研究所",
+  长光所: "长春光学精密机械与物理研究所",
+  应化所: "长春应用化学研究所",
+  近物所: "近代物理研究所",
+  兰化所: "兰州化学物理研究所",
+  西光所: "西安光学精密机械研究所",
+  声学所: "声学研究所",
+  电工所: "电工研究所",
+  工程热物理所: "工程热物理研究所",
 };
 
 const AUDIT_STATUS_LABEL: Record<string, { text: string; tone: string }> = {
@@ -56,6 +102,7 @@ export function CoverageWorkspace() {
   const [liveStats, setLiveStats] = useState<CoverageStats | null>(null);
   const [hasDirectoryData, setHasDirectoryData] = useState(false);
   const [activeInst, setActiveInst] = useState<Institution | null>(null);
+  const [showLimit, setShowLimit] = useState(60);
 
   const flatCacheRef = useRef<FlatUnitRow[] | null>(null);
   const apiLiveRef = useRef(false);
@@ -139,6 +186,9 @@ export function CoverageWorkspace() {
     "all",
     "985",
     "only211",
+    "doubleFirstClass",
+    "non211",
+    "added2025",
     "withTuimian",
     "manualReview",
     "multiCampus",
@@ -271,7 +321,11 @@ export function CoverageWorkspace() {
             flatCacheRef.current = [];
           }
         }
-        const tokens = trimmedKeyword.toLowerCase().split(/\s+/).filter(Boolean);
+        const tokens = trimmedKeyword
+          .toLowerCase()
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((t) => CAS_TOKEN_ALIASES[t] ?? t);
         const matched = flatCacheRef.current.filter((row) => {
           const hay = [
             row.institutionId,
@@ -328,9 +382,11 @@ export function CoverageWorkspace() {
 
   const provinces = useMemo(() => ["全部", ...getProvinceOptions()], []);
 
+  const totalCatalogCount = liveStats?.totalCatalog ?? liveStats?.total211 ?? BASELINE_STATS.total211;
+
   const tierFilters = useMemo(() => {
     const base: Array<{ key: TierKey; label: string }> = [
-      { key: "all", label: `全部 (${liveStats?.total211 ?? BASELINE_STATS.total211})` },
+      { key: "all", label: `全部 (${totalCatalogCount})` },
       { key: "985", label: `985 (${liveStats?.total985 ?? BASELINE_STATS.total985})` },
       {
         key: "only211",
@@ -338,6 +394,24 @@ export function CoverageWorkspace() {
       },
     ];
     if (hasDirectoryData && liveStats) {
+      if ((liveStats.totalDoubleFirstClass ?? 0) > 0) {
+        base.push({
+          key: "doubleFirstClass",
+          label: `双一流 (${liveStats.totalDoubleFirstClass})`,
+        });
+      }
+      if ((liveStats.totalExpandedNon211 ?? 0) > 0) {
+        base.push({
+          key: "non211",
+          label: `非 211 推免/院所 (${liveStats.totalExpandedNon211})`,
+        });
+      }
+      if ((liveStats.totalAdded2025 ?? 0) > 0) {
+        base.push({
+          key: "added2025",
+          label: `2025 新增 (${liveStats.totalAdded2025})`,
+        });
+      }
       base.push(
         {
           key: "withTuimian",
@@ -360,18 +434,28 @@ export function CoverageWorkspace() {
       },
     );
     return base;
-  }, [hasDirectoryData, liveStats]);
+  }, [hasDirectoryData, liveStats, totalCatalogCount]);
 
   const filtered = useMemo(() => {
     if (!hasDirectoryData) {
-      if (tier === "withTuimian") return [];
+      if (
+        tier === "withTuimian" ||
+        tier === "non211" ||
+        tier === "added2025" ||
+        tier === "doubleFirstClass"
+      ) {
+        return [];
+      }
       const fallbackTier = tier === "manualReview" ? "all" : tier;
       return filterInstitutions({ keyword, tier: fallbackTier, province });
     }
     const tokens = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return allInstitutions.filter((inst) => {
       if (tier === "985" && !inst.moe985) return false;
-      if (tier === "only211" && inst.moe985) return false;
+      if (tier === "only211" && (!inst.moe211 || inst.moe985)) return false;
+      if (tier === "doubleFirstClass" && !inst.doubleFirstClass) return false;
+      if (tier === "non211" && inst.moe211) return false;
+      if (tier === "added2025" && !inst.added2025) return false;
       if (tier === "multiCampus" && !inst.needsMultiCampusCheck) return false;
       if (tier === "renamed" && !inst.renameNote) return false;
       if (tier === "withTuimian" && (inst.tuimianCount ?? 0) === 0) return false;
@@ -385,6 +469,8 @@ export function CoverageWorkspace() {
           inst.province,
           inst.city,
           inst.rootDomain ?? "",
+          inst.doubleFirstClass ? "双一流" : "",
+          inst.added2025 ? "2025新增" : "",
           ...inst.aliases,
           ...(inst.campusNotes?.map((c) => c.name) ?? []),
         ]
@@ -395,6 +481,11 @@ export function CoverageWorkspace() {
       return true;
     });
   }, [allInstitutions, hasDirectoryData, keyword, tier, province]);
+
+  const visibleInstitutions = useMemo(
+    () => (trimmedKeyword ? filtered : filtered.slice(0, showLimit)),
+    [filtered, showLimit, trimmedKeyword],
+  );
 
   const manualReviewList = useMemo(
     () =>
@@ -431,15 +522,16 @@ export function CoverageWorkspace() {
     <section className="page-section navigator-page">
       <div className="nav-hero-compact">
         <div>
-          <p className="eyebrow">全国 985 / 211 高校推免官方入口导航</p>
+          <p className="eyebrow">全国推免资格高校与科研院所官方入口导航</p>
           <h1>找准学校和学院，直接进官网看。</h1>
           <p className="section-lead">
-            收录 <strong>112</strong> 所 211（含 <strong>39</strong> 所 985）基线高校的{" "}
+            覆盖教育部 <strong>112</strong> 所 211（含 <strong>39</strong> 所 985）基线及全部推免资格高校（含 <strong>国科大及中科院院属研究所</strong>、<strong>2025 新增 67 所</strong>），
+            共 <strong>{totalCatalogCount}</strong> 个高校与科研院所、{" "}
             <strong>
-              {liveStats ? (liveStats.totalCandidateColleges ?? 0).toLocaleString("zh-CN") : "2,843"}
+              {liveStats ? (liveStats.totalCandidateColleges ?? 0).toLocaleString("zh-CN") : "—"}
             </strong>{" "}
-            个二级学术单元与{" "}
-            <strong>{liveStats?.totalTuimianColumns ?? 143}</strong> 条推免/夏令营专栏直链。
+            个二级学术单元/研究所与{" "}
+            <strong>{liveStats?.totalTuimianColumns ?? 0}</strong> 条推免/夏令营专栏直链。
             不自动抓取截止日期，具体公告与时间以各校官网为准。
           </p>
         </div>
@@ -450,9 +542,13 @@ export function CoverageWorkspace() {
 
       <div className="coverage-kpi-grid" aria-label="收录统计">
         <div className="kpi-card">
-          <span>211 / 985 高校</span>
-          <strong>{liveStats?.total211 ?? BASELINE_STATS.total211}</strong>
-          <small>含 {liveStats?.total985 ?? BASELINE_STATS.total985} 所 985（去重）</small>
+          <span>收录高校与科研院所</span>
+          <strong>{totalCatalogCount}</strong>
+          <small>
+            {liveStats?.totalExpandedNon211
+              ? `含 112 所 211（39 所 985）+ ${liveStats.totalExpandedNon211} 所非 211 推免/院所`
+              : `含 ${liveStats?.total985 ?? BASELINE_STATS.total985} 所 985（去重）`}
+          </small>
         </div>
         <div className="kpi-card">
           <span>二级学院 / 研究院 / 医院</span>
@@ -518,7 +614,7 @@ export function CoverageWorkspace() {
               ref={inputRef}
               type="search"
               enterKeyHint="search"
-              placeholder="搜学校、简称、学院或推免专栏（如：清华 计算机、复旦 医学、地大）"
+              placeholder="搜学校、简称、学院或中科院院所（如：国科大 计算所、清华 计算机、西湖）"
               value={inputValue}
               onCompositionStart={() => {
                 isComposingRef.current = true;
@@ -538,7 +634,7 @@ export function CoverageWorkspace() {
                   scheduleUrlSync(nextValue);
                 }
               }}
-              aria-label="搜索全部 112 所高校与二级学院"
+              aria-label="搜索全部推免高校、科研院所与二级学院"
             />
             {inputValue && (
               <button
@@ -616,7 +712,15 @@ export function CoverageWorkspace() {
                           size={24}
                         />
                         <span className={`tag ${hit.isTuimianColumn ? "tag-accent" : ""}`}>
-                          {hit.isTuimianColumn ? "推免专栏" : hit.moe985 ? "985" : "211"}
+                          {hit.isTuimianColumn
+                            ? "推免专栏"
+                            : hit.moe985
+                              ? "985"
+                              : hit.moe211 === false
+                                ? hit.doubleFirstClass
+                                  ? "双一流"
+                                  : "非211"
+                                : "211"}
                         </span>
                         <strong>
                           {hit.institutionId} {hit.schoolName} · {hit.unitName}
@@ -633,7 +737,10 @@ export function CoverageWorkspace() {
                               id: hit.unitId,
                               institutionId: hit.institutionId,
                               schoolName: hit.schoolName,
+                              moe211: hit.moe211,
                               moe985: hit.moe985,
+                              doubleFirstClass: hit.doubleFirstClass,
+                              added2025: hit.added2025,
                               campusName: hit.campusName,
                               unitName: hit.unitName,
                               unitType: hit.unitType,
@@ -670,8 +777,7 @@ export function CoverageWorkspace() {
         )}
 
         <p className="results-count-line">
-          当前匹配 <strong>{filtered.length}</strong> /{" "}
-          {liveStats?.total211 ?? BASELINE_STATS.total211} 所基线高校
+          当前匹配 <strong>{filtered.length}</strong> / {totalCatalogCount} 所高校与院所（含 112 所 211 基线）
         </p>
 
         {filtered.length === 0 ? (
@@ -692,23 +798,39 @@ export function CoverageWorkspace() {
             </button>
           </div>
         ) : (
-          <div className="institution-grid">
-            {filtered.map((inst) => {
-              const statusMeta = inst.auditStatus
-                ? AUDIT_STATUS_LABEL[inst.auditStatus]
-                : null;
-              return (
-                <article key={inst.id} className="institution-card interactive-inst-card">
-                  <div className="inst-head">
-                    <span className="inst-id">{inst.id}</span>
-                    <div className="inst-badges">
-                      {inst.moe985 && <span className="tag tag-accent">985</span>}
-                      <span className="tag">211</span>
-                      <span className={`tag ${statusMeta ? statusMeta.tone : "tag-status-warn"}`}>
-                        {statusMeta ? statusMeta.text : inst.coverageStatus}
-                      </span>
+          <>
+            <div className="institution-grid">
+              {visibleInstitutions.map((inst) => {
+                const statusMeta = inst.auditStatus
+                  ? AUDIT_STATUS_LABEL[inst.auditStatus]
+                  : null;
+                return (
+                  <article key={inst.id} className="institution-card interactive-inst-card">
+                    <div className="inst-head">
+                      <span className="inst-id">{inst.id}</span>
+                      <div className="inst-badges">
+                        {inst.moe985 && <span className="tag tag-accent">985</span>}
+                        {inst.moe211 ? (
+                          <span className="tag">211</span>
+                        ) : (
+                          <>
+                            {inst.doubleFirstClass && (
+                              <span className="tag tag-accent">双一流</span>
+                            )}
+                            {inst.tuimianReceiverOnly ? (
+                              <span className="tag">科研院所</span>
+                            ) : inst.added2025 ? (
+                              <span className="tag tag-status-open">2025新增</span>
+                            ) : (
+                              !inst.doubleFirstClass && <span className="tag">推免</span>
+                            )}
+                          </>
+                        )}
+                        <span className={`tag ${statusMeta ? statusMeta.tone : "tag-status-warn"}`}>
+                          {statusMeta ? statusMeta.text : inst.coverageStatus}
+                        </span>
+                      </div>
                     </div>
-                  </div>
                   <div className="inst-title-row">
                     <SchoolEmblem
                       institutionId={inst.id}
@@ -776,10 +898,29 @@ export function CoverageWorkspace() {
                       )}
                     </div>
                   )}
-                </article>
-              );
-            })}
-          </div>
+                  </article>
+                );
+              })}
+            </div>
+            {!trimmedKeyword && filtered.length > visibleInstitutions.length && (
+              <div className="load-more-row">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => setShowLimit((n) => n + 90)}
+                >
+                  展开更多（剩余 {filtered.length - visibleInstitutions.length} 所）
+                </button>
+                <button
+                  type="button"
+                  className="subtle-link"
+                  onClick={() => setShowLimit(filtered.length)}
+                >
+                  显示全部 {filtered.length} 所
+                </button>
+              </div>
+            )}
+          </>
         )}
       </section>
 
@@ -790,7 +931,7 @@ export function CoverageWorkspace() {
             因 WAF（412/403）、TLS 证书链异常、超时或 JS 渲染等原因暂未自动收齐二级院系，未绕过任何限制；点击可查看原始受限信息与校级入口。
           </p>
           <div className="expansion-summary-grid">
-            {manualReviewList.map((inst) => (
+            {manualReviewList.slice(0, 24).map((inst) => (
               <button
                 key={inst.id}
                 type="button"
@@ -816,6 +957,17 @@ export function CoverageWorkspace() {
               </button>
             ))}
           </div>
+          {manualReviewList.length > 24 && (
+            <p className="section-note" style={{ marginTop: "12px" }}>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => updateParams({ tier: "manualReview" })}
+              >
+                筛选查看全部 {manualReviewList.length} 所待补缺口高校 →
+              </button>
+            </p>
+          )}
         </section>
       )}
 

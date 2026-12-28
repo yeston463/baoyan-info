@@ -1,0 +1,5410 @@
+{
+  "generatedAt": "2026-12-28T05:44:06.432365+00:00",
+  "results": {
+    "116": {
+      "institution_id": "116",
+      "school_name": "中国农业科学院研究生院",
+      "root_domain": "caas.cn",
+      "fetched_at": "2026-12-28T05:42:30.417287+00:00",
+      "pages_checked": [
+        {
+          "url": "https://gs.caas.cn/",
+          "final_url": "https://gs.caas.cn/",
+          "status": 200,
+          "sha256_16": "7d42fc95de086dd0",
+          "error": ""
+        },
+        {
+          "url": "http://caastc.caas.cn",
+          "final_url": "http://caastc.caas.cn",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://gs.caas.cn/tsxy/index.htm",
+          "final_url": "https://gs.caas.cn/tsxy/index.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://gs.caas.cn/xwzx/xwrd/1d1a7a8dc02840acb047c063e347c92e.htm",
+          "final_url": "https://gs.caas.cn/xwzx/xwrd/1d1a7a8dc02840acb047c063e347c92e.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://gs.caas.cn/zsgz/bszs/45998fb0db1048d09ecefa2963881b13.htm",
+          "final_url": "https://gs.caas.cn/zsgz/bszs/45998fb0db1048d09ecefa2963881b13.htm",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [],
+      "units": [
+        {
+          "name": "中国农业科学院研究生院举办第九届三分钟论...",
+          "url": "https://gs.caas.cn/xwzx/xwrd/1d1a7a8dc02840acb047c063e347c92e.htm",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "特色学院",
+          "url": "https://gs.caas.cn/tsxy/index.htm",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "作物科学研究所",
+          "url": "http://ics.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "植物保护研究所",
+          "url": "http://ipp.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "蔬菜花卉研究所",
+          "url": "http://ivf.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "农业环境与可持续发展研究所",
+          "url": "http://ieda.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "北京畜牧兽医研究所",
+          "url": "http://ias.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "蜜蜂研究所",
+          "url": "http://iar.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "饲料研究所",
+          "url": "http://ifr.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "农产品加工研究所",
+          "url": "http://iappst.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "生物技术研究所",
+          "url": "http://bri.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "农业经济与发展研究所",
+          "url": "http://iaed.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "农业资源与农业区划研究所",
+          "url": "http://iarrp.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "农业信息研究所",
+          "url": "http://aii.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "农业质量标准与检测技术研究所",
+          "url": "http://iqstap.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "农业部食物与营养发展研究所",
+          "url": "http://ifnd.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "农田灌溉研究所",
+          "url": "http://firi.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "水稻研究所",
+          "url": "http://cnrri.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "棉花研究所",
+          "url": "http://cri.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "油料作物研究所",
+          "url": "http://ocri.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "麻类研究所",
+          "url": "http://ibfc.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "果树研究所",
+          "url": "http://ip.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "郑州果树研究所",
+          "url": "http://zfri.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "茶叶研究所",
+          "url": "http://tri.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "哈尔滨兽医研究所",
+          "url": "http://hvri.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "兰州兽医研究所",
+          "url": "http://lvri.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "兰州畜牧与兽药研究所",
+          "url": "http://lzihps.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "上海兽医研究所",
+          "url": "http://shvri.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "草原研究所",
+          "url": "http://gri.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "特产研究所",
+          "url": "http://tcs.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "沼气科学研究所",
+          "url": "http://biogas.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "南京农业机械化研究所",
+          "url": "http://nnj.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "烟草研究所",
+          "url": "http://tric.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "深圳农业基因组研究所",
+          "url": "http://agis.caas.cn",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "甜菜研究所",
+          "url": "http://isbr.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "水牛研究所",
+          "url": "http://ibr.caas.cn/",
+          "found_on": "https://gs.caas.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "中国农业科学院",
+          "url": "http://www.caas.cn",
+          "found_on": "http://caastc.caas.cn",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        }
+      ],
+      "errors": []
+    },
+    "113": {
+      "institution_id": "113",
+      "school_name": "中国科学院大学",
+      "root_domain": "ucas.ac.cn",
+      "fetched_at": "2026-12-28T05:42:30.415954+00:00",
+      "pages_checked": [
+        {
+          "url": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "final_url": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "final_url": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.cas.cn/zz/jg/",
+          "final_url": "https://www.cas.cn/zz/jg/",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.ucas.ac.cn/",
+          "final_url": "https://www.ucas.ac.cn/",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://admission.ucas.ac.cn/",
+          "final_url": "https://admission.ucas.ac.cn/",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [
+        {
+          "label": "招生信息",
+          "url": "https://admission.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/"
+        },
+        {
+          "label": "研究生招生",
+          "url": "https://www.ucas.ac.cn/zsjy/yjszs/index.htm",
+          "found_on": "https://www.ucas.ac.cn/"
+        },
+        {
+          "label": "招生信息",
+          "url": "https://admission.ucas.ac.cn/ShowArticle/newslist1/0659c1ad-c6df-4c2a-8c53-dacb1c2b69e8",
+          "found_on": "https://www.ucas.ac.cn/"
+        }
+      ],
+      "units": [
+        {
+          "name": "院系中心",
+          "url": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "department"
+        },
+        {
+          "name": "研究院所",
+          "url": "https://www.ucas.ac.cn/zzjg/pydw/yjys/index.htm",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "institute"
+        },
+        {
+          "name": "数学科学学院",
+          "url": "https://math.ucas.ac.cn/index.php/zh-CN/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "物理科学学院",
+          "url": "https://physics.ucas.ac.cn/index.php/zh-CN/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "量子学院",
+          "url": "https://quantum.ucas.ac.cn",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "天文与空间科学学院",
+          "url": "https://astro.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "核科学与技术学院",
+          "url": "https://nuclear.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "工程科学学院",
+          "url": "https://eng.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "星际航行学院",
+          "url": "https://sse.ucas.ac.cn/index.php/zh/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "化学科学学院",
+          "url": "https://chem.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "化学工程学院",
+          "url": "https://sce.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "纳米科学与工程学院",
+          "url": "https://nano.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "材料科学与光电技术学院",
+          "url": "https://cmo.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "光电学院",
+          "url": "https://oe.ucas.ac.cn/index.php/zh/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "未来技术学院",
+          "url": "https://sft.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "地球与行星科学学院",
+          "url": "https://earth.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "资源与环境学院",
+          "url": "https://cre.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "生命科学学院",
+          "url": "https://bio.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "医学院",
+          "url": "https://med.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "现代农业科学学院",
+          "url": "https://agri.ucas.ac.cn/index.php/zh/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "计算机科学与技术学院",
+          "url": "https://scce.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "网络空间安全学院",
+          "url": "https://scs.ucas.ac.cn/index.php/zh-cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "电子电气与通信工程学院",
+          "url": "https://eece.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "集成电路学院",
+          "url": "https://sme.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "人工智能学院",
+          "url": "https://ai.ucas.ac.cn/index.php/zh-cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "前沿交叉科学学院",
+          "url": "https://sais.ucas.ac.cn/index.php/zh/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "经济与管理学院",
+          "url": "https://sem.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "公共政策与管理学院",
+          "url": "https://sppm.ucas.ac.cn/index.php/zh-CN/home",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "知识产权学院",
+          "url": "https://ip.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "应急管理科学与工程学院",
+          "url": "https://emse.ucas.ac.cn/index.php/zh/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "人文学院",
+          "url": "https://renwen.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "马克思主义学院",
+          "url": "https://marxism.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "外语系",
+          "url": "https://foreign.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "department"
+        },
+        {
+          "name": "中丹学院",
+          "url": "https://sdc.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "密码学院",
+          "url": "https://soc.ucas.ac.cn/index.php/zh/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "人居科学学院",
+          "url": "https://habitat.ucas.ac.cn",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "现代产业学院",
+          "url": "https://sie.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "college"
+        },
+        {
+          "name": "卡弗里理论科学研究所",
+          "url": "https://kits.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "institute"
+        },
+        {
+          "name": "环境材料与污染控制技术研究中心",
+          "url": "https://emct.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "institute"
+        },
+        {
+          "name": "基础教育研究院",
+          "url": "https://www.ucas.ac.cn/jcjyyjyjj/d0282eb99f8545b39b3b1f4b9c1cccd3.htm",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "institute"
+        },
+        {
+          "name": "中国科学院大数据挖掘与知识管理重点实验室",
+          "url": "https://bdk.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "institute"
+        },
+        {
+          "name": "中国科学院计算地球动力学重点实验室",
+          "url": "https://gdlab.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "institute"
+        },
+        {
+          "name": "中国科学院真空物理与技术应用重点实验室",
+          "url": "https://vac.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/yxzx/index.htm",
+          "campus_name": "国科大校部（北京）",
+          "unit_type": "institute"
+        },
+        {
+          "name": "海洋学院",
+          "url": "https://marine.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "杭州高等研究院",
+          "url": "http://hias.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "南京学院",
+          "url": "https://njc.ucas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "半导体研究所",
+          "url": "http://www.semi.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "北京基因组研究所",
+          "url": "http://www.big.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "成都计算机应用研究所",
+          "url": "http://www.casit.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "成都山地灾害与环境研究所",
+          "url": "http://www.imde.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "成都生物研究所",
+          "url": "http://www.cib.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "成都有机化学研究所",
+          "url": "http://www.cocc.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "重庆绿色智能技术研究院",
+          "url": "http://www.cigit.cas.cn",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "城市环境研究所",
+          "url": "http://www.iue.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "东北地理与农业生态研究所",
+          "url": "http://www.neigae.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "电工研究所",
+          "url": "http://www.iee.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "大连化学物理研究所",
+          "url": "http://www.dicp.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "地理科学与资源研究所",
+          "url": "http://www.igsnrr.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "地球环境研究所",
+          "url": "http://www.ieecas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "地球化学研究所",
+          "url": "http://www.gyig.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "大气物理研究所",
+          "url": "http://www.iap.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "动物研究所",
+          "url": "http://www.ioz.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "地质与地球物理研究所",
+          "url": "http://www.igg.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "福建物质结构研究所",
+          "url": "http://www.fjirsm.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "过程工程研究所",
+          "url": "http://www.ipe.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "工程热物理研究所",
+          "url": "http://www.iet.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "光电技术研究所",
+          "url": "http://www.ioe.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "国家空间科学中心",
+          "url": "http://www.nssc.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "国家纳米科学中心",
+          "url": "http://www.nanoctr.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "国家天文台",
+          "url": "http://www.nao.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "古脊椎动物与古人类研究所",
+          "url": "http://www.ivpp.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "高能物理研究所",
+          "url": "http://www.ihep.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "广州地球化学研究所",
+          "url": "http://www.gig.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "广州化学研究所",
+          "url": "http://www.gic.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "广州生物医药与健康研究院",
+          "url": "http://www.gibh.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "华南植物园",
+          "url": "http://www.scib.cas.cn/index_31980.html",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "化学研究所",
+          "url": "http://www.ic.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "海洋研究所",
+          "url": "https://qdio.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "近代物理研究所",
+          "url": "http://www.imp.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "计算技术研究所",
+          "url": "http://www.ict.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "科技政策与管理科学研究所",
+          "url": "http://www.ipm.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "科技战略咨询研究院",
+          "url": "http://www.casisd.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "昆明动物研究所",
+          "url": "http://www.kiz.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "昆明植物研究所",
+          "url": "http://www.kib.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "空天信息创新研究院",
+          "url": "http://www.aircas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "理化技术研究所",
+          "url": "http://www.ipc.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "理论物理研究所",
+          "url": "http://www.itp.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "力学研究所",
+          "url": "http://www.imech.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "兰州化学物理研究所",
+          "url": "http://www.licp.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "宁波材料技术与工程研究所",
+          "url": "http://graduate.nimte.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "南海海洋研究所",
+          "url": "http://www.scsio.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "南京地理与湖泊研究所",
+          "url": "http://www.niglas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "南京地质古生物研究所",
+          "url": "http://www.nigpas.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "南京土壤研究所",
+          "url": "http://www.issas.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "南京天文光学技术研究所",
+          "url": "http://www.niaot.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "青藏高原研究所",
+          "url": "http://www.itpcas.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "青岛生物能源与过程研究所",
+          "url": "http://www.qibebt.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "青海盐湖研究所",
+          "url": "http://www.isl.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "软件研究所",
+          "url": "http://www.iscas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "上海高等研究院",
+          "url": "http://www.sari.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "上海硅酸盐研究所",
+          "url": "http://www.sic.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "上海光学精密机械研究所",
+          "url": "http://www.siom.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "上海技术物理研究所",
+          "url": "http://www.sitp.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "深海科学与工程研究所",
+          "url": "http://www.idsse.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "上海免疫与感染研究所",
+          "url": "http://www.siii.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "上海天文台",
+          "url": "http://www.shao.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "上海有机化学研究所",
+          "url": "http://www.sioc.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "上海药物研究所",
+          "url": "http://www.simm.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "上海应用物理研究所",
+          "url": "http://www.sinap.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "上海营养与健康研究所",
+          "url": "http://www.sinh.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "水生生物研究所",
+          "url": "http://www.ihb.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "水土保持与生态环境研究中心",
+          "url": "http://www.iswc.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "生态环境研究中心",
+          "url": "http://www.rcees.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "生物物理研究所",
+          "url": "http://www.ibp.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "山西煤炭化学研究所",
+          "url": "http://www.sxicc.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "声学研究所",
+          "url": "http://www.ioa.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "沈阳计算技术研究所",
+          "url": "http://yjs.sict.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "沈阳应用生态研究所",
+          "url": "http://www.iae.cas.cn/gb2019/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "沈阳自动化研究所",
+          "url": "http://www.sia.ac.cn/gkjj/xwwyh/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "深圳先进技术研究院",
+          "url": "http://www.siat.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "天津工业生物技术研究所",
+          "url": "http://www.tib.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "微电子研究所",
+          "url": "http://www.ime.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "武汉病毒研究所",
+          "url": "http://www.whiov.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "武汉岩土力学研究所",
+          "url": "http://www.whrsm.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "武汉植物园",
+          "url": "http://www.wbg.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "物理研究所",
+          "url": "http://www.iop.cas.cn/?n=1",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "微生物研究所",
+          "url": "http://www.im.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "西安光学精密机械研究所",
+          "url": "http://opt.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "西北高原生物研究所",
+          "url": "http://www.nwipb.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "西北生态环境资源研究院",
+          "url": "http://www.nieer.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "新疆理化技术研究所",
+          "url": "http://www.xjipc.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "新疆生态与地理研究所",
+          "url": "http://www.egi.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "新疆天文台",
+          "url": "http://www.xao.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "西双版纳热带植物园",
+          "url": "http://www.xtbg.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "信息工程研究所",
+          "url": "http://www.iie.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "遗传与发育生物学研究所",
+          "url": "http://www.genetics.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "遗传与发育生物学研究所农业资源研究中心",
+          "url": "http://www.sjziam.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "云南天文台",
+          "url": "http://www.ynao.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "亚热带农业生态研究所",
+          "url": "http://www.isa.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "烟台海岸带研究所",
+          "url": "http://www.yic.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "自动化研究所",
+          "url": "http://www.ia.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "中国科学院杭州医学研究所",
+          "url": "http://him.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "中国科学院精密测量科学与技术研究院",
+          "url": "http://www.apm.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "中国科学院空间应用工程与技术中心",
+          "url": "http://www.csu.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "自然科学史研究所",
+          "url": "http://www.ihns.cas.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "植物研究所",
+          "url": "http://www.ibcas.ac.cn/",
+          "found_on": "https://www.ucas.ac.cn/zzjg/pydw/index.htm",
+          "campus_name": "中科院培养单位",
+          "unit_type": "institute"
+        },
+        {
+          "name": "中国科学院合肥物质科学研究院合肥现代科技馆",
+          "url": "https://www.cas.cn/http://kjg.hfcas.ac.cn/",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "中国科学院新疆生态与地理研究所生物标本馆",
+          "url": "https://www.cas.cn/http://www.kepu.net.cn/vmuseum/kpcg/bbg/bbg18.html",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "紫金山天文台举办科学节活动",
+          "url": "https://www.cas.cn/../../kx/gz/202612/t20261203_5125581.shtml",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "版纳植物园举办第十四届观鸟节",
+          "url": "https://www.cas.cn/../../kx/gz/202611/t20261130_5125324.shtml",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "西北研究院召开党委理论学习中心组学习会",
+          "url": "https://www.cas.cn/../../djcx/gz/202612/t20261211_5126310.shtml",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "*云南天文台",
+          "url": "https://ynao.cas.cn/",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "*南京天文光学技术研究所",
+          "url": "https://niaot.cas.cn/",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "*新疆天文台",
+          "url": "https://xao.cas.cn",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "金属研究所",
+          "url": "https://imr.cas.cn",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "长春光学精密机械与物理研究所",
+          "url": "https://ciomp.cas.cn",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "长春应用化学研究所",
+          "url": "https://ciac.cas.cn",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "微小卫星创新研究院",
+          "url": "https://microsate.cas.cn",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "杭州医学研究所",
+          "url": "https://him.cas.cn/",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "紫金山天文台",
+          "url": "https://pmo.cas.cn",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "工业人工智能研究所",
+          "url": "https://iaii.cas.cn",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "苏州纳米技术与纳米仿生研究所",
+          "url": "https://sinano.cas.cn",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "苏州生物医学工程技术研究所",
+          "url": "https://sibet.cas.cn/",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "合肥物质科学研究院",
+          "url": "https://hf.cas.cn",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "精密测量科学与技术创新研究院",
+          "url": "https://apm.cas.cn/",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "广州能源研究所",
+          "url": "https://giec.cas.cn",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "东莞材料科学与技术研究所",
+          "url": "https://dimst.cas.cn",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "赣江创新研究院",
+          "url": "https://gia.cas.cn/",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "中国原子能科学研究院",
+          "url": "http://www.ciae.ac.cn/",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "水利部中国科学院水工程生态研究所",
+          "url": "http://www.ihe.ac.cn/",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "江苏省中国科学院植物研究所",
+          "url": "https://www.jib.ac.cn/",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "深圳市中国科学院仙湖植物园",
+          "url": "http://www.szbg.ac.cn/",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院京外院所",
+          "unit_type": "institute"
+        },
+        {
+          "name": "中国科学院国家数学与交叉科学中心",
+          "url": "http://www.ncmis.cas.cn",
+          "found_on": "https://www.cas.cn/zz/jg/",
+          "campus_name": "中科院院属研究所",
+          "unit_type": "institute"
+        }
+      ],
+      "errors": []
+    },
+    "117": {
+      "institution_id": "117",
+      "school_name": "南方科技大学",
+      "root_domain": "sustech.edu.cn",
+      "fetched_at": "2026-12-28T05:42:30.417585+00:00",
+      "pages_checked": [
+        {
+          "url": "https://gs.sustech.edu.cn/",
+          "final_url": "https://gs.sustech.edu.cn/",
+          "status": 200,
+          "sha256_16": "eca829d33ea73a34",
+          "error": ""
+        },
+        {
+          "url": "https://www.sustech.edu.cn/",
+          "final_url": "https://www.sustech.edu.cn/",
+          "status": 200,
+          "sha256_16": "76ebb79d85e1a264",
+          "error": ""
+        },
+        {
+          "url": "https://www.sustech.edu.cn/zh/faculty/",
+          "final_url": "https://www.sustech.edu.cn/zh/faculty/",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.sustech.edu.cn/zh/academics.html",
+          "final_url": "https://www.sustech.edu.cn/zh/academics.html",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://bio.sustech.edu.cn/colleges/index/cid/132.html?lang=zh-cn",
+          "final_url": "https://bio.sustech.edu.cn/colleges/index/cid/132.html?lang=zh-cn",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://bio.sustech.edu.cn/colleges/index/cid/133.html?lang=zh-cn",
+          "final_url": "https://bio.sustech.edu.cn/colleges/index/cid/133.html?lang=zh-cn",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [],
+      "units": [
+        {
+          "name": "理学院",
+          "url": "https://science.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "数学系",
+          "url": "https://math.sustech.edu.cn/?lang=zh",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "物理系",
+          "url": "https://phy.sustech.edu.cn/?lang=zh-cn",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "化学系",
+          "url": "http://chem.sustech.edu.cn/?l=zh-cn",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "地球与空间科学系",
+          "url": "http://ess.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "统计与数据科学系",
+          "url": "https://stat-ds.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "工学院",
+          "url": "https://coe.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "力学与航空航天工程系",
+          "url": "https://mae.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "机械与能源工程系",
+          "url": "https://mee.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "材料科学与工程系",
+          "url": "http://mse.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "电子与电气工程系",
+          "url": "https://eee.sustech.edu.cn/?lang=zh",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "计算机科学与工程系",
+          "url": "http://cse.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "海洋科学与工程系",
+          "url": "https://ocean.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "生物医学工程系",
+          "url": "http://bme.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "环境科学与工程学院",
+          "url": "https://ese.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "深港微电子学院",
+          "url": "http://sme.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "自动化与智能制造学院",
+          "url": "https://aim.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "生命科学学院",
+          "url": "https://bio.sustech.edu.cn/?lang=zh-cn",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "生物系",
+          "url": "https://bio.sustech.edu.cn/colleges/index/cid/132.html?lang=zh-cn",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "基础免疫与微生物学系",
+          "url": "https://bio.sustech.edu.cn/colleges/index/cid/133.html?lang=zh-cn",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "化学生物学系",
+          "url": "https://bio.sustech.edu.cn/colleges/index/cid/135.html?lang=zh-cn",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "神经生物学系",
+          "url": "https://bio.sustech.edu.cn/colleges/index/cid/136.html?lang=zh-cn",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "医学院",
+          "url": "https://med.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "医学神经科学系",
+          "url": "https://med.sustech.edu.cn/Home/deps/Index?yxID=214",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "药理学系",
+          "url": "https://med.sustech.edu.cn/Home/deps/Index?yxID=215",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "生物化学系",
+          "url": "https://med.sustech.edu.cn/Home/deps/Index?yxID=216",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "人类细胞生物和遗传学系",
+          "url": "https://med.sustech.edu.cn/Home/deps/Index?yxID=217",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "生理学与病理生理学系",
+          "url": "https://med.sustech.edu.cn/Home/Default/YuanXiDaoHang?ClassID=1294",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "公共卫生及应急管理学院",
+          "url": "https://sph.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "南方科技大学伦敦国王学院医学院",
+          "url": "https://skmed.sustech.edu.cn/?lang=zh-cn",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "商学院",
+          "url": "https://business.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "南方科技金融研究院",
+          "url": "https://safe.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "人文社会科学学院",
+          "url": "http://rwsk.sustech.edu.cn/index/languages/lang/zh.html",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "人文科学中心",
+          "url": "https://rw.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "社会科学中心暨社会科学高等研究院",
+          "url": "https://ias.sustech.edu.cn/?lang=zh",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "高等教育研究中心",
+          "url": "https://cher.sustech.edu.cn/?lang=zh-cn",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "语言中心",
+          "url": "http://cle.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "艺术中心",
+          "url": "https://artscenter.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "未来教育研究中心",
+          "url": "https://efuture.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "创新创意设计学院",
+          "url": "https://designschool.sustech.edu.cn/cn",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "半导体学院（国家卓越工程师学院）",
+          "url": "https://ngce.sustech.edu.cn/#/site",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "马克思主义学院",
+          "url": "https://sz.sustech.edu.cn/?lang=zh-cn",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "深圳应用数学中心",
+          "url": "https://ncams.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "深圳格拉布斯研究院",
+          "url": "https://grubbsinstitute.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "前沿与交叉科学研究院",
+          "url": "http://aais.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "南方科技大学-北京大学植物与食品联合研究所",
+          "url": "http://ipf.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "先进光源科学中心",
+          "url": "https://cals.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "深圳可持续发展研究院",
+          "url": "https://sisd.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "碳中和能源研究院",
+          "url": "https://eicn.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "纳米科学与应用研究院",
+          "url": "https://ina.sustech.edu.cn/#/site",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "海洋高等研究院",
+          "url": "https://aior.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "机器人研究院",
+          "url": "https://sir.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "南方科技大学健康医学研究院",
+          "url": "https://ihm.med.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "冷冻电镜中心",
+          "url": "http://cryoem.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "致仁书院",
+          "url": "https://osa.sustech.edu.cn/college/zhiren/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "树仁书院",
+          "url": "https://osa.sustech.edu.cn/college/shuren/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "致诚书院",
+          "url": "https://osa.sustech.edu.cn/college/zhicheng/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "树德书院",
+          "url": "https://osa.sustech.edu.cn/college/shude/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "致新书院",
+          "url": "https://osa.sustech.edu.cn/college/zhixin/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "树礼书院",
+          "url": "https://osa.sustech.edu.cn/college/shuli/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "新时代学习中心",
+          "url": "https://learning.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "薛其坤 讲席教授 中国科学院院士 校长、党委副书记 物理系",
+          "url": "https://www.sustech.edu.cn/zh/faculties/xueqikun.html",
+          "found_on": "https://www.sustech.edu.cn/zh/faculty/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "顾东风 讲席教授 中国科学院院士 生物医学工程系",
+          "url": "https://www.sustech.edu.cn/zh/faculties/gudongfeng.html",
+          "found_on": "https://www.sustech.edu.cn/zh/faculty/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "陈晓非 讲席教授 中国科学院院士 系主任 地球与空间科学系",
+          "url": "https://www.sustech.edu.cn/zh/faculties/chenxiaofei.html",
+          "found_on": "https://www.sustech.edu.cn/zh/faculty/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "段广仁 讲席教授 中国科学院院士 自动化与智能制造学院",
+          "url": "https://www.sustech.edu.cn/zh/faculties/guangrenduan.html",
+          "found_on": "https://www.sustech.edu.cn/zh/faculty/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "张明杰 讲席教授 神经生物学系",
+          "url": "https://www.sustech.edu.cn/zh/faculties/zhangmingjie.html",
+          "found_on": "https://www.sustech.edu.cn/zh/faculty/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "谢作伟 中国科学院院士 讲席教授 化学系",
+          "url": "https://www.sustech.edu.cn/zh/faculties/xiezuowei.html",
+          "found_on": "https://www.sustech.edu.cn/zh/faculty/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "柳卫平 中国科学院院士 讲席教授 物理系",
+          "url": "https://www.sustech.edu.cn/zh/faculties/liuweiping.html",
+          "found_on": "https://www.sustech.edu.cn/zh/faculty/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "前沿生物技术研究院",
+          "url": "https://iab.sustech.edu.cn/",
+          "found_on": "https://www.sustech.edu.cn/zh/academics.html",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "生命科学与大健康创新中心",
+          "url": "https://iclh.bio.sustech.edu.cn/",
+          "found_on": "https://bio.sustech.edu.cn/colleges/index/cid/132.html?lang=zh-cn",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        }
+      ],
+      "errors": []
+    },
+    "118": {
+      "institution_id": "118",
+      "school_name": "上海科技大学",
+      "root_domain": "shanghaitech.edu.cn",
+      "fetched_at": "2026-12-28T05:42:30.417960+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yanzhao.shanghaitech.edu.cn/",
+          "final_url": "https://yanzhao.shanghaitech.edu.cn/",
+          "status": 200,
+          "sha256_16": "edb62ac2135cc263",
+          "error": ""
+        },
+        {
+          "url": "https://www.shanghaitech.edu.cn/",
+          "final_url": "https://www.shanghaitech.edu.cn/",
+          "status": 200,
+          "sha256_16": "b1aba0266dcbe594",
+          "error": ""
+        },
+        {
+          "url": "https://www.shanghaitech.edu.cn/jgsz/list.htm",
+          "final_url": "https://www.shanghaitech.edu.cn/jgsz/list.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "http://www.shanghaitech.edu.cn/xyyx/list.htm",
+          "final_url": "https://www.shanghaitech.edu.cn/xyyx/list.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.shanghaitech.edu.cn/xyyx/list.htm",
+          "final_url": "https://www.shanghaitech.edu.cn/xyyx/list.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "http://sem.shanghaitech.edu.cn",
+          "final_url": null,
+          "status": null,
+          "error": "connect_error"
+        }
+      ],
+      "tuimian_columns": [
+        {
+          "label": "上海创芯学院2026年优秀大学生夏令营活动报名通知",
+          "url": "https://sist.shanghaitech.edu.cn/2026/0715/c2863a1125416/page.htm",
+          "found_on": "https://yanzhao.shanghaitech.edu.cn/"
+        }
+      ],
+      "units": [
+        {
+          "name": "2060研究院",
+          "url": "https://icn.shanghaitech.edu.cn/yjszs/list.htm",
+          "found_on": "https://yanzhao.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "数学科学研究所",
+          "url": "https://ims.shanghaitech.edu.cn/",
+          "found_on": "https://yanzhao.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "创意与艺术学院",
+          "url": "https://sca.shanghaitech.edu.cn/",
+          "found_on": "https://yanzhao.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "物质科学与技术学院",
+          "url": "http://spst.shanghaitech.edu.cn/",
+          "found_on": "https://yanzhao.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "生命科学与技术学院",
+          "url": "https://slst.shanghaitech.edu.cn/",
+          "found_on": "https://yanzhao.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "上海科技大学虚拟教学社区与资源中心",
+          "url": "https://yanzhao.shanghaitech.edu.cn/_redirect?siteId=27&columnId=958&articleId=43865",
+          "found_on": "https://yanzhao.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "信息科学与技术学院",
+          "url": "http://sist.shanghaitech.edu.cn/",
+          "found_on": "https://www.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "人文科学研究院",
+          "url": "https://ih.shanghaitech.edu.cn/",
+          "found_on": "https://www.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "生物医学工程学院",
+          "url": "https://bme.shanghaitech.edu.cn/",
+          "found_on": "https://www.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "免疫化学研究所",
+          "url": "http://siais.shanghaitech.edu.cn",
+          "found_on": "https://www.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "iHuman研究所",
+          "url": "https://ihuman.shanghaitech.edu.cn",
+          "found_on": "https://www.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "材料器件中心",
+          "url": "https://smdl.shanghaitech.edu.cn/",
+          "found_on": "https://www.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "大科学中心",
+          "url": "https://cts.shanghaitech.edu.cn/",
+          "found_on": "https://www.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "上海临床研究中心",
+          "url": "https://clinic.shanghaitech.edu.cn",
+          "found_on": "https://www.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "终极能源中心",
+          "url": "https://cue.shanghaitech.edu.cn",
+          "found_on": "https://www.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "CEISD研究中心",
+          "url": "https://ceisd.shanghaitech.edu.cn/",
+          "found_on": "https://www.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "书院生活",
+          "url": "http://life.shanghaitech.edu.cn",
+          "found_on": "https://www.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "上海科技大学生命学院团队与合作者开发新型抗耗竭TCR-T设计策略",
+          "url": "https://www.shanghaitech.edu.cn/2026/1224/c1001a1131045/page.htm",
+          "found_on": "https://www.shanghaitech.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "书院",
+          "url": "http://life.shanghaitech.edu.cn/",
+          "found_on": "https://www.shanghaitech.edu.cn/jgsz/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        }
+      ],
+      "errors": []
+    },
+    "120": {
+      "institution_id": "120",
+      "school_name": "外交学院",
+      "root_domain": "cfau.edu.cn",
+      "fetched_at": "2026-12-28T05:42:54.847973+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yjsb.cfau.edu.cn/",
+          "final_url": null,
+          "status": null,
+          "sha256_16": null,
+          "error": "connect_error"
+        },
+        {
+          "url": "https://www.cfau.edu.cn/",
+          "final_url": null,
+          "status": null,
+          "sha256_16": null,
+          "error": "connect_error"
+        }
+      ],
+      "tuimian_columns": [],
+      "units": [],
+      "errors": [
+        "https://yjsb.cfau.edu.cn/:connect_error",
+        "https://www.cfau.edu.cn/:connect_error"
+      ]
+    },
+    "119": {
+      "institution_id": "119",
+      "school_name": "西湖大学",
+      "root_domain": "westlake.edu.cn",
+      "fetched_at": "2026-12-28T05:42:48.718779+00:00",
+      "pages_checked": [
+        {
+          "url": "https://www.westlake.edu.cn/admissions/graduate/",
+          "final_url": null,
+          "status": null,
+          "sha256_16": null,
+          "error": "timeout"
+        },
+        {
+          "url": "https://www.westlake.edu.cn/",
+          "final_url": null,
+          "status": null,
+          "sha256_16": null,
+          "error": "connect_error"
+        }
+      ],
+      "tuimian_columns": [],
+      "units": [],
+      "errors": [
+        "https://www.westlake.edu.cn/admissions/graduate/:timeout",
+        "https://www.westlake.edu.cn/:connect_error"
+      ]
+    },
+    "115": {
+      "institution_id": "115",
+      "school_name": "中国社会科学院大学",
+      "root_domain": "ucass.edu.cn",
+      "fetched_at": "2026-12-28T05:42:30.416992+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yz.ucass.edu.cn/",
+          "final_url": "https://yz.ucass.edu.cn/",
+          "status": 200,
+          "sha256_16": "8250be3ac9520833",
+          "error": ""
+        },
+        {
+          "url": "https://www.ucass.edu.cn/",
+          "final_url": "https://www.ucass.edu.cn/",
+          "status": 200,
+          "sha256_16": "b13129855fa293ea",
+          "error": ""
+        },
+        {
+          "url": "https://www.ucass.edu.cn/jxdw.htm",
+          "final_url": "https://www.ucass.edu.cn/jxdw.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "http://www.cass.cn/",
+          "final_url": null,
+          "status": null,
+          "error": "timeout"
+        },
+        {
+          "url": "https://www.ucass.edu.cn/xxgk1/zzjg.htm",
+          "final_url": "https://www.ucass.edu.cn/xxgk1/zzjg.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.ucass.edu.cn/info/1073/5906.htm",
+          "final_url": "https://www.ucass.edu.cn/info/1073/5906.htm",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [
+        {
+          "label": "接收推免报名",
+          "url": "https://yz.ucass.edu.cn/Login.aspx?ptdm=847BDDEB402986A9",
+          "found_on": "https://yz.ucass.edu.cn/"
+        }
+      ],
+      "units": [
+        {
+          "name": "冷门绝学学院成立仪式暨全国冷门绝学联盟启动大会",
+          "url": "https://www.ucass.edu.cn/info/1073/5906.htm",
+          "found_on": "https://www.ucass.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "中国社会科学院",
+          "url": "http://www.cass.cn/",
+          "found_on": "https://www.ucass.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "马克思主义学院>",
+          "url": "http://marxism.ucass.edu.cn",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "文学院>",
+          "url": "http://wenxue.ucass.edu.cn/",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "外国语学院>",
+          "url": "http://sfl.ucass.edu.cn",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "哲学院>",
+          "url": "https://phil.ucass.edu.cn/",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "历史学院>",
+          "url": "http://history.ucass.edu.cn/",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "冷门绝学学院>",
+          "url": "https://lmjx.ucass.edu.cn/",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "经济学院>",
+          "url": "http://se.ucass.edu.cn",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "商学院>",
+          "url": "http://mbs.ucass.edu.cn",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "应用经济学院>",
+          "url": "https://fae.ucass.edu.cn",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "法学院>",
+          "url": "http://law.ucass.edu.cn/",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "政府管理学院>",
+          "url": "http://sg.ucass.edu.cn",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "社会与民族学院>",
+          "url": "https://shymzxy.ucass.edu.cn",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "全球与区域国别学院>",
+          "url": "https://sipe.ucass.edu.cn",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "终身教育学院>",
+          "url": "https://sle.ucass.edu.cn/",
+          "found_on": "https://www.ucass.edu.cn/jxdw.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        }
+      ],
+      "errors": []
+    },
+    "114": {
+      "institution_id": "114",
+      "school_name": "北京协和医学院",
+      "root_domain": "pumc.edu.cn",
+      "fetched_at": "2026-12-28T05:42:30.416492+00:00",
+      "pages_checked": [
+        {
+          "url": "https://graduate.pumc.edu.cn/",
+          "final_url": "https://graduate.pumc.edu.cn/",
+          "status": 200,
+          "sha256_16": "eef68836cc19d996",
+          "error": ""
+        },
+        {
+          "url": "https://www.pumc.edu.cn/",
+          "final_url": "https://www.pumc.edu.cn/",
+          "status": 200,
+          "sha256_16": "fcdf0af41f1edbd1",
+          "error": ""
+        },
+        {
+          "url": "http://www.cams.cn/",
+          "final_url": null,
+          "status": null,
+          "error": "connect_error"
+        },
+        {
+          "url": "https://nursing.pumc.edu.cn/",
+          "final_url": "https://nursing.pumc.edu.cn/",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://spmph.pumc.edu.cn/",
+          "final_url": "https://spmph.pumc.edu.cn/",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://shpm.pumc.edu.cn/",
+          "final_url": "https://shpm.pumc.edu.cn/",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [
+        {
+          "label": "2025-07-31 北京协和医学院2026年接收推荐免试研究生预报名通知",
+          "url": "https://shpm.pumc.edu.cn/zsjy/5144e4e1a8134cddab6a8f4fcfbfd9d5.htm",
+          "found_on": "https://shpm.pumc.edu.cn/"
+        },
+        {
+          "label": "2021-10-11 北京协和医学院2022年推免直博导师（参考）",
+          "url": "https://shpm.pumc.edu.cn/zsjy/zsgl/6be5d29ca64d44e18a06c82e78020728.htm",
+          "found_on": "https://shpm.pumc.edu.cn/"
+        }
+      ],
+      "units": [
+        {
+          "name": "中国医学科学院/北京协和医学院",
+          "url": "http://www.cams.cn/",
+          "found_on": "https://graduate.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "中国科学院院士",
+          "url": "https://www.pumc.edu.cn/rcjs/ysfc/zgkxyys/index.htm",
+          "found_on": "https://www.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "24 2026.12 第十六期“璞玉书院”顺利开讲",
+          "url": "https://www.pumc.edu.cn/yxyw/b4f2b69fea5945f0809411cb0eeb1fe7.htm",
+          "found_on": "https://www.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "璞玉书院",
+          "url": "https://www.pumc.edu.cn/qjzt/pysy/index.htm",
+          "found_on": "https://www.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "护理学院",
+          "url": "https://nursing.pumc.edu.cn/",
+          "found_on": "https://www.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "群公学院",
+          "url": "https://spmph.pumc.edu.cn/",
+          "found_on": "https://www.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "生策学院",
+          "url": "https://shpm.pumc.edu.cn/",
+          "found_on": "https://www.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "基础护理学系",
+          "url": "https://nursing.pumc.edu.cn/jsdw/jchlxx/index.htm",
+          "found_on": "https://nursing.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "临床护理学系",
+          "url": "https://nursing.pumc.edu.cn/jsdw/lchlxx/index.htm",
+          "found_on": "https://nursing.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "社区护理学系",
+          "url": "https://nursing.pumc.edu.cn/jsdw/sqhlxx/index.htm",
+          "found_on": "https://nursing.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "卓越护理人才贯通培养（卓越班）",
+          "url": "https://nursing.pumc.edu.cn/jyjx/zyhlrcgtpyzyb/index.htm",
+          "found_on": "https://nursing.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "学院级项目",
+          "url": "https://nursing.pumc.edu.cn/kxyj/xyjxm/index.htm",
+          "found_on": "https://nursing.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "协和护理百年",
+          "url": "https://nursing.pumc.edu.cn/lbtp/3a7858cb8bb94336be21a40cc7f42fdc.htm",
+          "found_on": "https://nursing.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "06.23THU 北京协和医学院护理学院26级新生服装比选...",
+          "url": "https://nursing.pumc.edu.cn/tzgg/24d07367af6e4904891d86023f7e4a21.htm",
+          "found_on": "https://nursing.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "06.17THU 北京协和医学院护理学院2026年度护理实...",
+          "url": "https://nursing.pumc.edu.cn/tzgg/fd2e3fe88f0642dba1b837dae7aa4842.htm",
+          "found_on": "https://nursing.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "06.08THU 北京协和医学院护理学院2026年度护理实...",
+          "url": "https://nursing.pumc.edu.cn/tzgg/73c4a7b6f24141dc91b4a253b24ed8c7.htm",
+          "found_on": "https://nursing.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "世卫合作中心",
+          "url": "https://nursing.pumc.edu.cn/zl/swzz1/index.htm",
+          "found_on": "https://nursing.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "高水平公共卫生学院",
+          "url": "https://spmph.pumc.edu.cn/jzyg/gspggwsxy/index.htm",
+          "found_on": "https://spmph.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "中国医学科学院北京协和医学院",
+          "url": "https://www.pumc.edu.cn/",
+          "found_on": "https://spmph.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "研究中心",
+          "url": "https://shpm.pumc.edu.cn/zzjg/yjzx/index.htm",
+          "found_on": "https://shpm.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "生策学院学生在北京协和医学院职业规划大赛...",
+          "url": "https://shpm.pumc.edu.cn/xyxw/0d0741fb706e4924a0a08dc8804b34af.htm",
+          "found_on": "https://shpm.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "Apr 28 聚全球英才共襄盛业——中国医学科学院北京...",
+          "url": "https://shpm.pumc.edu.cn/tzgg/abd06ce2d46c4104bfcd05f4872c6cef.htm",
+          "found_on": "https://shpm.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "Mar 14 【校招】中国医学科学院北京协和医学院20...",
+          "url": "https://shpm.pumc.edu.cn/tzgg/bbada93b640541aeba5b9689d8d5e871.htm",
+          "found_on": "https://shpm.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "Jun 05 2024年北京协和医学院卫生健康管理政策...",
+          "url": "https://shpm.pumc.edu.cn/tzgg/73e66bb209524848b030401973bf5c52.htm",
+          "found_on": "https://shpm.pumc.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        }
+      ],
+      "errors": []
+    },
+    "124": {
+      "institution_id": "124",
+      "school_name": "中国医科大学",
+      "root_domain": "cmu.edu.cn",
+      "fetched_at": "2026-12-28T05:43:10.776099+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yjsy.cmu.edu.cn/",
+          "final_url": null,
+          "status": null,
+          "sha256_16": null,
+          "error": "connect_error"
+        },
+        {
+          "url": "https://www.cmu.edu.cn/",
+          "final_url": null,
+          "status": null,
+          "sha256_16": null,
+          "error": "connect_error"
+        }
+      ],
+      "tuimian_columns": [],
+      "units": [],
+      "errors": [
+        "https://yjsy.cmu.edu.cn/:connect_error",
+        "https://www.cmu.edu.cn/:connect_error"
+      ]
+    },
+    "122": {
+      "institution_id": "122",
+      "school_name": "南京医科大学",
+      "root_domain": "njmu.edu.cn",
+      "fetched_at": "2026-12-28T05:43:01.796807+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yjsy.njmu.edu.cn/",
+          "final_url": "https://yjsy.njmu.edu.cn/",
+          "status": 200,
+          "sha256_16": "c25e0124720a238e",
+          "error": ""
+        },
+        {
+          "url": "https://www.njmu.edu.cn/",
+          "final_url": "https://www.njmu.edu.cn/",
+          "status": 200,
+          "sha256_16": "51d2aeee74e006c9",
+          "error": ""
+        },
+        {
+          "url": "https://yjsy.njmu.edu.cn/jgsz/list.htm",
+          "final_url": "https://yjsy.njmu.edu.cn/jgsz/list.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://yjsy.njmu.edu.cn/_redirect?siteId=27&columnId=19207&articleId=252841",
+          "final_url": null,
+          "status": null,
+          "error": "tls_verify_failed"
+        },
+        {
+          "url": "https://www.njmu.edu.cn/574/list.htm",
+          "final_url": "https://www.njmu.edu.cn/574/list.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://yjsy.njmu.edu.cn/jgsz_19146/list.htm",
+          "final_url": "https://yjsy.njmu.edu.cn/jgsz_19146/list.htm",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [],
+      "units": [
+        {
+          "name": "专业学位案例中心",
+          "url": "https://yjsy.njmu.edu.cn/zyxwalzx_19155/list.htm",
+          "found_on": "https://yjsy.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "海南医学院",
+          "url": "https://yjsy.njmu.edu.cn/_redirect?siteId=27&columnId=19207&articleId=252841",
+          "found_on": "https://yjsy.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "医药学研究生教育信息网",
+          "url": "https://yjsy.njmu.edu.cn/_redirect?siteId=27&columnId=19208&articleId=252852",
+          "found_on": "https://yjsy.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "附属医院",
+          "url": "https://www.njmu.edu.cn/fsyy/list.htm",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "省教育科学研究院院长、党委书记陆岳新 一行来我校...",
+          "url": "https://www.njmu.edu.cn/2026/1225/c606a313004/page.htm",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "我校召开临床医学研究院双聘教授工作推进会",
+          "url": "https://www.njmu.edu.cn/2026/1225/c606a312965/page.htm",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "我校召开医保数据应用重点实验室建设推进会",
+          "url": "https://www.njmu.edu.cn/2026/1221/c606a312683/page.htm",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "我校附属泰州人民医院“一站式”学生社区启用",
+          "url": "https://www.njmu.edu.cn/2026/1225/c11543a312951/page.htm",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "我校牵头成立独立设置医科大学口腔医学教育联盟",
+          "url": "https://www.njmu.edu.cn/2026/1223/c11556a312791/page.htm",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "我校附属肿瘤医院承办第十届江苏肿瘤防治大会",
+          "url": "https://www.njmu.edu.cn/2026/1211/c11556a312150/page.htm",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "我校第一附属医院消化内科黄浩杰主任入选树兰医学青年奖",
+          "url": "https://www.njmu.edu.cn/2026/1202/c11556a311495/page.htm",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "我校第二附属医院党务干部培训班结业",
+          "url": "https://www.njmu.edu.cn/2026/1023/c11556a308346/page.htm",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "我校附属肿瘤医院与缅甸曼德勒城市医院签署医疗卫生合作项目",
+          "url": "https://www.njmu.edu.cn/2026/1010/c11556a307643/page.htm",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "生殖医学与子代健康全国重点实验室",
+          "url": "https://sklrm.njmu.edu.cn/",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "现代毒理学重点实验室",
+          "url": "https://mt.njmu.edu.cn/",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "医药实验动物中心",
+          "url": "https://iacuc.njmu.edu.cn/",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "江苏省健康研究院",
+          "url": "https://jkjs.njmu.edu.cn/",
+          "found_on": "https://www.njmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "马克思主义学院",
+          "url": "http://marx.njmu.edu.cn",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "姑苏学院",
+          "url": "http://gsxy.njmu.edu.cn",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "基础医学院",
+          "url": "http://jcyxy.njmu.edu.cn",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "天元书院",
+          "url": "http://tysy.njmu.edu.cn",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "公共卫生学院",
+          "url": "http://gwxy.njmu.edu.cn/",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "第一临床医学院",
+          "url": "http://dylc.njmu.edu.cn",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "药学院",
+          "url": "http://yxy.njmu.edu.cn",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "康复医学院",
+          "url": "http://kfyxy.njmu.edu.cn/",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "护理学院",
+          "url": "http://hlxy.njmu.edu.cn",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "医学影像学院",
+          "url": "http://yxyxxy.njmu.edu.cn",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "生物医学工程与信息学院",
+          "url": "http://bmei.njmu.edu.cn/",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "第二临床医学院",
+          "url": "http://erlin.njmu.edu.cn",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "医政学院",
+          "url": "http://yz.njmu.edu.cn",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "外国语学院",
+          "url": "http://wgy.njmu.edu.cn/",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "第四临床医学院",
+          "url": "http://silin.njmu.edu.cn/",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "儿科学院",
+          "url": "http://ekxy.njmu.edu.cn/",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "康达学院",
+          "url": "http://kdc.njmu.edu.cn/",
+          "found_on": "https://www.njmu.edu.cn/574/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        }
+      ],
+      "errors": []
+    },
+    "121": {
+      "institution_id": "121",
+      "school_name": "首都医科大学",
+      "root_domain": "ccmu.edu.cn",
+      "fetched_at": "2026-12-28T05:42:58.830293+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yjsh.ccmu.edu.cn/",
+          "final_url": null,
+          "status": null,
+          "sha256_16": null,
+          "error": "connect_error"
+        },
+        {
+          "url": "https://www.ccmu.edu.cn/",
+          "final_url": "https://www.ccmu.edu.cn/",
+          "status": 200,
+          "sha256_16": "fabfeedd8ecf9c5b",
+          "error": ""
+        },
+        {
+          "url": "https://www.bjsjth.cn",
+          "final_url": "https://www.bjsjth.cn",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.bjkfyy.com.cn",
+          "final_url": null,
+          "status": null,
+          "error": "connect_error"
+        },
+        {
+          "url": "https://www.xwhosp.com.cn/",
+          "final_url": "https://www.xwhosp.com.cn/",
+          "status": 418,
+          "error": "http_418"
+        },
+        {
+          "url": "http://www.bfh.com.cn/",
+          "final_url": "https://www.bfh.com.cn/",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [],
+      "units": [
+        {
+          "name": "学院",
+          "url": "https://www.ccmu.edu.cn/yxbs/xy/index.htm",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "研究中心",
+          "url": "https://www.ccmu.edu.cn/yxbs/yjzx/index.htm",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "附属医院与临床医学院",
+          "url": "https://www.ccmu.edu.cn/yxbs/fsyyylcyxy/index.htm",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "临床专科学院（系）",
+          "url": "https://www.ccmu.edu.cn/xkjs/lczkxyx/index.htm",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "临床诊疗与研究中心",
+          "url": "https://www.ccmu.edu.cn/xkjs/lczlyyjzx/index.htm",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "宣武医院 (第一临床医学院)",
+          "url": "https://www.xwhosp.com.cn/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京友谊医院 (第二临床医学院)",
+          "url": "http://www.bfh.com.cn/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京朝阳医院 (第三临床医学院)",
+          "url": "http://www.bjcyh.com.cn/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京同仁医院 (第四临床医学院)",
+          "url": "http://www.trhos.com/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京积水潭医院 (第七临床医学院)",
+          "url": "https://www.jst-hosp.com.cn/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属复兴医院 (第八临床医学院)",
+          "url": "https://www.bj-fxh.com/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京佑安医院 (第九临床医学院)",
+          "url": "http://www.bjyah.com/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京胸科医院 (第十临床医学院)",
+          "url": "https://www.bjxkyy.cn/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "三博脑科医院 (第十一临床医学院)",
+          "url": "http://www.sbnk.cn/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京地坛医院 (第十二临床医学院)",
+          "url": "http://www.bjdth.com/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京儿童医院 (儿科医学院)",
+          "url": "https://www.bch.com.cn/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京口腔医院 (口腔医学院)",
+          "url": "http://www.dentist.org.cn/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京安定医院 (精神卫生学院)",
+          "url": "http://www.bjad.com.cn/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京妇产医院 (妇产医学院)",
+          "url": "http://www.bjogh.com.cn/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京中医医院 (中医药临床医学院)",
+          "url": "http://www.bjzhongyi.com/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京世纪坛医院 (肿瘤医学院)",
+          "url": "https://www.bjsjth.cn",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京康复医院 (北京康复医学院)",
+          "url": "https://www.bjkfyy.com.cn",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京潞河医院 (潞河临床医学院)",
+          "url": "https://www.luhehospital.cn/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "附属北京回龙观医院",
+          "url": "https://www.bjhlgh.cn/",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "共建健康中国研究联盟！9所医学院校协同推进思政课创新",
+          "url": "http://news.ccmu.edu.cn/syyw_12977/21c168e8ef0746df91a15c436511b11c.htm",
+          "found_on": "https://www.ccmu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "首都医科大学附属北京友谊医院西城院区2027年“元旦”节假日…",
+          "url": "https://www.bfh.com.cn/Html/News/Articles/9867.html",
+          "found_on": "https://www.bfh.com.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "首都医科大学附属北京友谊医院通州院区2027年“元旦”节假日…",
+          "url": "https://www.bfh.com.cn/Html/News/Articles/9866.html",
+          "found_on": "https://www.bfh.com.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "首都医科大学附属北京友谊医院顺义院区2027年“元旦”节假日…",
+          "url": "https://www.bfh.com.cn/Html/News/Articles/9865.html",
+          "found_on": "https://www.bfh.com.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        }
+      ],
+      "errors": [
+        "https://yjsh.ccmu.edu.cn/:connect_error"
+      ]
+    },
+    "123": {
+      "institution_id": "123",
+      "school_name": "南方医科大学",
+      "root_domain": "smu.edu.cn",
+      "fetched_at": "2026-12-28T05:43:06.922053+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yjs.smu.edu.cn/",
+          "final_url": "https://yjs.smu.edu.cn/",
+          "status": 200,
+          "sha256_16": "5fd183e001e13008",
+          "error": ""
+        },
+        {
+          "url": "https://portal.smu.edu.cn/yzw/",
+          "final_url": "https://portal.smu.edu.cn/yzw/",
+          "status": 200,
+          "sha256_16": "b365e3a653ca9a6b",
+          "error": ""
+        },
+        {
+          "url": "https://www.smu.edu.cn/",
+          "final_url": "https://www.smu.edu.cn/",
+          "status": 200,
+          "sha256_16": "5b41a44168592c95",
+          "error": ""
+        },
+        {
+          "url": "https://istudy.smu.edu.cn/pc/",
+          "final_url": "https://istudy.smu.edu.cn/pc/",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "http://portal.smu.edu.cn/yxy/",
+          "final_url": "http://portal.smu.edu.cn/yxy/",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "http://portal.smu.edu.cn/mks/",
+          "final_url": "http://portal.smu.edu.cn/mks/",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "http://portal.smu.edu.cn/cfs/",
+          "final_url": "http://portal.smu.edu.cn/cfs/",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [
+        {
+          "label": "南方医科大学2023年优秀大学生夏令营活动…",
+          "url": "https://portal.smu.edu.cn/yzw/info/1003/9011.htm",
+          "found_on": "https://portal.smu.edu.cn/yzw/"
+        }
+      ],
+      "units": [
+        {
+          "name": "2025-04-24 河北大学附属医院2025年选聘...",
+          "url": "https://yjs.smu.edu.cn/info/1166/13645.htm",
+          "found_on": "https://yjs.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "口腔医学分委会",
+          "url": "https://portal.smu.edu.cn/yzw/info/1023/9271.htm",
+          "found_on": "https://portal.smu.edu.cn/yzw/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "中医药学分委会",
+          "url": "https://portal.smu.edu.cn/yzw/info/1023/9291.htm",
+          "found_on": "https://portal.smu.edu.cn/yzw/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "药学分委会",
+          "url": "https://portal.smu.edu.cn/yzw/info/1023/9311.htm",
+          "found_on": "https://portal.smu.edu.cn/yzw/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "基础医学院",
+          "url": "http://portal.smu.edu.cn/jcyxy/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "中医药学院",
+          "url": "http://portal.smu.edu.cn/zyyxy/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "生物医学工程学院",
+          "url": "http://portal.smu.edu.cn/swyxgcxy/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "药学院",
+          "url": "http://portal.smu.edu.cn/yxy/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "公共卫生学院",
+          "url": "http://portal.smu.edu.cn/gwxy/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "护理学院",
+          "url": "http://portal.smu.edu.cn/hlxy/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "检验与生物技术学院",
+          "url": "http://portal.smu.edu.cn/jyyswjs/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "卫生管理学院",
+          "url": "http://portal.smu.edu.cn/wsglxy/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "马克思主义学院",
+          "url": "http://portal.smu.edu.cn/mks/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "外国语学院",
+          "url": "http://portal.smu.edu.cn/cfs/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "法医学院",
+          "url": "http://portal.smu.edu.cn/fyxy/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "康复医学院",
+          "url": "http://portal.smu.edu.cn/kfyxy/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "卫生健康管理研究院",
+          "url": "https://portal.smu.edu.cn/wsyjkglyjy/",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "直属附属医院",
+          "url": "https://www.smu.edu.cn/fsyy/zsfsyy.htm",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "共建附属医院",
+          "url": "https://www.smu.edu.cn/fsyy/gjfsyy.htm",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "共建专科医学中心",
+          "url": "https://www.smu.edu.cn/fsyy/gjzkyxzx.htm",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "【读懂中国】药学院何沐蓉：把灯举到离下一代更近的地方",
+          "url": "http://news.smu.edu.cn/info/1329/143676.htm",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "第二临床医学院何登巍：从病床到领奖台",
+          "url": "http://news.smu.edu.cn/info/1329/143566.htm",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "药学院唐斓：让学生有方向、有责任、有底气",
+          "url": "http://news.smu.edu.cn/info/1329/143356.htm",
+          "found_on": "https://www.smu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "学院视频",
+          "url": "http://portal.smu.edu.cn/yxy/xygk/xysp.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "学院机构",
+          "url": "http://portal.smu.edu.cn/yxy/xyjg.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "石河子大学药学院来我院调研交流",
+          "url": "http://portal.smu.edu.cn/yxy/info/1162/24542.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "我院学子在第十届全国药学/中药学实验技能竞赛中再获佳绩",
+          "url": "http://portal.smu.edu.cn/yxy/info/1162/24672.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "2027年广东省新药筛选重点实验室开...",
+          "url": "http://portal.smu.edu.cn/yxy/info/1031/24782.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "我院成功举办南方药学2026年学术会...",
+          "url": "http://portal.smu.edu.cn/yxy/info/1031/24472.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "唯海通淤 向海图强——南医药学院唐...",
+          "url": "http://portal.smu.edu.cn/yxy/info/1031/24422.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "院长鹏城论道，共话药学教育！我院...",
+          "url": "http://portal.smu.edu.cn/yxy/info/1036/24752.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "我院学子在第十届全国药学/中药学实...",
+          "url": "http://portal.smu.edu.cn/yxy/info/1036/24682.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "药学院召开2025年度党支部书记述职...",
+          "url": "http://portal.smu.edu.cn/yxy/info/1042/23692.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "礼赞师者，温暖前行——药学院2025...",
+          "url": "http://portal.smu.edu.cn/yxy/info/1042/23172.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "我院成功举办第五届南方药学大会 ...",
+          "url": "http://portal.smu.edu.cn/yxy/info/1232/23302.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "南方医科大学药学院2024年全国优秀...",
+          "url": "http://portal.smu.edu.cn/yxy/info/1232/19312.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "南方医科大学药学院 2023年全国优秀...",
+          "url": "http://portal.smu.edu.cn/yxy/info/1232/5582.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "实验中心",
+          "url": "http://wapp.smu.edu.cn/yxy/yuyue/",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "科技开发中心",
+          "url": "http://portal.smu.edu.cn/yxy/kjkfzx.htm",
+          "found_on": "http://portal.smu.edu.cn/yxy/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "入选首批广东省重点马克思主义学院",
+          "url": "https://portal.smu.edu.cn/mks/info/1118/5355.htm",
+          "found_on": "http://portal.smu.edu.cn/mks/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "南方医科大学建校70周年暨附属南方医院建院80周年大会",
+          "url": "http://news.smu.edu.cn/info/1098/39039.htm",
+          "found_on": "http://portal.smu.edu.cn/mks/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "入选！首批广东省重点马克思主义学院！ 2023-10-12",
+          "url": "http://portal.smu.edu.cn/mks/info/1118/5355.htm",
+          "found_on": "http://portal.smu.edu.cn/mks/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "马克思主义学院研究生开展《四渡》观影活动 2026-12-25",
+          "url": "http://portal.smu.edu.cn/mks/info/1161/9805.htm",
+          "found_on": "http://portal.smu.edu.cn/mks/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "马克思主义学院举办研究生模拟授课比赛 2026-09-02",
+          "url": "http://portal.smu.edu.cn/mks/info/1161/9565.htm",
+          "found_on": "http://portal.smu.edu.cn/mks/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "英语系",
+          "url": "http://portal.smu.edu.cn/cfs/szdw/yyx.htm",
+          "found_on": "http://portal.smu.edu.cn/cfs/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "公共英语教学部",
+          "url": "http://portal.smu.edu.cn/cfs/szdw/ggyyjxb.htm",
+          "found_on": "http://portal.smu.edu.cn/cfs/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "西北工业大学张政教授莅临我校外国语学院作学术讲座",
+          "url": "http://portal.smu.edu.cn/cfs/info/1072/6106.htm",
+          "found_on": "http://portal.smu.edu.cn/cfs/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "宁夏医科大学外国语学院一行来访我校外国语学院开展交流座谈",
+          "url": "http://portal.smu.edu.cn/cfs/info/1072/6076.htm",
+          "found_on": "http://portal.smu.edu.cn/cfs/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "外国语学院师生欢聚一堂，共庆冬至佳节",
+          "url": "http://portal.smu.edu.cn/cfs/info/1100/4836.htm",
+          "found_on": "http://portal.smu.edu.cn/cfs/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "外国语学院党委组织师生观看《榜样7》",
+          "url": "http://portal.smu.edu.cn/cfs/info/1100/2442.htm",
+          "found_on": "http://portal.smu.edu.cn/cfs/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "外国语学院举办2022届毕业生系列活动",
+          "url": "http://portal.smu.edu.cn/cfs/info/1100/2220.htm",
+          "found_on": "http://portal.smu.edu.cn/cfs/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "两学院联合举办第八期青马工程系列活动",
+          "url": "http://portal.smu.edu.cn/cfs/info/1100/1995.htm",
+          "found_on": "http://portal.smu.edu.cn/cfs/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "我院承办暨南大学第一附属医院神经医学中心英语培训班",
+          "url": "http://portal.smu.edu.cn/cfs/info/1097/2119.htm",
+          "found_on": "http://portal.smu.edu.cn/cfs/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        }
+      ],
+      "errors": []
+    },
+    "126": {
+      "institution_id": "126",
+      "school_name": "南京信息工程大学",
+      "root_domain": "nuist.edu.cn",
+      "fetched_at": "2026-12-28T05:43:22.507387+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yjs.nuist.edu.cn/",
+          "final_url": "https://yjs.nuist.edu.cn/",
+          "status": 403,
+          "sha256_16": null,
+          "error": "http_403"
+        },
+        {
+          "url": "https://www.nuist.edu.cn/",
+          "final_url": "https://www.nuist.edu.cn/",
+          "status": 200,
+          "sha256_16": "c0491c3152c16d17",
+          "error": ""
+        },
+        {
+          "url": "https://www.nuist.edu.cn/jgsz.htm",
+          "final_url": "https://www.nuist.edu.cn/jgsz.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.nuist.edu.cn/jgsz/jfjg.htm",
+          "final_url": "https://www.nuist.edu.cn/jgsz/jfjg.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.nuist.edu.cn/jgsz/jxjg.htm",
+          "final_url": "https://www.nuist.edu.cn/jgsz/jxjg.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.nuist.edu.cn/jgsz/qtjg.htm",
+          "final_url": "https://www.nuist.edu.cn/jgsz/qtjg.htm",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [],
+      "units": [
+        {
+          "name": "自动化学院开展暖心午餐交流会 26 2026-12",
+          "url": "http://news.nuist.edu.cn/info/1006/132864.htm",
+          "found_on": "https://www.nuist.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "自动化学院科协开展建模创意设计比赛 26 2026-12",
+          "url": "http://news.nuist.edu.cn/info/1006/132863.htm",
+          "found_on": "https://www.nuist.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "长望学院开展学生社区迎新年春联书写活动 25 2026-12",
+          "url": "http://news.nuist.edu.cn/info/1006/132858.htm",
+          "found_on": "https://www.nuist.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "先进技术研究院",
+          "url": "https://xjy.nuist.edu.cn/",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "工程训练中心",
+          "url": "https://etc.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "生态与应用气象学院",
+          "url": "https://yqy.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "大气物理学院",
+          "url": "https://sap.nuist.edu.cn/",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "地理科学学院",
+          "url": "http://geography.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "遥感与测绘工程学院",
+          "url": "https://ycxy.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "水文与水资源工程学院",
+          "url": "https://hwr.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "海洋科学学院",
+          "url": "http://ocean.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "环境科学与工程学院",
+          "url": "http://sese.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "自动化学院",
+          "url": "http://auto.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "人工智能学院（未来技术学院、人工智能产业学院）",
+          "url": "https://rgzn.nuist.edu.cn/",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "电子与信息工程学院",
+          "url": "http://dxy.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "集成电路学院",
+          "url": "https://ic.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "计算机学院、软件学院（公共计算机教学部）",
+          "url": "http://scs.nuist.edu.cn/",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "网络空间安全学院（数字取证教育部工程研究中心）",
+          "url": "https://cse.nuist.edu.cn/",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "数学与统计学院（公共数学教学部）",
+          "url": "http://math.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "物理与光电工程学院（公共物理教学部）",
+          "url": "http://wdy.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "马克思主义学院",
+          "url": "http://marx.nuist.edu.cn/",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "法学与公共管理学院、应急管理学院",
+          "url": "https://fzxy.nuist.edu.cn/",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "管理工程学院",
+          "url": "http://smse.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "商学院（科技商学院）",
+          "url": "https://sxy.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "文学院（公共英语教学部）",
+          "url": "http://cla.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "艺术学院",
+          "url": "http://mediaandart.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "教师教育学院（南信大基础教育集团总校、教育科学研究院）",
+          "url": "https://ste.nuist.edu.cn/",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "雷丁学院",
+          "url": "http://reading.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "沃特福德学院",
+          "url": "https://waterford.nuist.edu.cn/",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "长望学院",
+          "url": "http://cwxy.nuist.edu.cn",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "龙山书院",
+          "url": "https://lssy.nuist.edu.cn/",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "无锡研究院",
+          "url": "https://wxyjy.nuist.edu.cn/",
+          "found_on": "https://www.nuist.edu.cn/jgsz.htm",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        }
+      ],
+      "errors": [
+        "https://yjs.nuist.edu.cn/:http_403"
+      ]
+    },
+    "125": {
+      "institution_id": "125",
+      "school_name": "深圳大学",
+      "root_domain": "szu.edu.cn",
+      "fetched_at": "2026-12-28T05:43:13.440922+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yz.szu.edu.cn/",
+          "final_url": "https://yz.szu.edu.cn/",
+          "status": 200,
+          "sha256_16": "fab48baf2839eb00",
+          "error": ""
+        },
+        {
+          "url": "https://gra.szu.edu.cn/",
+          "final_url": "https://gra.szu.edu.cn/",
+          "status": 200,
+          "sha256_16": "aa27920381d1977e",
+          "error": ""
+        },
+        {
+          "url": "https://www.szu.edu.cn/",
+          "final_url": "https://www.szu.edu.cn/",
+          "status": 200,
+          "sha256_16": "620f34f4f3600b84",
+          "error": ""
+        },
+        {
+          "url": "https://gra.szu.edu.cn/byjs/jgsz.htm",
+          "final_url": "https://gra.szu.edu.cn/byjs/jgsz.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "final_url": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://gra.szu.edu.cn/xswyh/zzjg.htm",
+          "final_url": "https://gra.szu.edu.cn/xswyh/zzjg.htm",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [
+        {
+          "label": "深圳大学2027级推免生接收人数首次突破两千人",
+          "url": "https://yz.szu.edu.cn/info/1007/15536.htm",
+          "found_on": "https://yz.szu.edu.cn/"
+        },
+        {
+          "label": "深圳大学2027年接收推荐免试攻读研究生(含直博生)...",
+          "url": "https://yz.szu.edu.cn/info/1007/15316.htm",
+          "found_on": "https://yz.szu.edu.cn/"
+        },
+        {
+          "label": "深圳大学2027年接收推荐免试攻读硕士研究生复试录...",
+          "url": "https://yz.szu.edu.cn/info/1007/15326.htm",
+          "found_on": "https://yz.szu.edu.cn/"
+        },
+        {
+          "label": "深圳大学2027年接收推荐免试攻读硕士研究生复试须...",
+          "url": "https://yz.szu.edu.cn/info/1007/15306.htm",
+          "found_on": "https://yz.szu.edu.cn/"
+        },
+        {
+          "label": "深圳大学2026年接收推免生拟录取名单公示(已结束)",
+          "url": "https://yz.szu.edu.cn/info/1007/13926.htm",
+          "found_on": "https://yz.szu.edu.cn/"
+        },
+        {
+          "label": "2027年接收推免生后硕士招生可用于统考计划情况",
+          "url": "https://yz.szu.edu.cn/info/1008/15416.htm",
+          "found_on": "https://yz.szu.edu.cn/"
+        }
+      ],
+      "units": [
+        {
+          "name": "深圳大学博士研究生奖助体系（2027级）",
+          "url": "https://yz.szu.edu.cn/info/1042/15866.htm",
+          "found_on": "https://yz.szu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "department"
+        },
+        {
+          "name": "学部学院",
+          "url": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "found_on": "https://gra.szu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "附属华南医院",
+          "url": "https://sch.szu.edu.cn/hnyycmsweb/",
+          "found_on": "https://www.szu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "affiliated_hospital"
+        },
+        {
+          "name": "教育学部",
+          "url": "http://fe.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "教育研究院",
+          "url": "http://fe.szu.edu.cn/xbgk/zzjg/jyyjy.htm",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "教育学院",
+          "url": "http://fe.szu.edu.cn/xbgk/zzjg/jyxy.htm",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "教师发展学院",
+          "url": "http://fe.szu.edu.cn/xbgk/zzjg/jsfzxy.htm",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "艺术学部",
+          "url": "http://art.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "医学部",
+          "url": "http://med.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "第二临床医学院",
+          "url": "http://sugh.szu.edu.cn",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "第三临床医学院",
+          "url": "https://sch.szu.edu.cn/home/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "基础医学院",
+          "url": "https://med.szu.edu.cn/bms",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "生物医学工程学院",
+          "url": "http://bme.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "护理学院",
+          "url": "https://med.szu.edu.cn/hlxy",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "药学院",
+          "url": "https://med.szu.edu.cn/yxy",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "口腔医学院",
+          "url": "https://med.szu.edu.cn/kqyxxy",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "公共卫生学院",
+          "url": "https://med.szu.edu.cn/ggwsxy",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "医学人文中心",
+          "url": "https://med.szu.edu.cn/yxrwzx",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "马克思主义学院",
+          "url": "http://my.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "经济学院",
+          "url": "https://eco.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "法学院",
+          "url": "http://law.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "体育学院",
+          "url": "http://pes.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "人文学院",
+          "url": "http://wxy.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "外国语学院",
+          "url": "http://sfl.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "传播学院",
+          "url": "http://cmc.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "数学科学学院",
+          "url": "http://math.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "物理与光电工程学院",
+          "url": "http://cpoe.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "化学与环境工程学院",
+          "url": "http://chem.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "生命与海洋科学学院",
+          "url": "http://bio.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "机电与控制工程学院",
+          "url": "http://cmce.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "材料学院",
+          "url": "http://cmse.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "电子与信息工程学院",
+          "url": "http://ceie.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "计算机与软件学院",
+          "url": "http://csse.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "人工智能学院",
+          "url": "https://ai.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "建筑与城市规划学院",
+          "url": "http://saup.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "土木与交通工程学院",
+          "url": "http://ce.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "管理学院",
+          "url": "http://ma.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "政府管理学院",
+          "url": "https://sg.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "高等研究院",
+          "url": "https://ias.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "深大微众金融科技学院",
+          "url": "https://swift.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "深圳南特金融科技学院",
+          "url": "https://safti.szu.edu.cn/",
+          "found_on": "https://www.szu.edu.cn/yxjg/xbxy.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        }
+      ],
+      "errors": []
+    },
+    "129": {
+      "institution_id": "129",
+      "school_name": "重庆邮电大学",
+      "root_domain": "cqupt.edu.cn",
+      "fetched_at": "2026-12-28T05:43:30.189990+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yjs.cqupt.edu.cn/",
+          "final_url": "https://yjs.cqupt.edu.cn/",
+          "status": 200,
+          "sha256_16": "338c2e3dd1445c52",
+          "error": ""
+        },
+        {
+          "url": "https://www.cqupt.edu.cn/",
+          "final_url": "https://www.cqupt.edu.cn/",
+          "status": 200,
+          "sha256_16": "0ae2621c91a8bd4c",
+          "error": ""
+        },
+        {
+          "url": "https://www.cqupt.edu.cn/jgsz.htm",
+          "final_url": "https://www.cqupt.edu.cn/jgsz.htm",
+          "status": 412,
+          "error": "http_412"
+        },
+        {
+          "url": "https://www.cqupt.edu.cn/jgsz/fsjg.htm",
+          "final_url": "https://www.cqupt.edu.cn/jgsz/fsjg.htm",
+          "status": 412,
+          "error": "http_412"
+        },
+        {
+          "url": "https://www.cqupt.edu.cn/jgsz/dzfwjg.htm",
+          "final_url": "https://www.cqupt.edu.cn/jgsz/dzfwjg.htm",
+          "status": 412,
+          "error": "http_412"
+        },
+        {
+          "url": "https://www.cqupt.edu.cn/jgsz/jxkyjg.htm",
+          "final_url": "https://www.cqupt.edu.cn/jgsz/jxkyjg.htm",
+          "status": 412,
+          "error": "http_412"
+        }
+      ],
+      "tuimian_columns": [],
+      "units": [
+        {
+          "name": "通信与信息工程学院",
+          "url": "http://scie.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "计算机科学与技术学院(示范性软件学院）",
+          "url": "http://cs.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "人工智能学院（重邮科大讯飞人工智能学院）",
+          "url": "http://ai.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "自动化学院工业互联网学院",
+          "url": "http://ac.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "电子科学与工程学院",
+          "url": "http://ee.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "生命健康信息科学与工程学院",
+          "url": "http://swxy.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "网络空间安全与信息法学院",
+          "url": "http://sl.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "数学与统计学院",
+          "url": "http://math.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "经济管理学院",
+          "url": "http://jgxy.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "现代邮政学院",
+          "url": "http://xdyz.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "传媒艺术学院",
+          "url": "http://cmys.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "外国语学院",
+          "url": "http://cfl.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "马克思主义学院",
+          "url": "http://marx.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "体育学院",
+          "url": "http://tyxy.cqupt.edu.cn/",
+          "found_on": "https://yjs.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "教育发展研究院",
+          "url": "https://jyfzyjy.cqupt.edu.cn/",
+          "found_on": "https://www.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "大数据智能计算重点实验室",
+          "url": "https://bigdata.cqupt.edu.cn/",
+          "found_on": "https://www.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "计算机科学与技术学院（示范性软件学院）",
+          "url": "https://cs.cqupt.edu.cn/",
+          "found_on": "https://www.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "自动化学院/工业互联网学院",
+          "url": "https://ac.cqupt.edu.cn/",
+          "found_on": "https://www.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "重庆邮电大学远东联邦大学联合学院",
+          "url": "http://uc.cqupt.edu.cn/",
+          "found_on": "https://www.cqupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        }
+      ],
+      "errors": []
+    },
+    "131": {
+      "institution_id": "131",
+      "school_name": "湘潭大学",
+      "root_domain": "xtu.edu.cn",
+      "fetched_at": "2026-12-28T05:43:37.234333+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yjsc.xtu.edu.cn/",
+          "final_url": "https://yjsc.xtu.edu.cn/",
+          "status": 200,
+          "sha256_16": "877ca7bcfac2e521",
+          "error": ""
+        },
+        {
+          "url": "https://www.xtu.edu.cn/",
+          "final_url": "https://www.xtu.edu.cn/",
+          "status": 200,
+          "sha256_16": "e953247d4195159f",
+          "error": ""
+        },
+        {
+          "url": "https://yjsc.xtu.edu.cn/bmjj/jgsz.htm",
+          "final_url": "https://yjsc.xtu.edu.cn/bmjj/jgsz.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "final_url": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.xtu.edu.cn/jgsz/jfjg.htm",
+          "final_url": "https://www.xtu.edu.cn/jgsz/jfjg.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.xtu.edu.cn/jgsz/qtzz.htm",
+          "final_url": "https://www.xtu.edu.cn/jgsz/qtzz.htm",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [],
+      "units": [
+        {
+          "name": "课程中心",
+          "url": "http://kczx.xtu.edu.cn/portal",
+          "found_on": "https://yjsc.xtu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "学院风采",
+          "url": "https://yjsc.xtu.edu.cn/jygl/xyfc.htm",
+          "found_on": "https://yjsc.xtu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "12.21 湘潭大学未来技术学院揭牌成立",
+          "url": "http://news.xtu.edu.cn/info/1032/31886.htm",
+          "found_on": "https://www.xtu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "湖南日报 2026.12.23 湘潭大学未来技术学院揭牌",
+          "url": "http://news.xtu.edu.cn/info/1001/31905.htm",
+          "found_on": "https://www.xtu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "法学学部举办2026级迎新年文艺晚会",
+          "url": "http://news.xtu.edu.cn/info/1012/31914.htm",
+          "found_on": "https://www.xtu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "哲学与历史文化学院（碧泉书院）",
+          "url": "http://bqsy.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "商学院",
+          "url": "http://business.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "公共管理学院",
+          "url": "http://glxy.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "法学学部",
+          "url": "https://fxxb.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "法学院",
+          "url": "https://law.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "知识产权学院",
+          "url": "https://ipf.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "信用风险管理学院",
+          "url": "https://xyfxgl.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "马克思主义学院",
+          "url": "http://mks.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "外国语学院",
+          "url": "http://wgyxy.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "艺术学院",
+          "url": "http://art.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "数学与计算科学学院",
+          "url": "https://math.xtu.edu.cn",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "人工智能与统计学院",
+          "url": "https://ai.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "物理与光电工程学院",
+          "url": "http://wlxy.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "化学学院",
+          "url": "https://hxxy.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "材料科学与工程学院",
+          "url": "https://clxy.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "化工学院",
+          "url": "http://hgxy.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "环境与资源学院",
+          "url": "http://hjzy.xtu.edu.cn",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "机械工程与力学学院",
+          "url": "http://jxgc.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "自动化与电子信息学院",
+          "url": "http://aei.xtu.edu.cn",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "计算机学院",
+          "url": "http://jwxy.xtu.edu.cn",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "土木工程学院",
+          "url": "http://cem.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "卓越工程师学院",
+          "url": "https://zygcs.xtu.edu.cn",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "未来技术学院",
+          "url": "https://wljsxy.xtu.edu.cn",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "体育教学部",
+          "url": "http://tyb.xtu.edu.cn",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "工程教学部",
+          "url": "http://etc.xtu.edu.cn",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "兴湘学院",
+          "url": "https://xxxy.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jxjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "技术转移中心",
+          "url": "https://jszy.xtu.edu.cn/",
+          "found_on": "https://www.xtu.edu.cn/jgsz/jfjg.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        }
+      ],
+      "errors": []
+    },
+    "127": {
+      "institution_id": "127",
+      "school_name": "南京邮电大学",
+      "root_domain": "njupt.edu.cn",
+      "fetched_at": "2026-12-28T05:43:25.848180+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yzb.njupt.edu.cn/",
+          "final_url": "https://yzb.njupt.edu.cn/",
+          "status": 200,
+          "sha256_16": "f47c194b30608d32",
+          "error": ""
+        },
+        {
+          "url": "https://www.njupt.edu.cn/",
+          "final_url": "https://www.njupt.edu.cn/",
+          "status": 200,
+          "sha256_16": "43ffd68f4d6c5b06",
+          "error": ""
+        },
+        {
+          "url": "https://eci.njupt.edu.cn/",
+          "final_url": "https://eci.njupt.edu.cn/",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://yzb.njupt.edu.cn/7816/list.htm",
+          "final_url": "https://yzb.njupt.edu.cn/7816/list.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://scie.njupt.edu.cn/2760/list.htm",
+          "final_url": "https://scie.njupt.edu.cn/2760/list.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://eoe.njupt.edu.cn/9485/list.htm",
+          "final_url": "https://eoe.njupt.edu.cn/9485/list.htm",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [
+        {
+          "label": "推免生",
+          "url": "https://yzb.njupt.edu.cn/7800/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/"
+        },
+        {
+          "label": "2027年拟录取推免生（含直博生）名单公示（公示已结束）",
+          "url": "https://yzb.njupt.edu.cn/2026/1021/c7797a310107/page.htm",
+          "found_on": "https://yzb.njupt.edu.cn/"
+        }
+      ],
+      "units": [
+        {
+          "name": "学院介绍",
+          "url": "https://yzb.njupt.edu.cn/xyjs_11534/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "通信与信息工程学院",
+          "url": "https://scie.njupt.edu.cn/2760/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "电子与光学工程学院、柔性电子（未来技术）学院",
+          "url": "https://eoe.njupt.edu.cn/9485/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "集成电路科学与工程学院（产教融合学院）",
+          "url": "https://ic.njupt.edu.cn/15137/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "计算机学院、软件学院、网络空间安全学院",
+          "url": "https://cs.njupt.edu.cn/xyjj/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "自动化学院",
+          "url": "https://coa.njupt.edu.cn/2206/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "人工智能学院",
+          "url": "https://ai.njupt.edu.cn/xyjj/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "材料与工程学院",
+          "url": "https://iam.njupt.edu.cn/xyjj/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "化学与生命科学学院",
+          "url": "https://chem.njupt.edu.cn/15295/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "物联网学院",
+          "url": "https://ciot.njupt.edu.cn/xyjs/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "理学院",
+          "url": "https://lxy.njupt.edu.cn/2116/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "现代邮政学院、智慧交通学院",
+          "url": "https://simp.njupt.edu.cn/7736/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "数字媒体与设计艺术学院",
+          "url": "https://cm.njupt.edu.cn/2372/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "管理学院",
+          "url": "https://bc.njupt.edu.cn/9075/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "经济学院",
+          "url": "https://jjxy.njupt.edu.cn/6254/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "马克思主义学院",
+          "url": "https://marxism.njupt.edu.cn/3704/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "社会与人口学院、社会工作学院",
+          "url": "https://sps.njupt.edu.cn/xyjj/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "外国语学院",
+          "url": "https://fld.njupt.edu.cn/5074/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "教育科学与技术学院",
+          "url": "https://edu.njupt.edu.cn/4191/list.htm",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "欧洲塞浦路斯学院",
+          "url": "https://eci.njupt.edu.cn/",
+          "found_on": "https://yzb.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "独立学院",
+          "url": "https://www.njupt.edu.cn/dlxy_17432/list.htm",
+          "found_on": "https://www.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "海外教育学院、波特兰学院、欧洲...",
+          "url": "https://eci.njupt.edu.cn/2026/1216/c19013a313846/page.htm",
+          "found_on": "https://eci.njupt.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "学院院徽",
+          "url": "https://scie.njupt.edu.cn/xyyh/list.htm",
+          "found_on": "https://scie.njupt.edu.cn/2760/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        }
+      ],
+      "errors": []
+    },
+    "132": {
+      "institution_id": "132",
+      "school_name": "华南农业大学",
+      "root_domain": "scau.edu.cn",
+      "fetched_at": "2026-12-28T05:43:37.436327+00:00",
+      "pages_checked": [
+        {
+          "url": "https://yzb.scau.edu.cn/",
+          "final_url": "https://yzb.scau.edu.cn/",
+          "status": 200,
+          "sha256_16": "db478fe73408f499",
+          "error": ""
+        },
+        {
+          "url": "https://www.scau.edu.cn/",
+          "final_url": "https://www.scau.edu.cn/",
+          "status": 200,
+          "sha256_16": "b7057e59c28eff02",
+          "error": ""
+        },
+        {
+          "url": "https://yzb.scau.edu.cn/2134/list.htm",
+          "final_url": "https://yzb.scau.edu.cn/2134/list.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "http://www.scau.edu.cn/17935/list.htm",
+          "final_url": "https://www.scau.edu.cn/17935/list.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://www.scau.edu.cn/17936/list.htm",
+          "final_url": "https://www.scau.edu.cn/17936/list.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://yzb.scau.edu.cn/2026/1222/c2137a454885/page.htm",
+          "final_url": "https://yzb.scau.edu.cn/2026/1222/c2137a454885/page.htm",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [
+        {
+          "label": "关于开通我校2027年推免生预报名系统的通知",
+          "url": "https://yzb.scau.edu.cn/2026/0908/c2136a443420/page.htm",
+          "found_on": "https://yzb.scau.edu.cn/"
+        },
+        {
+          "label": "华南农业大学2027年拟录取推荐免试硕士研究生名单公示",
+          "url": "https://yzb.scau.edu.cn/2026/1023/c2138a449689/page.htm",
+          "found_on": "https://yzb.scau.edu.cn/"
+        }
+      ],
+      "units": [
+        {
+          "name": "华南农业大学湾区设计与艺术学院揭牌 探索“设计新农科”湾区方案",
+          "url": "https://www.scau.edu.cn/2026/1218/c17646a454548/page.htm",
+          "found_on": "https://www.scau.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "科学研究院",
+          "url": "http://kyy.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17935/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "institute"
+        },
+        {
+          "name": "农学院",
+          "url": "https://nxy.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "植物保护学院",
+          "url": "https://zb.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "林学与风景园林学院",
+          "url": "https://lf.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "园艺学院",
+          "url": "https://yy.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "兽医学院",
+          "url": "http://vet.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "medical_school"
+        },
+        {
+          "name": "动物科学学院",
+          "url": "https://dongke.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "资源环境学院",
+          "url": "https://zyhjxy.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "海洋学院",
+          "url": "https://hy.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "生命科学学院",
+          "url": "https://life.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "工程学院",
+          "url": "https://gcxy.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "食品学院",
+          "url": "https://spxy.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "水利与土木工程学院",
+          "url": "https://wcce.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "数学与信息学院、软件学院",
+          "url": "https://info.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "人工智能与低空技术学院",
+          "url": "https://dzxy.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "材料与化学工程学院",
+          "url": "https://cmce.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "生物质学院",
+          "url": "https://cfb.scau.edu.cn",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "马克思主义学院",
+          "url": "https://mkszyxy.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "经济管理学院",
+          "url": "https://cem.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "公共管理学院",
+          "url": "https://ggglxy.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "人文与法学学院",
+          "url": "https://rw.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "外国语学院",
+          "url": "https://sfs.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "湾区设计与艺术学院",
+          "url": "https://art.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "体育学院",
+          "url": "https://tyb.scau.edu.cn/",
+          "found_on": "https://www.scau.edu.cn/17936/list.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        },
+        {
+          "name": "动物科学学院2027年硕博连读博士研究生面试工作安排",
+          "url": "https://dongke.scau.edu.cn/2026/1218/c10742a454485/page.htm",
+          "found_on": "https://yzb.scau.edu.cn/2026/1222/c2137a454885/page.htm",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        }
+      ],
+      "errors": []
+    },
+    "130": {
+      "institution_id": "130",
+      "school_name": "宁波大学",
+      "root_domain": "nbu.edu.cn",
+      "fetched_at": "2026-12-28T05:43:30.695385+00:00",
+      "pages_checked": [
+        {
+          "url": "https://graduate.nbu.edu.cn/",
+          "final_url": "https://graduate.nbu.edu.cn/",
+          "status": 200,
+          "sha256_16": "a9223e9b3327dd3b",
+          "error": ""
+        },
+        {
+          "url": "https://www.nbu.edu.cn/",
+          "final_url": null,
+          "status": null,
+          "sha256_16": null,
+          "error": "timeout"
+        },
+        {
+          "url": "https://graduate.nbu.edu.cn/dsxy.htm",
+          "final_url": "https://graduate.nbu.edu.cn/dsxy.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://graduate.nbu.edu.cn/xwgz/zzjg.htm",
+          "final_url": "https://graduate.nbu.edu.cn/xwgz/zzjg.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://graduate.nbu.edu.cn/dsxy/zzjg.htm",
+          "final_url": "https://graduate.nbu.edu.cn/dsxy/zzjg.htm",
+          "status": 200,
+          "error": ""
+        },
+        {
+          "url": "https://graduate.nbu.edu.cn/2019/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1012&wbnewsid=28121",
+          "final_url": "https://graduate.nbu.edu.cn/system/resource/code/auth/ipauth.htm",
+          "status": 200,
+          "error": ""
+        }
+      ],
+      "tuimian_columns": [],
+      "units": [
+        {
+          "name": "导师学院",
+          "url": "https://graduate.nbu.edu.cn/dsxy.htm",
+          "found_on": "https://graduate.nbu.edu.cn/",
+          "campus_name": "校本部",
+          "unit_type": "college"
+        }
+      ],
+      "errors": [
+        "https://www.nbu.edu.cn/:timeout"
+      ]
+    },
+    "128": {
+      "institution_id": "128",
+      "school_name": "杭州电子科技大学",
+      "root_domain": "hdu.edu.cn",
+      "fetched_at": "2026-12-28T05:43:27.149341+00:00",
+      "pages_checked": [
+        {
+          "url": "https://grs.hdu.edu.cn/",
+          "final_url": null,
+          "status": null,
+          "sha256_16": null,
+          "error": "timeout"
+        },
+        {
+          "url": "https://www.hdu.edu.cn/",
+          "final_url": null,
+          "status": null,
+          "sha256_16": null,
+          "error": "timeout"
+        }
+      ],
+      "tuimian_columns": [],
+      "units": [],
+      "errors": [
+        "https://grs.hdu.edu.cn/:timeout",
+        "https://www.hdu.edu.cn/:timeout"
+      ]
+    }
+  }
+}

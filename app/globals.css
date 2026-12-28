@@ -3498,6 +3498,15 @@ main {
   margin: 0 0 2px;
 }
 
+.load-more-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+}
+
 .inst-title-text .inst-meta {
   margin: 0;
   overflow: hidden;

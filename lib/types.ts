@@ -231,8 +231,13 @@ export type Institution = {
   aliases: string[];
   province: string;
   city: string;
-  moe211: true;
+  moe211: boolean;
   moe985: boolean;
+  doubleFirstClass?: boolean;
+  tuimianEligible?: boolean;
+  tuimianReceiverOnly?: boolean;
+  added2025?: boolean;
+  expansionGroup?: string;
   needsMultiCampusCheck: boolean;
   campusNotes?: CampusNote[];
   renameNote?: string;
@@ -253,6 +258,10 @@ export type CoverageStats = {
   total211: number;
   total985: number;
   only211: number;
+  totalExpandedNon211?: number;
+  totalDoubleFirstClass?: number;
+  totalAdded2025?: number;
+  totalCatalog?: number;
   multiCampusFlagged?: number;
   renameFlagged?: number;
   totalCampuses?: number;
