@@ -13,6 +13,8 @@ node_modules/
 out/
 .turbo/
 coverage/
+.test-dist/
+tsconfig.tsbuildinfo
 
 # Local services and secrets
 .env

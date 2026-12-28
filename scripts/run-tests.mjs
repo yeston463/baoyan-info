@@ -1,0 +1,34 @@
+import { execFileSync } from "node:child_process";
+import { rmSync } from "node:fs";
+import path from "node:path";
+
+const outDir = path.join(process.cwd(), ".test-dist");
+const tscBin = path.join(process.cwd(), "node_modules", "typescript", "bin", "tsc");
+
+try {
+  rmSync(outDir, { recursive: true, force: true });
+  execFileSync(
+    process.execPath,
+    [
+      tscBin,
+      "tests/domain.test.ts",
+      "--outDir",
+      outDir,
+      "--module",
+      "commonjs",
+      "--moduleResolution",
+      "node",
+      "--target",
+      "ES2022",
+      "--esModuleInterop",
+      "--strict",
+      "--skipLibCheck",
+    ],
+    { stdio: "inherit" },
+  );
+  execFileSync(process.execPath, ["--test", path.join(outDir, "tests", "domain.test.js")], {
+    stdio: "inherit",
+  });
+} finally {
+  rmSync(outDir, { recursive: true, force: true });
+}
