@@ -1,0 +1,2115 @@
+[
+  {
+    "id": "001",
+    "canonicalName": "北京大学",
+    "aliases": [
+      "北大",
+      "PKU"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "002",
+    "canonicalName": "中国人民大学",
+    "aliases": [
+      "人大",
+      "RUC"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "003",
+    "canonicalName": "清华大学",
+    "aliases": [
+      "清华",
+      "THU"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "004",
+    "canonicalName": "北京交通大学",
+    "aliases": [
+      "北交大",
+      "BJTU"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "005",
+    "canonicalName": "北京工业大学",
+    "aliases": [
+      "北工大",
+      "BJUT"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "006",
+    "canonicalName": "北京航空航天大学",
+    "aliases": [
+      "北航",
+      "BUAA"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "007",
+    "canonicalName": "北京理工大学",
+    "aliases": [
+      "北理工",
+      "BIT"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "008",
+    "canonicalName": "北京科技大学",
+    "aliases": [
+      "北科大",
+      "USTB"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "009",
+    "canonicalName": "北京化工大学",
+    "aliases": [
+      "北化",
+      "BUCT"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "010",
+    "canonicalName": "北京邮电大学",
+    "aliases": [
+      "北邮",
+      "BUPT"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "011",
+    "canonicalName": "中国农业大学",
+    "aliases": [
+      "中农大",
+      "CAU"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "012",
+    "canonicalName": "北京林业大学",
+    "aliases": [
+      "北林",
+      "BJFU"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "013",
+    "canonicalName": "北京中医药大学",
+    "aliases": [
+      "北中医",
+      "BUCM"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "014",
+    "canonicalName": "北京师范大学",
+    "aliases": [
+      "北师大",
+      "BNU"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "015",
+    "canonicalName": "北京外国语大学",
+    "aliases": [
+      "北外",
+      "BFSU"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "016",
+    "canonicalName": "中国传媒大学",
+    "aliases": [
+      "中传",
+      "CUC"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "017",
+    "canonicalName": "中央财经大学",
+    "aliases": [
+      "央财",
+      "CUFE"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "018",
+    "canonicalName": "对外经济贸易大学",
+    "aliases": [
+      "对外经贸",
+      "贸大",
+      "UIBE"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "019",
+    "canonicalName": "北京体育大学",
+    "aliases": [
+      "北体",
+      "BSU"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "020",
+    "canonicalName": "中央音乐学院",
+    "aliases": [
+      "央音",
+      "CCOM"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "021",
+    "canonicalName": "中央民族大学",
+    "aliases": [
+      "民大",
+      "MUC"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "022",
+    "canonicalName": "中国政法大学",
+    "aliases": [
+      "法大",
+      "CUPL"
+    ],
+    "province": "北京",
+    "city": "北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "023",
+    "canonicalName": "华北电力大学",
+    "aliases": [
+      "华电",
+      "NCEPU"
+    ],
+    "province": "北京 / 河北",
+    "city": "北京 / 保定",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": true,
+    "campusNotes": [
+      {
+        "name": "北京校部",
+        "city": "北京",
+        "note": "须与保定校区分别核对接收办法与院系目录"
+      },
+      {
+        "name": "保定校区",
+        "city": "保定",
+        "note": "独立研究生院入口，独立核验来源台账"
+      }
+    ],
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "024",
+    "canonicalName": "南开大学",
+    "aliases": [
+      "南开",
+      "NKU"
+    ],
+    "province": "天津",
+    "city": "天津",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "025",
+    "canonicalName": "天津大学",
+    "aliases": [
+      "天大",
+      "TJU"
+    ],
+    "province": "天津",
+    "city": "天津",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "026",
+    "canonicalName": "天津医科大学",
+    "aliases": [
+      "天医",
+      "TMU"
+    ],
+    "province": "天津",
+    "city": "天津",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "027",
+    "canonicalName": "河北工业大学",
+    "aliases": [
+      "河工大",
+      "HEBUT"
+    ],
+    "province": "天津 / 河北",
+    "city": "天津",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "028",
+    "canonicalName": "太原理工大学",
+    "aliases": [
+      "太理",
+      "TYUT"
+    ],
+    "province": "山西",
+    "city": "太原",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "029",
+    "canonicalName": "内蒙古大学",
+    "aliases": [
+      "内大",
+      "IMU"
+    ],
+    "province": "内蒙古",
+    "city": "呼和浩特",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "030",
+    "canonicalName": "辽宁大学",
+    "aliases": [
+      "辽大",
+      "LNU"
+    ],
+    "province": "辽宁",
+    "city": "沈阳",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "031",
+    "canonicalName": "大连理工大学",
+    "aliases": [
+      "大工",
+      "DLUT"
+    ],
+    "province": "辽宁",
+    "city": "大连",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "032",
+    "canonicalName": "东北大学",
+    "aliases": [
+      "东大",
+      "NEU"
+    ],
+    "province": "辽宁",
+    "city": "沈阳",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "033",
+    "canonicalName": "大连海事大学",
+    "aliases": [
+      "海大",
+      "DMU"
+    ],
+    "province": "辽宁",
+    "city": "大连",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "034",
+    "canonicalName": "吉林大学",
+    "aliases": [
+      "吉大",
+      "JLU"
+    ],
+    "province": "吉林",
+    "city": "长春",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "035",
+    "canonicalName": "延边大学",
+    "aliases": [
+      "延大",
+      "YBU"
+    ],
+    "province": "吉林",
+    "city": "延吉",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "036",
+    "canonicalName": "东北师范大学",
+    "aliases": [
+      "东北师大",
+      "NENU"
+    ],
+    "province": "吉林",
+    "city": "长春",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "037",
+    "canonicalName": "哈尔滨工业大学",
+    "aliases": [
+      "哈工大",
+      "HIT"
+    ],
+    "province": "黑龙江",
+    "city": "哈尔滨",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": true,
+    "campusNotes": [
+      {
+        "name": "哈尔滨校本部",
+        "city": "哈尔滨",
+        "note": "核对校级统一发布与学院独立栏目"
+      },
+      {
+        "name": "威海校区",
+        "city": "威海",
+        "note": "核对校区适用范围及独立发布入口"
+      },
+      {
+        "name": "深圳校区",
+        "city": "深圳",
+        "note": "核对独立发布入口与专业目录"
+      }
+    ],
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "038",
+    "canonicalName": "哈尔滨工程大学",
+    "aliases": [
+      "哈工程",
+      "HEU"
+    ],
+    "province": "黑龙江",
+    "city": "哈尔滨",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "039",
+    "canonicalName": "东北农业大学",
+    "aliases": [
+      "东农",
+      "NEAU"
+    ],
+    "province": "黑龙江",
+    "city": "哈尔滨",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "040",
+    "canonicalName": "东北林业大学",
+    "aliases": [
+      "东林",
+      "NEFU"
+    ],
+    "province": "黑龙江",
+    "city": "哈尔滨",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "041",
+    "canonicalName": "复旦大学",
+    "aliases": [
+      "复旦",
+      "FDU"
+    ],
+    "province": "上海",
+    "city": "上海",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "042",
+    "canonicalName": "同济大学",
+    "aliases": [
+      "同济",
+      "TJU"
+    ],
+    "province": "上海",
+    "city": "上海",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "043",
+    "canonicalName": "上海交通大学",
+    "aliases": [
+      "上交",
+      "交大",
+      "SJTU"
+    ],
+    "province": "上海",
+    "city": "上海",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "044",
+    "canonicalName": "华东理工大学",
+    "aliases": [
+      "华理",
+      "ECUST"
+    ],
+    "province": "上海",
+    "city": "上海",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "045",
+    "canonicalName": "东华大学",
+    "aliases": [
+      "东华",
+      "DHU"
+    ],
+    "province": "上海",
+    "city": "上海",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "046",
+    "canonicalName": "华东师范大学",
+    "aliases": [
+      "华师大",
+      "ECNU"
+    ],
+    "province": "上海",
+    "city": "上海",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "047",
+    "canonicalName": "上海外国语大学",
+    "aliases": [
+      "上外",
+      "SISU"
+    ],
+    "province": "上海",
+    "city": "上海",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "048",
+    "canonicalName": "上海财经大学",
+    "aliases": [
+      "上财",
+      "SUFE"
+    ],
+    "province": "上海",
+    "city": "上海",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "049",
+    "canonicalName": "上海大学",
+    "aliases": [
+      "上大",
+      "SHU"
+    ],
+    "province": "上海",
+    "city": "上海",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "050",
+    "canonicalName": "第二军医大学",
+    "currentDisplayName": "海军军医大学（原第二军医大学）",
+    "aliases": [
+      "海军军医大学",
+      "海医大",
+      "SMMU"
+    ],
+    "province": "上海",
+    "city": "上海",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "renameNote": "核对当年公开招生名称及适用报考对象，不默认所有本科生均符合资格。",
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "051",
+    "canonicalName": "南京大学",
+    "aliases": [
+      "南大",
+      "NJU"
+    ],
+    "province": "江苏",
+    "city": "南京",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "052",
+    "canonicalName": "苏州大学",
+    "aliases": [
+      "苏大",
+      "SUDA"
+    ],
+    "province": "江苏",
+    "city": "苏州",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "053",
+    "canonicalName": "东南大学",
+    "aliases": [
+      "东大",
+      "SEU"
+    ],
+    "province": "江苏",
+    "city": "南京",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "054",
+    "canonicalName": "南京航空航天大学",
+    "aliases": [
+      "南航",
+      "NUAA"
+    ],
+    "province": "江苏",
+    "city": "南京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "055",
+    "canonicalName": "南京理工大学",
+    "aliases": [
+      "南理工",
+      "NJUST"
+    ],
+    "province": "江苏",
+    "city": "南京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "056",
+    "canonicalName": "中国矿业大学",
+    "aliases": [
+      "矿大",
+      "CUMT",
+      "CUMTB"
+    ],
+    "province": "江苏 / 北京",
+    "city": "徐州 / 北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": true,
+    "campusNotes": [
+      {
+        "name": "中国矿业大学（徐州）",
+        "city": "徐州",
+        "note": "独立招生单位与原文链接，不与北京合并"
+      },
+      {
+        "name": "中国矿业大学（北京）",
+        "city": "北京",
+        "note": "独立招生单位与原文链接，不与徐州合并"
+      }
+    ],
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "057",
+    "canonicalName": "河海大学",
+    "aliases": [
+      "河海",
+      "HHU"
+    ],
+    "province": "江苏",
+    "city": "南京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "058",
+    "canonicalName": "江南大学",
+    "aliases": [
+      "江南",
+      "JNU"
+    ],
+    "province": "江苏",
+    "city": "无锡",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "059",
+    "canonicalName": "南京农业大学",
+    "aliases": [
+      "南农",
+      "NJAU"
+    ],
+    "province": "江苏",
+    "city": "南京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "060",
+    "canonicalName": "中国药科大学",
+    "aliases": [
+      "药大",
+      "CPU"
+    ],
+    "province": "江苏",
+    "city": "南京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "061",
+    "canonicalName": "南京师范大学",
+    "aliases": [
+      "南师大",
+      "NNU"
+    ],
+    "province": "江苏",
+    "city": "南京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "062",
+    "canonicalName": "浙江大学",
+    "aliases": [
+      "浙大",
+      "ZJU"
+    ],
+    "province": "浙江",
+    "city": "杭州",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "063",
+    "canonicalName": "安徽大学",
+    "aliases": [
+      "安大",
+      "AHU"
+    ],
+    "province": "安徽",
+    "city": "合肥",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "064",
+    "canonicalName": "中国科学技术大学",
+    "aliases": [
+      "中科大",
+      "USTC"
+    ],
+    "province": "安徽",
+    "city": "合肥",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "065",
+    "canonicalName": "合肥工业大学",
+    "aliases": [
+      "合工大",
+      "HFUT"
+    ],
+    "province": "安徽",
+    "city": "合肥",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "066",
+    "canonicalName": "厦门大学",
+    "aliases": [
+      "厦大",
+      "XMU"
+    ],
+    "province": "福建",
+    "city": "厦门",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "067",
+    "canonicalName": "福州大学",
+    "aliases": [
+      "福大",
+      "FZU"
+    ],
+    "province": "福建",
+    "city": "福州",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "068",
+    "canonicalName": "南昌大学",
+    "aliases": [
+      "南大",
+      "NCU"
+    ],
+    "province": "江西",
+    "city": "南昌",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "069",
+    "canonicalName": "山东大学",
+    "aliases": [
+      "山大",
+      "SDU"
+    ],
+    "province": "山东",
+    "city": "济南",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": true,
+    "campusNotes": [
+      {
+        "name": "济南校本部",
+        "city": "济南",
+        "note": "逐一核对院系与附属医院范围"
+      },
+      {
+        "name": "威海校区",
+        "city": "威海",
+        "note": "核对独立发布与统一发布证据"
+      },
+      {
+        "name": "青岛校区",
+        "city": "青岛",
+        "note": "核对独立发布与统一发布证据"
+      }
+    ],
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "070",
+    "canonicalName": "中国海洋大学",
+    "aliases": [
+      "海大",
+      "OUC"
+    ],
+    "province": "山东",
+    "city": "青岛",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "071",
+    "canonicalName": "中国石油大学",
+    "aliases": [
+      "石大",
+      "UPC",
+      "CUP"
+    ],
+    "province": "山东 / 北京",
+    "city": "青岛 / 北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": true,
+    "campusNotes": [
+      {
+        "name": "中国石油大学（华东）",
+        "city": "青岛",
+        "note": "独立招生单位，分开匹配院系与批次"
+      },
+      {
+        "name": "中国石油大学（北京）",
+        "city": "北京",
+        "note": "独立招生单位及分校区入口需分别核对"
+      }
+    ],
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "072",
+    "canonicalName": "郑州大学",
+    "aliases": [
+      "郑大",
+      "ZZU"
+    ],
+    "province": "河南",
+    "city": "郑州",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "073",
+    "canonicalName": "武汉大学",
+    "aliases": [
+      "武大",
+      "WHU"
+    ],
+    "province": "湖北",
+    "city": "武汉",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "074",
+    "canonicalName": "华中科技大学",
+    "aliases": [
+      "华科",
+      "HUST"
+    ],
+    "province": "湖北",
+    "city": "武汉",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "075",
+    "canonicalName": "中国地质大学",
+    "aliases": [
+      "地大",
+      "CUG",
+      "CUGB"
+    ],
+    "province": "湖北 / 北京",
+    "city": "武汉 / 北京",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": true,
+    "campusNotes": [
+      {
+        "name": "中国地质大学（武汉）",
+        "city": "武汉",
+        "note": "独立招生单位，不按相同专业名合并"
+      },
+      {
+        "name": "中国地质大学（北京）",
+        "city": "北京",
+        "note": "独立招生单位，不按相同专业名合并"
+      }
+    ],
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "076",
+    "canonicalName": "武汉理工大学",
+    "aliases": [
+      "武理工",
+      "WHUT"
+    ],
+    "province": "湖北",
+    "city": "武汉",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "077",
+    "canonicalName": "华中农业大学",
+    "aliases": [
+      "华农",
+      "HZAU"
+    ],
+    "province": "湖北",
+    "city": "武汉",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "078",
+    "canonicalName": "华中师范大学",
+    "aliases": [
+      "华师",
+      "CCNU"
+    ],
+    "province": "湖北",
+    "city": "武汉",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "079",
+    "canonicalName": "中南财经政法大学",
+    "aliases": [
+      "中南财",
+      "ZUEL"
+    ],
+    "province": "湖北",
+    "city": "武汉",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "080",
+    "canonicalName": "湖南大学",
+    "aliases": [
+      "湖大",
+      "HNU"
+    ],
+    "province": "湖南",
+    "city": "长沙",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "081",
+    "canonicalName": "中南大学",
+    "aliases": [
+      "中南",
+      "CSU"
+    ],
+    "province": "湖南",
+    "city": "长沙",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "082",
+    "canonicalName": "湖南师范大学",
+    "aliases": [
+      "湖南师大",
+      "HUNNU"
+    ],
+    "province": "湖南",
+    "city": "长沙",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "083",
+    "canonicalName": "国防科学技术大学",
+    "currentDisplayName": "国防科技大学（原国防科学技术大学）",
+    "aliases": [
+      "国防科技大学",
+      "国防科大",
+      "NUDT"
+    ],
+    "province": "湖南",
+    "city": "长沙",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "renameNote": "核对当年公开招生名称及地方生／军人资格说明。",
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "084",
+    "canonicalName": "中山大学",
+    "aliases": [
+      "中大",
+      "SYSU"
+    ],
+    "province": "广东",
+    "city": "广州",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "085",
+    "canonicalName": "暨南大学",
+    "aliases": [
+      "暨大",
+      "JNU"
+    ],
+    "province": "广东",
+    "city": "广州",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "086",
+    "canonicalName": "华南理工大学",
+    "aliases": [
+      "华工",
+      "SCUT"
+    ],
+    "province": "广东",
+    "city": "广州",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "087",
+    "canonicalName": "华南师范大学",
+    "aliases": [
+      "华师",
+      "SCNU"
+    ],
+    "province": "广东",
+    "city": "广州",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "088",
+    "canonicalName": "广西大学",
+    "aliases": [
+      "西大",
+      "GXU"
+    ],
+    "province": "广西",
+    "city": "南宁",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "089",
+    "canonicalName": "海南大学",
+    "aliases": [
+      "海大",
+      "HNU"
+    ],
+    "province": "海南",
+    "city": "海口",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "090",
+    "canonicalName": "四川大学",
+    "aliases": [
+      "川大",
+      "SCU"
+    ],
+    "province": "四川",
+    "city": "成都",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "091",
+    "canonicalName": "西南交通大学",
+    "aliases": [
+      "西南交大",
+      "SWJTU"
+    ],
+    "province": "四川",
+    "city": "成都",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "092",
+    "canonicalName": "电子科技大学",
+    "aliases": [
+      "成电",
+      "电子科大",
+      "UESTC"
+    ],
+    "province": "四川",
+    "city": "成都",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "093",
+    "canonicalName": "四川农业大学",
+    "aliases": [
+      "川农",
+      "SICAU"
+    ],
+    "province": "四川",
+    "city": "雅安 / 成都",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "094",
+    "canonicalName": "西南财经大学",
+    "aliases": [
+      "西财",
+      "SWUFE"
+    ],
+    "province": "四川",
+    "city": "成都",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "095",
+    "canonicalName": "重庆大学",
+    "aliases": [
+      "重大",
+      "CQU"
+    ],
+    "province": "重庆",
+    "city": "重庆",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "096",
+    "canonicalName": "西南大学",
+    "aliases": [
+      "西大",
+      "SWU"
+    ],
+    "province": "重庆",
+    "city": "重庆",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "097",
+    "canonicalName": "贵州大学",
+    "aliases": [
+      "贵大",
+      "GZU"
+    ],
+    "province": "贵州",
+    "city": "贵阳",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "098",
+    "canonicalName": "云南大学",
+    "aliases": [
+      "云大",
+      "YNU"
+    ],
+    "province": "云南",
+    "city": "昆明",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "099",
+    "canonicalName": "西藏大学",
+    "aliases": [
+      "藏大",
+      "UTIBET"
+    ],
+    "province": "西藏",
+    "city": "拉萨",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "100",
+    "canonicalName": "西北大学",
+    "aliases": [
+      "西大",
+      "NWU"
+    ],
+    "province": "陕西",
+    "city": "西安",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "101",
+    "canonicalName": "西安交通大学",
+    "aliases": [
+      "西交",
+      "XJTU"
+    ],
+    "province": "陕西",
+    "city": "西安",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "102",
+    "canonicalName": "西北工业大学",
+    "aliases": [
+      "西工大",
+      "NWPU"
+    ],
+    "province": "陕西",
+    "city": "西安",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "103",
+    "canonicalName": "西安电子科技大学",
+    "aliases": [
+      "西电",
+      "XIDIAN"
+    ],
+    "province": "陕西",
+    "city": "西安",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "104",
+    "canonicalName": "长安大学",
+    "aliases": [
+      "长大",
+      "CHD"
+    ],
+    "province": "陕西",
+    "city": "西安",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "105",
+    "canonicalName": "西北农林科技大学",
+    "aliases": [
+      "西农",
+      "NWAFU"
+    ],
+    "province": "陕西",
+    "city": "杨凌",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "106",
+    "canonicalName": "陕西师范大学",
+    "aliases": [
+      "陕师大",
+      "SNNU"
+    ],
+    "province": "陕西",
+    "city": "西安",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "107",
+    "canonicalName": "第四军医大学",
+    "currentDisplayName": "空军军医大学（原第四军医大学）",
+    "aliases": [
+      "空军军医大学",
+      "空医大",
+      "FMMU"
+    ],
+    "province": "陕西",
+    "city": "西安",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "renameNote": "核对当年公开招生名称及适用报考对象，不默认所有本科生均符合资格。",
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "108",
+    "canonicalName": "兰州大学",
+    "aliases": [
+      "兰大",
+      "LZU"
+    ],
+    "province": "甘肃",
+    "city": "兰州",
+    "moe211": true,
+    "moe985": true,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "109",
+    "canonicalName": "青海大学",
+    "aliases": [
+      "青大",
+      "QHU"
+    ],
+    "province": "青海",
+    "city": "西宁",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "110",
+    "canonicalName": "宁夏大学",
+    "aliases": [
+      "宁大",
+      "NXU"
+    ],
+    "province": "宁夏",
+    "city": "银川",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "111",
+    "canonicalName": "新疆大学",
+    "aliases": [
+      "新大",
+      "XJU"
+    ],
+    "province": "新疆",
+    "city": "乌鲁木齐",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  },
+  {
+    "id": "112",
+    "canonicalName": "石河子大学",
+    "aliases": [
+      "石大",
+      "SHZU"
+    ],
+    "province": "新疆",
+    "city": "石河子",
+    "moe211": true,
+    "moe985": false,
+    "needsMultiCampusCheck": false,
+    "coverageStatus": "待核实",
+    "unitCount": null,
+    "sourceCount": null,
+    "verifiedSourceCount": 0,
+    "lastCheckedAt": null
+  }
+]
