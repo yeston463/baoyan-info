@@ -1,0 +1,179 @@
+{
+  "admission_year": "2028",
+  "_note": "P6 第 6 批：补齐 3 所原 manual 高校专属研招入口（020/050/109）以及 6 个重点分校区/独立医学院门户（全部 pending / enabled=false）。",
+  "units": [
+    {
+      "institution_id": "020",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生部招生系统",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "补齐中央音乐学院研招系统专属域名，仍需核对研究生部通知公告栏目。",
+      "evidence_url": "https://yjszs.ccom.edu.cn"
+    },
+    {
+      "institution_id": "050",
+      "campus_name": "校本部",
+      "city": "上海",
+      "unit_name": "海军军医大学招生信息网",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "补齐专属招生信息网（含研究生招生/地方生/军队计划），待核对当年目录。",
+      "evidence_url": "https://ao.smmu.edu.cn/"
+    },
+    {
+      "institution_id": "109",
+      "campus_name": "校本部",
+      "city": "西宁",
+      "unit_name": "研究生院（专属入口）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "补齐青海大学研究生院专属域名。",
+      "evidence_url": "https://yjs.qhu.edu.cn"
+    },
+    {
+      "institution_id": "014",
+      "campus_name": "珠海校区",
+      "city": "珠海",
+      "unit_name": "北京师范大学珠海校区",
+      "unit_type": "campus_graduate_office",
+      "assertion_type": "pending",
+      "evidence_note": "学籍归属北师大，需与北京校区联合核对各院系与培养地点。",
+      "evidence_url": "https://www.bnuzh.edu.cn"
+    },
+    {
+      "institution_id": "031",
+      "campus_name": "盘锦校区",
+      "city": "盘锦",
+      "unit_name": "大连理工大学盘锦校区",
+      "unit_type": "campus_graduate_office",
+      "assertion_type": "pending",
+      "evidence_note": "纳入大连理工统一研招体系，保留校区入口与院系核对依据。",
+      "evidence_url": "https://panjin.dlut.edu.cn"
+    },
+    {
+      "institution_id": "032",
+      "campus_name": "秦皇岛分校",
+      "city": "秦皇岛",
+      "unit_name": "研究生院秦皇岛分院",
+      "unit_type": "campus_graduate_office",
+      "assertion_type": "pending",
+      "evidence_note": "东北大学秦皇岛分校独立研究生院分院入口。",
+      "evidence_url": "https://graduate.neuq.edu.cn"
+    },
+    {
+      "institution_id": "041",
+      "campus_name": "枫林校区（上海医学院）",
+      "city": "上海",
+      "unit_name": "复旦大学上海医学院研究生院",
+      "unit_type": "medical_school",
+      "assertion_type": "pending",
+      "evidence_note": "涵盖基础医学、临床医学、公卫、药学及各附属医院。",
+      "evidence_url": "https://gs-shmc.fudan.edu.cn/"
+    },
+    {
+      "institution_id": "043",
+      "campus_name": "黄浦校区（医学院）",
+      "city": "上海",
+      "unit_name": "上海交通大学医学院研招办",
+      "unit_type": "medical_school",
+      "assertion_type": "pending",
+      "evidence_note": "独立医学院研招网，覆盖瑞金/仁济/新华等附属医院。",
+      "evidence_url": "https://yzw.shsmu.edu.cn/"
+    },
+    {
+      "institution_id": "081",
+      "campus_name": "湘雅新校区（医学部）",
+      "city": "长沙",
+      "unit_name": "中南大学湘雅医学院",
+      "unit_type": "medical_school",
+      "assertion_type": "pending",
+      "evidence_note": "湘雅医院、二院、三院、口腔、护理等临床单位核对入口。",
+      "evidence_url": "https://xysm.csu.edu.cn/"
+    }
+  ],
+  "sources": [
+    {
+      "institution_id": "020",
+      "campus_name": "校本部",
+      "unit_name": "研究生部招生系统",
+      "url": "https://yjszs.ccom.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "中央音乐学院硕士招生系统入口，仍需补充公告列表栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "050",
+      "campus_name": "校本部",
+      "unit_name": "海军军医大学招生信息网",
+      "url": "https://ao.smmu.edu.cn/",
+      "source_kind": "html_list",
+      "scope_note": "海军军医大学招生信息网（含研究生招生专栏）。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "109",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（专属入口）",
+      "url": "https://yjs.qhu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "青海大学研究生院主站。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "014",
+      "campus_name": "珠海校区",
+      "unit_name": "北京师范大学珠海校区",
+      "url": "https://www.bnuzh.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "珠海校区门户，待下钻招生与教学单位栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "031",
+      "campus_name": "盘锦校区",
+      "unit_name": "大连理工大学盘锦校区",
+      "url": "https://panjin.dlut.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "盘锦校区门户，待下钻院系与研招栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "032",
+      "campus_name": "秦皇岛分校",
+      "unit_name": "研究生院秦皇岛分院",
+      "url": "https://graduate.neuq.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "秦皇岛分院研究生招生与培养主站。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "041",
+      "campus_name": "枫林校区（上海医学院）",
+      "unit_name": "复旦大学上海医学院研究生院",
+      "url": "https://gs-shmc.fudan.edu.cn/",
+      "source_kind": "html_list",
+      "scope_note": "上海医学院研究生院主站，待下钻附属医院栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "043",
+      "campus_name": "黄浦校区（医学院）",
+      "unit_name": "上海交通大学医学院研招办",
+      "url": "https://yzw.shsmu.edu.cn/",
+      "source_kind": "html_list",
+      "scope_note": "上海交通大学医学院研招专网。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "081",
+      "campus_name": "湘雅新校区（医学部）",
+      "unit_name": "中南大学湘雅医学院",
+      "url": "https://xysm.csu.edu.cn/",
+      "source_kind": "html_list",
+      "scope_note": "湘雅医学院门户，待下钻各附属医院。",
+      "check_policy": "manual"
+    }
+  ]
+}

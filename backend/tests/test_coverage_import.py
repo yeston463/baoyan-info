@@ -186,3 +186,33 @@ def test_p6_all_five_batches_cover_112_baseline_idempotently(env):
         assert res.sources_created == 0
 
 
+def test_p6_batch6_and_batch7_validate_and_stay_pending_disabled(env):
+    batch6 = json.loads((SEEDS_DIR / "coverage_batch6_subportals.json").read_text(encoding="utf-8"))
+    b6_first = import_coverage_payload(env, batch6)
+    assert b6_first.ok is True, b6_first.errors
+    assert b6_first.units_created == 9
+    assert b6_first.sources_created == 9
+    b6_second = import_coverage_payload(env, batch6)
+    assert b6_second.ok is True
+    assert b6_second.units_created == 0
+    assert b6_second.sources_created == 0
+
+    batch7 = json.loads((SEEDS_DIR / "coverage_batch7_colleges.json").read_text(encoding="utf-8"))
+    b7_dry = import_coverage_payload(env, batch7, dry_run=True)
+    assert b7_dry.ok is True, b7_dry.errors
+    assert len(batch7["units"]) >= 2500
+    assert len(batch7["sources"]) >= 2500
+    assert all(u["assertion_type"] == "pending" for u in batch7["units"])
+    assert all(s["check_policy"] == "manual" for s in batch7["sources"])
+    assert all(
+        "cas_login" not in s["url"].lower() and "sso." not in s["url"].lower()
+        for s in batch7["sources"]
+    )
+    assert all(
+        (".edu.cn" in s["url"]) or ("医院" in s["unit_name"]) for s in batch7["sources"]
+    )
+    # 所有真实已落库来源仍强制保持禁用
+    assert all(src.enabled is False for src in env.query(OfficialSource).all())
+
+
+
