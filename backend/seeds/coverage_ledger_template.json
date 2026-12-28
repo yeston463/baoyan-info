@@ -1,0 +1,36 @@
+{
+  "admission_year": "2028",
+  "_note": "脱敏格式模板，仅展示导入字段结构，不代表已核实或已接入的真实来源",
+  "units": [
+    {
+      "institution_id": "003",
+      "campus_name": "校本部（模板示例）",
+      "city": "北京",
+      "unit_name": "示例研究生院",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "待对照当年官方推免目录核验"
+    },
+    {
+      "institution_id": "003",
+      "campus_name": "校本部（模板示例）",
+      "city": "北京",
+      "unit_name": "示例院系（统一发布示例）",
+      "unit_type": "college",
+      "assertion_type": "unified",
+      "evidence_note": "示例：由校级专栏统一发布",
+      "evidence_url": "https://example.edu.cn/gs/unified-rule"
+    }
+  ],
+  "sources": [
+    {
+      "institution_id": "003",
+      "campus_name": "校本部（模板示例）",
+      "unit_name": "示例研究生院",
+      "url": "https://example.edu.cn/gs/tjms",
+      "source_kind": "html_list",
+      "scope_note": "模板样例 URL，enabled 导入后强制为 false",
+      "check_policy": "manual"
+    }
+  ]
+}

@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from .auth import get_current_user, require_operator
 from .config import Settings, get_settings
+from .coverage_import import import_coverage_payload
 from .db import get_db
 from .domain import (
     DEMO_NOW,
@@ -1109,6 +1110,35 @@ def create_app() -> FastAPI:
         )
         db.commit()
         return {"id": src.id, "url": src.url, "enabled": src.enabled}
+
+    @app.post("/api/v1/admin/coverage/import")
+    def admin_import_coverage(
+        payload: dict,
+        request: Request,
+        dry_run: bool = Query(default=False, alias="dryRun"),
+        operator: User = Depends(require_operator),
+        db: Session = Depends(get_db),
+    ):
+        res = import_coverage_payload(
+            db,
+            payload,
+            reviewer_id=operator.id,
+            dry_run=dry_run,
+            request_id=getattr(request.state, "request_id", None),
+        )
+        if not res.ok:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={"code": "COVERAGE_VALIDATION_FAILED", "errors": res.errors},
+            )
+        return {
+            "ok": True,
+            "dryRun": res.dry_run,
+            "campusesCreated": res.campuses_created,
+            "unitsCreated": res.units_created,
+            "assertionsCreated": res.assertions_created,
+            "sourcesCreated": res.sources_created,
+        }
 
     return app
 

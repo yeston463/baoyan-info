@@ -94,6 +94,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <Link href="/calendar">截止日历</Link>
           <Link href="/me">我的申请</Link>
           <Link href="/coverage">院校覆盖</Link>
+          <Link href="/admin">运营复核</Link>
           <a href="https://github.com/yeston463/baoyan-info" target="_blank" rel="noreferrer">
             GitHub
           </a>

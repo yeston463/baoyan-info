@@ -631,7 +631,8 @@ main {
 .tabs {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 20px;
+  padding: 4px 4px 0;
   overflow-x: auto;
 }
 
@@ -643,7 +644,7 @@ main {
   border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--muted);
-  padding: 0 0 12px;
+  padding: 4px 4px 12px;
   font-size: 13.5px;
   white-space: nowrap;
 }
@@ -653,7 +654,7 @@ main {
 }
 
 .tabs button.active {
-  border-color: var(--accent);
+  border-bottom-color: var(--accent);
   color: var(--accent);
   font-weight: 800;
 }
@@ -2523,6 +2524,73 @@ main {
   margin: 0;
   color: var(--muted);
   font-size: 13px;
+}
+
+/* Admin Console */
+.admin-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.compare-box {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  font-size: 13px;
+}
+
+.compare-box.candidate {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.compare-box span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.compare-box.candidate span {
+  color: var(--accent-dark);
+}
+
+.compare-box p {
+  margin: 0;
+}
+
+.admin-decision-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.admin-reason-input {
+  flex: 1 1 280px;
+}
+
+.admin-source-form {
+  margin-bottom: 16px;
+}
+
+.admin-source-list {
+  margin-top: 8px;
+}
+
+.compact-note {
+  margin: 6px 0 0;
+}
+
+@media (max-width: 720px) {
+  .admin-compare-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Skeletons */

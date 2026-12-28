@@ -1,0 +1,134 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from alembic.config import Config
+from fastapi.testclient import TestClient
+
+from alembic import command
+from app.config import get_settings
+from app.coverage_import import import_coverage_payload
+from app.db import configure_database, get_session_factory
+from app.main import create_app
+from app.models import AuditLog, OfficialSource, User
+from app.security import hmac_sha256
+from app.seed import seed_moe_baseline
+
+SEEDS_DIR = Path(__file__).resolve().parent.parent / "seeds"
+
+
+@pytest.fixture()
+def env(tmp_path: Path):
+    db_file = tmp_path / "test_cov_import.sqlite3"
+    db_url = f"sqlite:///{db_file.as_posix()}"
+    alembic_cfg = Config(str(Path(__file__).resolve().parent.parent / "alembic.ini"))
+    alembic_cfg.set_main_option(
+        "script_location", str(Path(__file__).resolve().parent.parent / "alembic")
+    )
+    alembic_cfg.attributes["database_url"] = db_url
+    command.upgrade(alembic_cfg, "head")
+
+    configure_database(db_url)
+    with get_session_factory()() as session:
+        seed_moe_baseline(session)
+        yield session
+
+
+def test_coverage_import_validation_rules(env):
+    bad_payload = {
+        "admission_year": "2028",
+        "units": [
+            {
+                "institution_id": "999",
+                "campus_name": "本部",
+                "unit_name": "不存在学校",
+                "assertion_type": "pending",
+            },
+            {
+                "institution_id": "003",
+                "campus_name": "校本部",
+                "unit_name": "某学院",
+                "assertion_type": "unified",
+                # 缺少 evidence_note / evidence_url
+            },
+            {
+                "institution_id": "003",
+                "campus_name": "校本部",
+                "unit_name": "另一学院",
+                "assertion_type": "not_applicable",
+            },
+        ],
+        "sources": [
+            {
+                "institution_id": "003",
+                "campus_name": "校本部",
+                "unit_name": "研究生院",
+                "url": "javascript:alert(1)",
+                "source_kind": "html_list",
+            }
+        ],
+    }
+    res = import_coverage_payload(env, bad_payload)
+    assert res.ok is False
+    assert len(res.errors) == 4
+    assert env.query(OfficialSource).count() == 0
+
+
+def test_coverage_import_template_idempotent_and_api_rbac(env):
+    template = json.loads((SEEDS_DIR / "coverage_ledger_template.json").read_text(encoding="utf-8"))
+
+    dry = import_coverage_payload(env, template, dry_run=True)
+    assert dry.ok is True
+    assert env.query(OfficialSource).count() == 0
+
+    app = create_app()
+    settings = get_settings()
+    with TestClient(app) as client:
+        req = client.post("/api/v1/auth/request-code", json={"email": "lead@example.edu.cn"})
+        code = req.json()["devCode"]
+        ver = client.post(
+            "/api/v1/auth/verify", json={"email": "lead@example.edu.cn", "code": code}
+        )
+        headers = {"Authorization": f"Bearer {ver.json()['token']}"}
+
+        # 学生无权导入
+        assert (
+            client.post("/api/v1/admin/coverage/import", json=template, headers=headers).status_code
+            == 403
+        )
+
+        # 提升为 operator 后可导入，且二次导入幂等
+        user_hash = hmac_sha256(
+            settings.session_secret, "lead@example.edu.cn", purpose="email_lookup"
+        )
+        user = env.query(User).filter(User.email_lookup_hash == user_hash).first()
+        assert user is not None
+        user.role = "operator"
+        env.commit()
+
+        first = client.post(
+            "/api/v1/admin/coverage/import", json=template, headers=headers
+        )
+        assert first.status_code == 200
+        assert first.json()["unitsCreated"] == 2
+        assert first.json()["sourcesCreated"] == 1
+
+        # 导入后 enabled 强制为 False
+        src = env.query(OfficialSource).first()
+        assert src is not None
+        assert src.enabled is False
+
+        second = client.post(
+            "/api/v1/admin/coverage/import", json=template, headers=headers
+        )
+        assert second.status_code == 200
+        assert second.json()["unitsCreated"] == 0
+        assert second.json()["sourcesCreated"] == 0
+
+        # 写入审计日志且覆盖率接口绝不虚标 100%
+        assert env.query(AuditLog).filter(AuditLog.action == "coverage.import").count() == 2
+        cov = client.get("/api/v1/coverage").json()
+        assert cov["stats"]["verifiedSourceCount"] == 0
+        assert cov["stats"]["coverageDenominatorPending"] is True
