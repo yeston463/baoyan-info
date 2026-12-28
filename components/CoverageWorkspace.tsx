@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFollowedColleges } from "@/lib/followed-store";
 import {
   BASELINE_STATS,
@@ -58,8 +58,21 @@ export function CoverageWorkspace() {
   const [activeInst, setActiveInst] = useState<Institution | null>(null);
 
   const flatCacheRef = useRef<FlatUnitRow[] | null>(null);
-  const [collegeHits, setCollegeHits] = useState<FlatUnitRow[]>([]);
-  const [collegeHitTotal, setCollegeHitTotal] = useState(0);
+  const apiLiveRef = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const isComposingRef = useRef(false);
+  const urlSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const urlKeyword = searchParams.get("q") ?? "";
+  const lastOwnUrlQRef = useRef(urlKeyword);
+  const [inputValue, setInputValue] = useState(urlKeyword);
+  const [searchQuery, setSearchQuery] = useState(urlKeyword);
+  const [collegeSearchState, setCollegeSearchState] = useState<{
+    query: string;
+    rows: FlatUnitRow[];
+    total: number;
+    loading: boolean;
+  }>({ query: "", rows: [], total: 0, loading: false });
 
   useEffect(() => {
     let cancelled = false;
@@ -73,7 +86,7 @@ export function CoverageWorkspace() {
             meta?: { live?: boolean };
           };
           if (payload.meta?.live && payload.data?.length) {
-            return { data: payload.data, stats: payload.stats ?? null };
+            return { data: payload.data, stats: payload.stats ?? null, live: true };
           }
         }
       } catch {
@@ -86,12 +99,13 @@ export function CoverageWorkspace() {
         stats?: CoverageStats;
       };
       if (!staticPayload.data?.length) return null;
-      return { data: staticPayload.data, stats: staticPayload.stats ?? null };
+      return { data: staticPayload.data, stats: staticPayload.stats ?? null, live: false };
     };
 
     loadIndex()
       .then((res) => {
         if (!cancelled && res) {
+          apiLiveRef.current = res.live;
           setAllInstitutions(res.data);
           setLiveStats(res.stats);
           setHasDirectoryData(true);
@@ -103,7 +117,23 @@ export function CoverageWorkspace() {
     };
   }, []);
 
-  const keyword = searchParams.get("q") ?? "";
+  // 浏览器前进/后退或外部导航变更 ?q= 时同步输入框，但不打断中文输入法组合态
+  useEffect(() => {
+    if (urlKeyword !== lastOwnUrlQRef.current && !isComposingRef.current) {
+      lastOwnUrlQRef.current = urlKeyword;
+      setInputValue(urlKeyword);
+      setSearchQuery(urlKeyword);
+    }
+  }, [urlKeyword]);
+
+  useEffect(() => {
+    return () => {
+      if (urlSyncTimerRef.current) {
+        clearTimeout(urlSyncTimerRef.current);
+      }
+    };
+  }, []);
+
   const rawTier = searchParams.get("tier") ?? "all";
   const allowedTiers: TierKey[] = [
     "all",
@@ -118,35 +148,122 @@ export function CoverageWorkspace() {
     ? (rawTier as TierKey)
     : "all";
   const province = searchParams.get("province") ?? "全部";
+  const keyword = searchQuery;
+  const trimmedKeyword = searchQuery.trim();
 
-  // 全局跨校二级学院与推免专栏检索（优先 API，无后端自动读静态快照）
+  const syncQueryToUrl = useCallback(
+    (rawValue: string) => {
+      const normalized = rawValue.trim() ? rawValue : "";
+      const next = new URLSearchParams(
+        typeof window !== "undefined" ? window.location.search : searchParams.toString(),
+      );
+      if (!normalized) next.delete("q");
+      else next.set("q", normalized);
+      const qs = next.toString();
+      const basePath = pathname.startsWith("/coverage") ? "/coverage" : "/";
+      const targetUrl = qs ? `${basePath}?${qs}` : basePath;
+      lastOwnUrlQRef.current = normalized;
+      if (typeof window !== "undefined") {
+        window.history.replaceState(window.history.state, "", targetUrl);
+      } else {
+        router.replace(targetUrl, { scroll: false });
+      }
+    },
+    [pathname, router, searchParams],
+  );
+
+  const scheduleUrlSync = useCallback(
+    (value: string) => {
+      if (urlSyncTimerRef.current) {
+        clearTimeout(urlSyncTimerRef.current);
+      }
+      urlSyncTimerRef.current = setTimeout(() => {
+        urlSyncTimerRef.current = null;
+        syncQueryToUrl(value);
+      }, 240);
+    },
+    [syncQueryToUrl],
+  );
+
+  const clearSearch = useCallback(
+    (focusInput = true) => {
+      if (urlSyncTimerRef.current) {
+        clearTimeout(urlSyncTimerRef.current);
+        urlSyncTimerRef.current = null;
+      }
+      setInputValue("");
+      setSearchQuery("");
+      setCollegeSearchState({ query: "", rows: [], total: 0, loading: false });
+      syncQueryToUrl("");
+      if (focusInput) {
+        inputRef.current?.focus();
+      }
+    },
+    [syncQueryToUrl],
+  );
+
+  const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (urlSyncTimerRef.current) {
+      clearTimeout(urlSyncTimerRef.current);
+      urlSyncTimerRef.current = null;
+    }
+    const nextValue = inputRef.current?.value ?? inputValue;
+    isComposingRef.current = false;
+    setInputValue(nextValue);
+    setSearchQuery(nextValue);
+    syncQueryToUrl(nextValue);
+  };
+
+  // 全局跨校二级学院与推免专栏检索（仅在实时 API 可用时请求接口，否则直接读取并缓存静态快照）
   useEffect(() => {
-    const trimmed = keyword.trim();
-    if (!trimmed) {
+    if (!trimmedKeyword) {
       return;
     }
     let cancelled = false;
+    const delay = flatCacheRef.current && !apiLiveRef.current ? 40 : 120;
+    const controller = new AbortController();
+
     const timer = setTimeout(async () => {
-      try {
-        const res = await fetch(
-          `/api/directory/search?q=${encodeURIComponent(trimmed)}&limit=12`,
-          { cache: "no-store" },
+      if (!cancelled) {
+        setCollegeSearchState((prev) =>
+          prev.query === trimmedKeyword && !prev.loading
+            ? prev
+            : { query: trimmedKeyword, rows: [], total: 0, loading: true },
         );
-        if (res.ok) {
-          const payload = (await res.json()) as { data?: FlatUnitRow[]; total?: number };
-          if (!cancelled && payload.data) {
-            setCollegeHits(payload.data);
-            setCollegeHitTotal(payload.total ?? payload.data.length);
-            return;
+      }
+
+      if (apiLiveRef.current) {
+        try {
+          const res = await fetch(
+            `/api/directory/search?q=${encodeURIComponent(trimmedKeyword)}&limit=12`,
+            { cache: "no-store", signal: controller.signal },
+          );
+          if (res.ok) {
+            const payload = (await res.json()) as { data?: FlatUnitRow[]; total?: number };
+            if (!cancelled && payload.data) {
+              setCollegeSearchState({
+                query: trimmedKeyword,
+                rows: payload.data,
+                total: payload.total ?? payload.data.length,
+                loading: false,
+              });
+              return;
+            }
+          } else {
+            apiLiveRef.current = false;
           }
+        } catch {
+          if (cancelled) return;
+          apiLiveRef.current = false;
         }
-      } catch {
-        // 降级到静态快照
       }
 
       try {
         if (!flatCacheRef.current) {
-          const staticRes = await fetch("/data/directory-flat.json");
+          const staticRes = await fetch("/data/directory-flat.json", {
+            signal: controller.signal,
+          });
           if (staticRes.ok) {
             const payload = (await staticRes.json()) as { data?: FlatUnitRow[] };
             flatCacheRef.current = payload.data ?? [];
@@ -154,7 +271,7 @@ export function CoverageWorkspace() {
             flatCacheRef.current = [];
           }
         }
-        const tokens = trimmed.toLowerCase().split(/\s+/).filter(Boolean);
+        const tokens = trimmedKeyword.toLowerCase().split(/\s+/).filter(Boolean);
         const matched = flatCacheRef.current.filter((row) => {
           const hay = [
             row.institutionId,
@@ -171,21 +288,43 @@ export function CoverageWorkspace() {
         });
         matched.sort((a, b) => Number(b.isTuimianColumn) - Number(a.isTuimianColumn));
         if (!cancelled) {
-          setCollegeHits(matched.slice(0, 12));
-          setCollegeHitTotal(matched.length);
+          setCollegeSearchState({
+            query: trimmedKeyword,
+            rows: matched.slice(0, 12),
+            total: matched.length,
+            loading: false,
+          });
         }
       } catch {
         if (!cancelled) {
-          setCollegeHits([]);
-          setCollegeHitTotal(0);
+          setCollegeSearchState({
+            query: trimmedKeyword,
+            rows: [],
+            total: 0,
+            loading: false,
+          });
         }
       }
-    }, 180);
+    }, delay);
+
     return () => {
       cancelled = true;
+      controller.abort();
       clearTimeout(timer);
     };
-  }, [keyword]);
+  }, [trimmedKeyword]);
+
+  const collegeHits =
+    trimmedKeyword && collegeSearchState.query === trimmedKeyword
+      ? collegeSearchState.rows
+      : [];
+  const collegeHitTotal =
+    trimmedKeyword && collegeSearchState.query === trimmedKeyword
+      ? collegeSearchState.total
+      : 0;
+  const isSearchingColleges =
+    Boolean(trimmedKeyword) &&
+    (collegeSearchState.query !== trimmedKeyword || collegeSearchState.loading);
 
   const provinces = useMemo(() => ["全部", ...getProvinceOptions()], []);
 
@@ -266,10 +405,22 @@ export function CoverageWorkspace() {
   );
 
   const updateParams = (patch: Record<string, string | null>) => {
-    const next = new URLSearchParams(searchParams.toString());
+    const next = new URLSearchParams(
+      typeof window !== "undefined" ? window.location.search : searchParams.toString(),
+    );
     for (const [k, v] of Object.entries(patch)) {
       if (!v || v === "all" || v === "全部") next.delete(k);
       else next.set(k, v);
+    }
+    if ("q" in patch) {
+      if (urlSyncTimerRef.current) {
+        clearTimeout(urlSyncTimerRef.current);
+        urlSyncTimerRef.current = null;
+      }
+      const nextQ = next.get("q") ?? "";
+      lastOwnUrlQRef.current = nextQ;
+      setInputValue(nextQ);
+      setSearchQuery(nextQ);
     }
     const qs = next.toString();
     const basePath = pathname.startsWith("/coverage") ? "/coverage" : "/";
@@ -342,28 +493,67 @@ export function CoverageWorkspace() {
 
       <section className="baseline-section">
         <div className="toolbar-card coverage-toolbar">
-          <div className="search-box navigator-search-box" role="search">
+          <form
+            className="search-box navigator-search-box"
+            role="search"
+            onSubmit={handleSearchSubmit}
+          >
             <span className="search-icon" aria-hidden>
-              ⌕
+              <svg
+                className="search-icon-svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20" y1="20" x2="16.2" y2="16.2" />
+              </svg>
             </span>
             <input
+              ref={inputRef}
               type="search"
-              placeholder="搜学校、简称、二级学院或推免专栏（如：清华 计算机、复旦 医学院、地大、软件）"
-              value={keyword}
-              onChange={(event) => updateParams({ q: event.target.value || null })}
+              enterKeyHint="search"
+              placeholder="搜学校、简称、学院或推免专栏（如：清华 计算机、复旦 医学、地大）"
+              value={inputValue}
+              onCompositionStart={() => {
+                isComposingRef.current = true;
+              }}
+              onCompositionEnd={(event) => {
+                isComposingRef.current = false;
+                const committed = event.currentTarget.value;
+                setInputValue(committed);
+                setSearchQuery(committed);
+                scheduleUrlSync(committed);
+              }}
+              onChange={(event) => {
+                const nextValue = event.target.value;
+                setInputValue(nextValue);
+                if (!isComposingRef.current) {
+                  setSearchQuery(nextValue);
+                  scheduleUrlSync(nextValue);
+                }
+              }}
               aria-label="搜索全部 112 所高校与二级学院"
             />
-            {keyword && (
+            {inputValue && (
               <button
                 type="button"
                 className="clear-search"
-                onClick={() => updateParams({ q: null })}
+                onClick={() => clearSearch(true)}
                 aria-label="清空搜索词"
               >
                 ×
               </button>
             )}
-          </div>
+            <button type="submit" className="search-button">
+              搜索
+            </button>
+          </form>
 
           <div className="navigator-filter-bar">
             <div className="pill-filter-row" role="tablist" aria-label="名单筛选">
@@ -400,15 +590,20 @@ export function CoverageWorkspace() {
           </div>
         </div>
 
-        {keyword.trim() && collegeHits.length > 0 && (
+        {trimmedKeyword && (isSearchingColleges || collegeHits.length > 0) && (
           <section className="inline-directory-box navigator-college-hits">
             <div className="inline-directory-head">
               <strong>
-                直达匹配院系与推免专栏（命中 {collegeHitTotal} 项，展示前 {collegeHits.length} 项）
+                {isSearchingColleges
+                  ? "正在检索匹配的院系与推免专栏…"
+                  : `直达匹配院系与推免专栏（命中 ${collegeHitTotal} 项，展示前 ${collegeHits.length} 项）`}
               </strong>
-              <span className="subtle-meta">点 ☆ 关注即可加入巡检清单</span>
+              {!isSearchingColleges && (
+                <span className="subtle-meta">点 ☆ 关注即可加入巡检清单</span>
+              )}
             </div>
-            <ul className="college-list">
+            {collegeHits.length > 0 && (
+              <ul className="college-list">
               {collegeHits.map((hit) => {
                 const followed = isFollowed(hit.unitId);
                 return (
@@ -469,7 +664,8 @@ export function CoverageWorkspace() {
                   </li>
                 );
               })}
-            </ul>
+              </ul>
+            )}
           </section>
         )}
 
