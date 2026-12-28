@@ -248,6 +248,7 @@ export type Institution = {
   sourceCount: number | null;
   verifiedSourceCount: number;
   auditStatus?: InstitutionAuditStatus;
+  dataSourceMode?: string;
   rootDomain?: string | null;
   auditErrors?: string[];
   lastCheckedAt: string | null;

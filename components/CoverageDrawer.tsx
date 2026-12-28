@@ -212,12 +212,27 @@ export function CoverageDrawer({
 
           {auditErrors.length > 0 && (
             <div className="callout-warning">
-              <strong>访问受限 / 需人工补查</strong>
+              <strong>
+                {detail?.institution.dataSourceMode === "public_search_index"
+                  ? "原直采受限（已通过公开搜索索引补录院系名录）"
+                  : "访问受限 / 需人工补查"}
+              </strong>
               <p>
-                未绕过 WAF、403/412 或 TLS 校验限制。原始记录：{auditErrors.join("；")}
+                {detail?.institution.dataSourceMode === "public_search_index"
+                  ? `未绕过 WAF、403/412 或 TLS 校验限制；当前院系名录经公开搜索索引补录，未逐个直连核验的子站请从校级官网导航核对。原始记录：${auditErrors.join("；")}`
+                  : `未绕过 WAF、403/412 或 TLS 校验限制。原始记录：${auditErrors.join("；")}`}
               </p>
             </div>
           )}
+          {auditErrors.length === 0 &&
+            detail?.institution.dataSourceMode === "public_search_index" && (
+              <div className="callout-warning">
+                <strong>公开搜索索引补录</strong>
+                <p>
+                  因学校官网采用动态渲染或未直接公开静态目录页，以下院系名录经公开搜索引擎索引补录；未逐个直连核验的子站请从校级官网核对。
+                </p>
+              </div>
+            )}
 
           {loading ? (
             <div className="drawer-skeleton" aria-busy="true">
