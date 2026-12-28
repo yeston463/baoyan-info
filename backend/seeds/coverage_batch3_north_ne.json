@@ -1,0 +1,483 @@
+{
+  "admission_year": "2028",
+  "_note": "P6 第 3 批：北京/津/冀/晋/蒙/东北 25 所仅 211 非 985 高校校级研招入口（全部 pending / enabled=false）。",
+  "units": [
+    {
+      "institution_id": "004",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生院招生专题网",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待核对威海校区与各院系目录。",
+      "evidence_url": "https://yzb.bjtu.edu.cn"
+    },
+    {
+      "institution_id": "005",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yanzhao.bjut.edu.cn"
+    },
+    {
+      "institution_id": "008",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生信息网",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yzxc.ustb.edu.cn"
+    },
+    {
+      "institution_id": "009",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生院招生网",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招列表入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://graduate.buct.edu.cn/yjszsw/list.htm"
+    },
+    {
+      "institution_id": "010",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yzb.bupt.edu.cn"
+    },
+    {
+      "institution_id": "012",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://graduate.bjfu.edu.cn"
+    },
+    {
+      "institution_id": "013",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与附属医院。",
+      "evidence_url": "https://yanjiusheng.bucm.edu.cn"
+    },
+    {
+      "institution_id": "015",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://graduate.bfsu.edu.cn"
+    },
+    {
+      "institution_id": "016",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生网",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yz.cuc.edu.cn"
+    },
+    {
+      "institution_id": "017",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://gs.cufe.edu.cn"
+    },
+    {
+      "institution_id": "018",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://yjsy.uibe.edu.cn"
+    },
+    {
+      "institution_id": "019",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生网",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://zs.bsu.edu.cn"
+    },
+    {
+      "institution_id": "020",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生部（校级待细分）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "仅登记学校主站，不满足来源验收标准；待定位研究生招生专属栏目。",
+      "evidence_url": "https://www.ccom.edu.cn"
+    },
+    {
+      "institution_id": "022",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://yjsy.cupl.edu.cn"
+    },
+    {
+      "institution_id": "026",
+      "campus_name": "校本部",
+      "city": "天津",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻附属医院与各院系目录。",
+      "evidence_url": "https://gs.tmu.edu.cn"
+    },
+    {
+      "institution_id": "027",
+      "campus_name": "校本部",
+      "city": "天津",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://yjs.hebut.edu.cn"
+    },
+    {
+      "institution_id": "028",
+      "campus_name": "校本部",
+      "city": "太原",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://www.gs.tyut.edu.cn"
+    },
+    {
+      "institution_id": "029",
+      "campus_name": "校本部",
+      "city": "呼和浩特",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://gs.imu.edu.cn"
+    },
+    {
+      "institution_id": "030",
+      "campus_name": "校本部",
+      "city": "沈阳",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://grs.lnu.edu.cn"
+    },
+    {
+      "institution_id": "033",
+      "campus_name": "校本部",
+      "city": "大连",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://grs.dlmu.edu.cn"
+    },
+    {
+      "institution_id": "035",
+      "campus_name": "校本部",
+      "city": "延吉",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://grad.ybu.edu.cn"
+    },
+    {
+      "institution_id": "036",
+      "campus_name": "校本部",
+      "city": "长春",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://yjsy.nenu.edu.cn"
+    },
+    {
+      "institution_id": "038",
+      "campus_name": "校本部",
+      "city": "哈尔滨",
+      "unit_name": "研究生招生网",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yzb.hrbeu.edu.cn"
+    },
+    {
+      "institution_id": "039",
+      "campus_name": "校本部",
+      "city": "哈尔滨",
+      "unit_name": "研究生院（招生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "evidence_url": "https://graduate.neau.edu.cn"
+    },
+    {
+      "institution_id": "040",
+      "campus_name": "校本部",
+      "city": "哈尔滨",
+      "unit_name": "研究生招生信息网",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yz.nefu.edu.cn"
+    }
+  ],
+  "sources": [
+    {
+      "institution_id": "004",
+      "campus_name": "校本部",
+      "unit_name": "研究生院招生专题网",
+      "url": "https://yzb.bjtu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待核对威海校区与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "005",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yanzhao.bjut.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "008",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生信息网",
+      "url": "https://yzxc.ustb.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "009",
+      "campus_name": "校本部",
+      "unit_name": "研究生院招生网",
+      "url": "https://graduate.buct.edu.cn/yjszsw/list.htm",
+      "source_kind": "html_list",
+      "scope_note": "校级研招列表入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "010",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yzb.bupt.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "012",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://graduate.bjfu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "013",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://yanjiusheng.bucm.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与附属医院。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "015",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://graduate.bfsu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "016",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生网",
+      "url": "https://yz.cuc.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "017",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://gs.cufe.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "018",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://yjsy.uibe.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "019",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生网",
+      "url": "https://zs.bsu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "020",
+      "campus_name": "校本部",
+      "unit_name": "研究生部（校级待细分）",
+      "url": "https://www.ccom.edu.cn",
+      "source_kind": "manual",
+      "scope_note": "仅登记学校主站，不满足来源验收标准；待定位研究生招生专属栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "022",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://yjsy.cupl.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "026",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://gs.tmu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻附属医院与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "027",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://yjs.hebut.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "028",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://www.gs.tyut.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "029",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://gs.imu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "030",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://grs.lnu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "033",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://grs.dlmu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "035",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://grad.ybu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "036",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://yjsy.nenu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "038",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生网",
+      "url": "https://yzb.hrbeu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "039",
+      "campus_name": "校本部",
+      "unit_name": "研究生院（招生）",
+      "url": "https://graduate.neau.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "040",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生信息网",
+      "url": "https://yz.nefu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    }
+  ]
+}

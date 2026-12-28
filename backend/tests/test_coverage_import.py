@@ -148,3 +148,41 @@ def test_p6_batch1_highrisk_ledger_validates_and_stays_disabled(env):
     assert second.units_created == 0
     assert second.sources_created == 0
 
+
+def test_p6_all_five_batches_cover_112_baseline_idempotently(env):
+    batch_files = [
+        "coverage_batch1_highrisk.json",
+        "coverage_batch2_985.json",
+        "coverage_batch3_north_ne.json",
+        "coverage_batch4_east_central.json",
+        "coverage_batch5_south_west.json",
+    ]
+    seen_ids: set[str] = set()
+    total_units = 0
+    total_sources = 0
+
+    for fname in batch_files:
+        payload = json.loads((SEEDS_DIR / fname).read_text(encoding="utf-8"))
+        res = import_coverage_payload(env, payload)
+        assert res.ok is True, f"{fname}: {res.errors}"
+        total_units += res.units_created
+        total_sources += res.sources_created
+        for u in payload["units"]:
+            seen_ids.add(u["institution_id"])
+        for s in payload["sources"]:
+            assert ".edu.cn" in s["url"]
+
+    assert len(seen_ids) == 112
+    assert total_units == 119
+    assert total_sources == 120
+    assert all(src.enabled is False for src in env.query(OfficialSource).all())
+
+    # 全部重跑必须完全幂等
+    for fname in batch_files:
+        payload = json.loads((SEEDS_DIR / fname).read_text(encoding="utf-8"))
+        res = import_coverage_payload(env, payload)
+        assert res.ok is True
+        assert res.units_created == 0
+        assert res.sources_created == 0
+
+

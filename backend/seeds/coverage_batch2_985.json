@@ -1,0 +1,673 @@
+{
+  "admission_year": "2028",
+  "_note": "P6 第 2 批：其余 35 所 985 高校校级研招官方入口（全部 pending / enabled=false）。",
+  "units": [
+    {
+      "institution_id": "001",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://admission.pku.edu.cn"
+    },
+    {
+      "institution_id": "002",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://pgs.ruc.edu.cn"
+    },
+    {
+      "institution_id": "006",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yzb.buaa.edu.cn"
+    },
+    {
+      "institution_id": "007",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yz.bit.edu.cn"
+    },
+    {
+      "institution_id": "011",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yz.cau.edu.cn"
+    },
+    {
+      "institution_id": "014",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待核对北京/珠海校区与院系目录。",
+      "evidence_url": "https://yz.bnu.edu.cn"
+    },
+    {
+      "institution_id": "021",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://grs.muc.edu.cn/yjsyzsw"
+    },
+    {
+      "institution_id": "024",
+      "campus_name": "校本部",
+      "city": "天津",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yzb.nankai.edu.cn"
+    },
+    {
+      "institution_id": "025",
+      "campus_name": "校本部",
+      "city": "天津",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yzb.tju.edu.cn"
+    },
+    {
+      "institution_id": "031",
+      "campus_name": "校本部",
+      "city": "大连",
+      "unit_name": "研究生院招生办",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招专栏，待核对盘锦校区与各院系目录。",
+      "evidence_url": "https://gs.dlut.edu.cn/yjszs"
+    },
+    {
+      "institution_id": "032",
+      "campus_name": "校本部",
+      "city": "沈阳",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待核对秦皇岛分校与各院系目录。",
+      "evidence_url": "https://yz.neu.edu.cn"
+    },
+    {
+      "institution_id": "034",
+      "campus_name": "校本部",
+      "city": "长春",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻各学部/学院目录。",
+      "evidence_url": "https://yzb.jlu.edu.cn"
+    },
+    {
+      "institution_id": "041",
+      "campus_name": "校本部",
+      "city": "上海",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待核对附属医院与各院系目录。",
+      "evidence_url": "https://gsao.fudan.edu.cn"
+    },
+    {
+      "institution_id": "042",
+      "campus_name": "校本部",
+      "city": "上海",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yz.tongji.edu.cn"
+    },
+    {
+      "institution_id": "043",
+      "campus_name": "校本部",
+      "city": "上海",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待核对医学院与各院系目录。",
+      "evidence_url": "https://yzb.sjtu.edu.cn"
+    },
+    {
+      "institution_id": "046",
+      "campus_name": "校本部",
+      "city": "上海",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yjszs.ecnu.edu.cn"
+    },
+    {
+      "institution_id": "051",
+      "campus_name": "校本部",
+      "city": "南京",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待核对苏州校区与各院系目录。",
+      "evidence_url": "https://yzb.nju.edu.cn"
+    },
+    {
+      "institution_id": "053",
+      "campus_name": "校本部",
+      "city": "南京",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yzb.seu.edu.cn"
+    },
+    {
+      "institution_id": "062",
+      "campus_name": "校本部",
+      "city": "杭州",
+      "unit_name": "研究生院招生处",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招专栏，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yjsy.zju.edu.cn/zs"
+    },
+    {
+      "institution_id": "064",
+      "campus_name": "校本部",
+      "city": "合肥",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻院系及共建研究所目录。",
+      "evidence_url": "https://yz.ustc.edu.cn"
+    },
+    {
+      "institution_id": "066",
+      "campus_name": "校本部",
+      "city": "厦门",
+      "unit_name": "招生办公室（研究生）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级招生网主入口，待下钻硕士/推免子栏目。",
+      "evidence_url": "https://zs.xmu.edu.cn"
+    },
+    {
+      "institution_id": "070",
+      "campus_name": "校本部",
+      "city": "青岛",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yz.ouc.edu.cn"
+    },
+    {
+      "institution_id": "073",
+      "campus_name": "校本部",
+      "city": "武汉",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待核对附属医院与各院系目录。",
+      "evidence_url": "https://yz.whu.edu.cn"
+    },
+    {
+      "institution_id": "074",
+      "campus_name": "校本部",
+      "city": "武汉",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待核对同济医学院与各院系目录。",
+      "evidence_url": "https://gszs.hust.edu.cn"
+    },
+    {
+      "institution_id": "080",
+      "campus_name": "校本部",
+      "city": "长沙",
+      "unit_name": "研究生院招生办",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研究生院入口，待下钻推免子栏目。",
+      "evidence_url": "https://gra.hnu.edu.cn"
+    },
+    {
+      "institution_id": "081",
+      "campus_name": "校本部",
+      "city": "长沙",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待核对湘雅医学院与各院系目录。",
+      "evidence_url": "https://yz.csu.edu.cn"
+    },
+    {
+      "institution_id": "084",
+      "campus_name": "校本部",
+      "city": "广州",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招专栏，待核对广州/珠海/深圳及附属医院。",
+      "evidence_url": "https://graduate.sysu.edu.cn/zsw"
+    },
+    {
+      "institution_id": "086",
+      "campus_name": "校本部",
+      "city": "广州",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yz.scut.edu.cn"
+    },
+    {
+      "institution_id": "090",
+      "campus_name": "校本部",
+      "city": "成都",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待核对华西附属医院与各院系目录。",
+      "evidence_url": "https://yz.scu.edu.cn"
+    },
+    {
+      "institution_id": "092",
+      "campus_name": "校本部",
+      "city": "成都",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yz.uestc.edu.cn"
+    },
+    {
+      "institution_id": "095",
+      "campus_name": "校本部",
+      "city": "重庆",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yz.cqu.edu.cn"
+    },
+    {
+      "institution_id": "101",
+      "campus_name": "校本部",
+      "city": "西安",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待核对创新港/医学部与各院系目录。",
+      "evidence_url": "https://yz.xjtu.edu.cn"
+    },
+    {
+      "institution_id": "102",
+      "campus_name": "校本部",
+      "city": "西安",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yzb.nwpu.edu.cn"
+    },
+    {
+      "institution_id": "105",
+      "campus_name": "校本部",
+      "city": "杨凌",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yz.nwsuaf.edu.cn"
+    },
+    {
+      "institution_id": "108",
+      "campus_name": "校本部",
+      "city": "兰州",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "evidence_url": "https://yz.lzu.edu.cn"
+    }
+  ],
+  "sources": [
+    {
+      "institution_id": "001",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://admission.pku.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "002",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://pgs.ruc.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "006",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yzb.buaa.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "007",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.bit.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "011",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.cau.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "014",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.bnu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待核对北京/珠海校区与院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "021",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://grs.muc.edu.cn/yjsyzsw",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "024",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yzb.nankai.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "025",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yzb.tju.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "031",
+      "campus_name": "校本部",
+      "unit_name": "研究生院招生办",
+      "url": "https://gs.dlut.edu.cn/yjszs",
+      "source_kind": "html_list",
+      "scope_note": "校级研招专栏，待核对盘锦校区与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "032",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.neu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待核对秦皇岛分校与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "034",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yzb.jlu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻各学部/学院目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "041",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://gsao.fudan.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待核对附属医院与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "042",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.tongji.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "043",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yzb.sjtu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待核对医学院与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "046",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yjszs.ecnu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "051",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yzb.nju.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待核对苏州校区与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "053",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yzb.seu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "062",
+      "campus_name": "校本部",
+      "unit_name": "研究生院招生处",
+      "url": "https://yjsy.zju.edu.cn/zs",
+      "source_kind": "html_list",
+      "scope_note": "校级研招专栏，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "064",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.ustc.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻院系及共建研究所目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "066",
+      "campus_name": "校本部",
+      "unit_name": "招生办公室（研究生）",
+      "url": "https://zs.xmu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级招生网主入口，待下钻硕士/推免子栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "070",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.ouc.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "073",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.whu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待核对附属医院与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "074",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://gszs.hust.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待核对同济医学院与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "080",
+      "campus_name": "校本部",
+      "unit_name": "研究生院招生办",
+      "url": "https://gra.hnu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研究生院入口，待下钻推免子栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "081",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.csu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待核对湘雅医学院与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "084",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://graduate.sysu.edu.cn/zsw",
+      "source_kind": "html_list",
+      "scope_note": "校级研招专栏，待核对广州/珠海/深圳及附属医院。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "086",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.scut.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "090",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.scu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待核对华西附属医院与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "092",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.uestc.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "095",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.cqu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "101",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.xjtu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待核对创新港/医学部与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "102",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yzb.nwpu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "105",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.nwsuaf.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "108",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.lzu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校级研招网主入口，待下钻推免栏目与各院系目录。",
+      "check_policy": "manual"
+    }
+  ]
+}
