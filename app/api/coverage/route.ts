@@ -1,0 +1,40 @@
+import { NextRequest, NextResponse } from "next/server";
+import {
+  BASELINE_STATS,
+  filterInstitutions,
+  getProvinceOptions,
+  OBSERVED_SAMPLES,
+} from "@/lib/institutions";
+
+const allowedTiers = ["all", "985", "only211", "multiCampus", "renamed"] as const;
+type TierParam = (typeof allowedTiers)[number];
+
+export function GET(request: NextRequest) {
+  const params = request.nextUrl.searchParams;
+  const rawTier = params.get("tier") ?? "all";
+  const tier: TierParam = allowedTiers.includes(rawTier as TierParam)
+    ? (rawTier as TierParam)
+    : "all";
+  const province = params.get("province") ?? "全部";
+  const keyword = params.get("q") ?? "";
+
+  const data = filterInstitutions({ keyword, tier, province });
+
+  return NextResponse.json(
+    {
+      data,
+      total: data.length,
+      stats: BASELINE_STATS,
+      provinces: getProvinceOptions(),
+      observedSamples: OBSERVED_SAMPLES,
+      meta: {
+        baselineSources: [
+          "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+          "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        ],
+        coverageDenominatorPending: true,
+      },
+    },
+    { headers: { "Cache-Control": "public, max-age=300" } },
+  );
+}

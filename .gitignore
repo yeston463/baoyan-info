@@ -12,7 +12,7 @@ node_modules/
 .next/
 out/
 .turbo/
-coverage/
+/coverage/
 .test-dist/
 tsconfig.tsbuildinfo
 
@@ -22,8 +22,8 @@ tsconfig.tsbuildinfo
 !.env.example
 *.log
 *.sqlite3
-data/
-storage/
+/data/
+/storage/
 
 # OS / editor
 .DS_Store
