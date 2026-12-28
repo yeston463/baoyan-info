@@ -3,6 +3,9 @@ import { proxyBackendJson } from "@/lib/backend-proxy";
 import { DEMO_NOW_ISO } from "@/lib/domain";
 import { DEMO_DATA_VERSION, getNotice } from "@/lib/notices";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> },

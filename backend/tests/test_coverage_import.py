@@ -267,5 +267,88 @@ def test_coverage_detail_and_admin_sources_pagination(env):
         assert all("schoolName" in row and "unitName" in row for row in p["data"])
 
 
+def test_directory_search_and_shadow_candidates_hide_pii(env):
+    from app.crawler.pipeline import run_fixture_replay
+    from app.crawler.types import RawFetchedDocument
+
+    batch1 = json.loads((SEEDS_DIR / "coverage_batch1_highrisk.json").read_text(encoding="utf-8"))
+    assert import_coverage_payload(env, batch1).ok is True
+
+    src = env.query(OfficialSource).first()
+    assert src is not None
+
+    docs = [
+        RawFetchedDocument(
+            url="https://yz.tsinghua.edu.cn/test-real-notice.htm",
+            title_raw="清华大学 2028 年推荐免试研究生招生通知",
+            body_text="网上报名截止时间为 2027 年 9 月 15 日 17:00，欢迎申请。",
+            school="清华大学",
+            unit="研究生院",
+            city="北京",
+            province="北京",
+            tier="985",
+        ),
+        RawFetchedDocument(
+            url="https://yz.tsinghua.edu.cn/test-pii-notice.htm",
+            title_raw="清华大学拟入营名单（含身份证号测试）",
+            body_text="身份证号 110101200001011234 手机号 13800138000",
+            school="清华大学",
+            unit="研究生院",
+            city="北京",
+            province="北京",
+            tier="985",
+        ),
+    ]
+    run_fixture_replay(
+        env,
+        source_id=src.id,
+        docs=docs,
+        source_verified=False,
+        shadow_mode=True,
+    )
+
+    app = create_app()
+    with TestClient(app) as client:
+        # 别名检索（“清华”应命中 003）
+        s = client.get("/api/v1/directory/search?q=清华")
+        assert s.status_code == 200
+        assert s.json()["total"] >= 1
+        assert any(row["institutionId"] == "003" for row in s.json()["data"])
+
+        # 公开 shadow-candidates 必须严格隐藏 suspected_pii 记录
+        sc = client.get("/api/v1/shadow-candidates")
+        assert sc.status_code == 200
+        items = sc.json()["data"]
+        assert len(items) == 1
+        assert "110101200001011234" not in json.dumps(items, ensure_ascii=False)
+        assert items[0]["reasonCode"] != "suspected_pii"
+        assert sc.json()["meta"]["shadowOnly"] is True
+
+
+def test_neon_url_normalizer_and_shadow_title_filter():
+    from app.db import normalize_database_url
+    from app.shadow_pilot import _extract_title
+
+    assert (
+        normalize_database_url("postgres://u:p@ep-x-pooler.aws.neon.tech/db?sslmode=require")
+        == "postgresql+psycopg://u:p@ep-x-pooler.aws.neon.tech/db?sslmode=require"
+    )
+    assert (
+        normalize_database_url("postgresql://u:p@ep-x.aws.neon.tech/db?sslmode=require")
+        == "postgresql+psycopg://u:p@ep-x.aws.neon.tech/db?sslmode=require"
+    )
+    assert normalize_database_url("sqlite:///./test.db") == "sqlite:///./test.db"
+
+    noisy_tongji = (
+        '<h2>信息来源： 发布日期: 2026-07-22 浏览次数: _showDynClicks("wbnews", 1, 2)</h2>'
+        "<h1>同济大学2027年接收推荐免试研究生通知</h1>"
+    )
+    assert _extract_title(noisy_tongji, "备用标题") == "同济大学2027年接收推荐免试研究生通知"
+    noisy_pku = '<h2>" + str + "</h2>'
+    assert _extract_title(noisy_pku, "北京大学智能学院夏令营通知") == "北京大学智能学院夏令营通知"
+
+
+
+
 
 

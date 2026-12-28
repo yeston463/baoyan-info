@@ -117,6 +117,23 @@ const INITIAL_SOURCES: DemoSourceRow[] = [
   },
 ];
 
+type LiveReviewTask = {
+  id: string;
+  taskKind: string;
+  opportunityId: string | null;
+  reasonCode: string;
+  priority: number;
+  status: string;
+  titleRaw?: string | null;
+  sourceUrl?: string | null;
+  publishedAtRaw?: string | null;
+  schoolName?: string | null;
+  institutionId?: string | null;
+  campusName?: string | null;
+  unitName?: string | null;
+  dateCandidates?: Array<{ purpose?: string; raw_text?: string }>;
+};
+
 type LiveSourceRow = {
   id: string;
   institutionId: string;
@@ -176,6 +193,41 @@ export function AdminWorkspace() {
   const [livePage, setLivePage] = useState<LiveSourcePage | null>(null);
   const [liveLoading, setLiveLoading] = useState(false);
   const [liveError, setLiveError] = useState<string | null>(null);
+  const [liveTasks, setLiveTasks] = useState<LiveReviewTask[] | null>(null);
+  const [liveTasksLoading, setLiveTasksLoading] = useState(false);
+  const [liveTasksError, setLiveTasksError] = useState<string | null>(null);
+
+  const loadLiveReviewTasks = async () => {
+    const token = operatorToken.trim();
+    if (!token) {
+      setLiveTasksError("请先填写后端 operator / admin 访问令牌（仅保存在页面内存中）。");
+      return;
+    }
+    setLiveTasksLoading(true);
+    setLiveTasksError(null);
+    try {
+      const res = await fetch("/api/admin/review-tasks", {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      const body = (await res.json()) as {
+        data?: LiveReviewTask[];
+        error?: { message?: string };
+        message?: string;
+      };
+      if (!res.ok) {
+        if (res.status === 401) throw new Error("令牌无效或已过期（401）。");
+        if (res.status === 403) throw new Error("权限不足：仅 operator / admin 可访问审核队列（403）。");
+        throw new Error(body.error?.message || body.message || `请求失败（${res.status}）。`);
+      }
+      setLiveTasks(body.data ?? []);
+    } catch (err: unknown) {
+      setLiveTasks(null);
+      setLiveTasksError(err instanceof Error ? err.message : "读取真实审核队列失败。");
+    } finally {
+      setLiveTasksLoading(false);
+    }
+  };
 
   const loadLiveSources = async (page = 1) => {
     const token = operatorToken.trim();
@@ -375,6 +427,89 @@ export function AdminWorkspace() {
 
       {tab === "queue" && (
         <div className="app-cards-list">
+          <div className="settings-card admin-live-sources">
+            <div className="admin-live-head">
+              <div>
+                <h2>真实官网 Shadow Mode 审核队列（PostgreSQL 16）</h2>
+                <p className="section-note">
+                  连接受 RBAC 保护的 <code>/api/v1/admin/review-tasks</code> 查看试跑抓取的真实候选通知与日期证据。
+                </p>
+              </div>
+              {liveTasks && (
+                <span className="tag tag-status-open">共 {liveTasks.length} 条真实任务</span>
+              )}
+            </div>
+            <div className="app-controls-grid">
+              <label className="field-block">
+                <span>Operator 访问令牌</span>
+                <input
+                  type="password"
+                  placeholder="粘贴后端签发的 Bearer Token"
+                  value={operatorToken}
+                  onChange={(e) => setOperatorToken(e.target.value)}
+                />
+              </label>
+            </div>
+            <div className="settings-actions">
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => void loadLiveReviewTasks()}
+                disabled={liveTasksLoading}
+              >
+                {liveTasksLoading ? "读取中…" : "加载真实审核队列"}
+              </button>
+            </div>
+            {liveTasksError && (
+              <p className="field-error" role="alert">
+                {liveTasksError}
+              </p>
+            )}
+            {liveTasks && liveTasks.length > 0 && (
+              <div className="app-cards-list admin-source-list">
+                {liveTasks.map((task) => (
+                  <article key={task.id} className="saved-row">
+                    <div>
+                      <div className="detail-tags">
+                        <span className="tag tag-status-warn">P{task.priority}</span>
+                        <span className="tag">{task.reasonCode}</span>
+                        <span className="tag">{task.status}</span>
+                      </div>
+                      <h3>
+                        {task.schoolName ? `${task.institutionId ?? ""} ${task.schoolName} · ` : ""}
+                        {task.titleRaw || task.id}
+                      </h3>
+                      {task.sourceUrl && (
+                        <p className="notice-location college-link">
+                          <span>{task.sourceUrl}</span>
+                        </p>
+                      )}
+                      {task.dateCandidates && task.dateCandidates.length > 0 && (
+                        <p className="section-note compact-note">
+                          日期线索：
+                          {task.dateCandidates
+                            .slice(0, 3)
+                            .map((d) => `${d.purpose ?? "时间"}：${d.raw_text ?? ""}`)
+                            .join(" · ")}
+                        </p>
+                      )}
+                    </div>
+                    {task.sourceUrl && (
+                      <a
+                        href={task.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="subtle-link"
+                      >
+                        原文 ↗
+                      </a>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+
           {queue.map((item) => (
             <article key={item.id} className="app-card">
               <div className="app-card-head">

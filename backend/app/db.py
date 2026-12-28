@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import os
 from collections.abc import Generator
 from typing import Any
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from .config import get_settings
 
@@ -14,12 +16,26 @@ class Base(DeclarativeBase):
     pass
 
 
+def normalize_database_url(database_url: str) -> str:
+    """将 Neon / 通用 postgres:// 或 postgresql:// 自动转为 psycopg v3 驱动协议。"""
+    url = database_url.strip()
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
+
+
 def build_engine(database_url: str) -> Engine:
+    normalized = normalize_database_url(database_url)
     kwargs: dict[str, Any] = {"pool_pre_ping": True}
-    if database_url.startswith("sqlite"):
+    if normalized.startswith("sqlite"):
         kwargs = {"connect_args": {"check_same_thread": False}}
-    engine = create_engine(database_url, **kwargs)
-    if database_url.startswith("sqlite"):
+    elif "-pooler." in normalized or os.getenv("DB_POOL_MODE", "").lower() == "null":
+        # 接入 Neon pooled 连接串（PgBouncer）时禁用客户端长连接池
+        kwargs["poolclass"] = NullPool
+    engine = create_engine(normalized, **kwargs)
+    if normalized.startswith("sqlite"):
 
         @event.listens_for(engine, "connect")
         def _enable_sqlite_fks(dbapi_conn: Any, _connection_record: Any) -> None:

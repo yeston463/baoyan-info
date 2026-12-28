@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   buildMonthGrid,
   computeBatchOfficialStatus,
@@ -27,9 +27,55 @@ import {
   getNotice,
   notices as allNotices,
 } from "@/lib/notices";
-import type { Notice, NoticeSort, NoticeTab } from "@/lib/types";
+import type { CoverageStats, Notice, NoticeSort, NoticeTab } from "@/lib/types";
 import { useUserStore } from "@/lib/user-store";
 import { NoticeDrawer } from "./NoticeDrawer";
+
+type DirectoryHit = {
+  unitId: string;
+  institutionId: string;
+  schoolName: string;
+  moe985: boolean;
+  province: string;
+  city: string;
+  campusName: string;
+  unitName: string;
+  unitType: string;
+  isTuimianColumn: boolean;
+  sourceCount: number;
+  url: string | null;
+  enabled: boolean;
+};
+
+type ShadowCandidate = {
+  id: string;
+  institutionId: string;
+  schoolName: string;
+  moe985: boolean;
+  campusName: string;
+  unitName: string;
+  city: string;
+  title: string;
+  sourceUrl: string;
+  publishedAtRaw: string | null;
+  retrievedAt: string | null;
+  reasonCode: string;
+  dateCandidates: Array<{ purpose?: string; raw_text?: string; precision?: string }>;
+  status: string;
+};
+
+type ExtendedTab = NoticeTab | "shadow";
+
+const REASON_LABELS: Record<string, string> = {
+  unverified_source: "来源待核验",
+  deadline_unknown: "截止时间待核",
+  deadline_conflict: "日期冲突",
+  missing_evidence: "待补证据",
+  missing_required_identity: "缺字段依据",
+  attachment_only_unread: "正文指向附件",
+  shadow_mode_candidate: "试跑候选",
+  revocation_or_filled_verify: "疑似撤销/额满",
+};
 
 const PHASE_OPTIONS = ["全部", "夏令营", "冬令营", "预推免", "正式推免", "补报名"] as const;
 const STATUS_OPTIONS = [
@@ -46,11 +92,12 @@ const TIER_OPTIONS = ["全部", "985", "211", "仅211非985", "双一流"] as co
 const CULTIVATION_OPTIONS = ["全部", "直硕", "直博", "硕博连读"] as const;
 const PAGE_SIZE = 6;
 
-const TAB_ITEMS: Array<{ key: NoticeTab; label: string }> = [
+const TAB_ITEMS: Array<{ key: ExtendedTab; label: string }> = [
   { key: "all", label: "全部" },
   { key: "open", label: "报名中" },
   { key: "recent", label: "近 72 小时" },
   { key: "reference", label: "参考公告" },
+  { key: "shadow", label: "官网试跑" },
 ];
 
 const SORT_LABELS: Record<NoticeSort, string> = {
@@ -177,11 +224,71 @@ export function SearchWorkspace() {
   const admissionYear = searchParams.get("admissionYear") ?? "全部";
   const includeEnded = searchParams.get("includeEnded") === "1";
   const rawTab = searchParams.get("tab") ?? "all";
-  const tab: NoticeTab = TAB_ITEMS.some((t) => t.key === rawTab) ? (rawTab as NoticeTab) : "all";
+  const tab: ExtendedTab = TAB_ITEMS.some((t) => t.key === rawTab) ? (rawTab as ExtendedTab) : "all";
   const rawSort = searchParams.get("sort") ?? "default";
   const sort: NoticeSort =
     rawSort === "deadline" || rawSort === "latest" || rawSort === "default" ? rawSort : "default";
   const page = Math.max(1, Number.parseInt(searchParams.get("page") ?? "1", 10) || 1);
+
+  const [liveStats, setLiveStats] = useState<CoverageStats | null>(null);
+  const [dirHits, setDirHits] = useState<DirectoryHit[]>([]);
+  const [dirTotal, setDirTotal] = useState(0);
+  const [shadowItems, setShadowItems] = useState<ShadowCandidate[]>([]);
+  const [shadowTotal, setShadowTotal] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/coverage", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: { stats?: CoverageStats; meta?: { live?: boolean } } | null) => {
+        if (!cancelled && payload?.meta?.live && payload.stats) {
+          setLiveStats(payload.stats);
+        }
+      })
+      .catch(() => null);
+    fetch("/api/shadow-candidates?limit=30", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: { data?: ShadowCandidate[]; total?: number } | null) => {
+        if (!cancelled && payload?.data) {
+          setShadowItems(payload.data);
+          setShadowTotal(payload.total ?? payload.data.length);
+        }
+      })
+      .catch(() => null);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      fetch(`/api/directory/search?q=${encodeURIComponent(trimmed)}&limit=8`, {
+        cache: "no-store",
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload: { data?: DirectoryHit[]; total?: number } | null) => {
+          if (!cancelled && payload?.data) {
+            setDirHits(payload.data);
+            setDirTotal(payload.total ?? payload.data.length);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setDirHits([]);
+            setDirTotal(0);
+          }
+        });
+    }, 220);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query]);
 
   const [showMore, setShowMore] = useState(
     Boolean(
@@ -235,13 +342,24 @@ export function SearchWorkspace() {
           announcementYear,
           admissionYear,
           includeEnded,
-          tab,
+          tab: tab === "shadow" ? "all" : tab,
           sort,
         },
         DEMO_NOW,
       ),
     [query, phase, status, tier, city, cultivation, announcementYear, admissionYear, includeEnded, tab, sort],
   );
+
+  const filteredShadow = useMemo(() => {
+    const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) return shadowItems;
+    return shadowItems.filter((item) => {
+      const hay = [item.schoolName, item.institutionId, item.unitName, item.city, item.title, item.sourceUrl]
+        .join(" ")
+        .toLowerCase();
+      return tokens.every((t) => hay.includes(t));
+    });
+  }, [shadowItems, query]);
 
   const tabCounts = useMemo(() => {
     const base = {
@@ -261,8 +379,9 @@ export function SearchWorkspace() {
       open: filterNotices({ ...base, tab: "open" }, DEMO_NOW).length,
       recent: filterNotices({ ...base, tab: "recent" }, DEMO_NOW).length,
       reference: filterNotices({ ...base, tab: "reference" }, DEMO_NOW).length,
+      shadow: filteredShadow.length,
     };
-  }, [query, phase, status, tier, city, cultivation, announcementYear, admissionYear, includeEnded, sort]);
+  }, [query, phase, status, tier, city, cultivation, announcementYear, admissionYear, includeEnded, sort, filteredShadow.length]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -353,15 +472,36 @@ export function SearchWorkspace() {
 
         <div className="hero-aside">
           <div className="hero-stat">
-            <strong>{BASELINE_STATS.total211}</strong>
-            <span>所 985/211 历史基线（含 {BASELINE_STATS.total985} 所 985）</span>
+            <strong>
+              {liveStats
+                ? (liveStats.totalCandidateColleges ?? 0).toLocaleString("zh-CN")
+                : BASELINE_STATS.total211}
+            </strong>
+            <span>
+              {liveStats
+                ? `个候选二级学院（${liveStats.total211} 所 985/211 · ${liveStats.totalTuimianColumns ?? 0} 条推免专栏）`
+                : `所 985/211 历史基线（含 ${BASELINE_STATS.total985} 所 985）`}
+            </span>
           </div>
           <div className="hero-stat">
-            <strong>{openNoticeCount}</strong>
-            <span>条演示通知当前可报名（共 {allNotices.length} 条样例）</span>
+            <strong>{shadowTotal > 0 ? shadowTotal : openNoticeCount}</strong>
+            <span>
+              {shadowTotal > 0
+                ? "条真实官网试跑候选待复核（正式启用来源 0）"
+                : `条演示通知当前可报名（共 ${allNotices.length} 条样例）`}
+            </span>
           </div>
           <p>
-            真实高校来源尚未接入；可先搜索虚构学校走查多批次、延期变更与提醒逻辑，或输入真实校名核对覆盖状态。
+            {liveStats ? (
+              <>
+                已录入真实高校、二级学院与推免专栏入口；输入校名或学院可直接查官方直链，或前往{" "}
+                <Link href="/coverage" className="subtle-link">
+                  院校覆盖页 →
+                </Link>
+              </>
+            ) : (
+              "可先搜索演示通知走查多批次、延期变更与提醒逻辑，或输入真实校名核对覆盖状态。"
+            )}
           </p>
         </div>
       </section>
@@ -523,14 +663,178 @@ export function SearchWorkspace() {
             </div>
 
             <div className="result-list">
-              {pagedNotices.length > 0 ? (
-                pagedNotices.map((notice) => (
-                  <NoticeCard
-                    key={notice.id}
-                    notice={notice}
-                    onPreview={(target) => setSelectedId(target.id)}
-                  />
-                ))
+              {tab === "shadow" ? (
+                filteredShadow.length > 0 ? (
+                  <>
+                    <div className="live-ledger-banner offline" role="status">
+                      <span className="tag tag-status-warn">真实官网试跑 · 待人工核验</span>
+                      <span>
+                        以下标题与原文链接由 shadow mode 从各校官方公开推免专栏抓取入库，未开启自动发布，也不作为已确认截止日期依据。
+                      </span>
+                    </div>
+                    {filteredShadow.map((item) => (
+                      <article key={item.id} className="notice-card shadow-notice-card">
+                        <div className="notice-card-main">
+                          <div className="notice-card-topline">
+                            <span className="status-dot status-warn" aria-hidden />
+                            <span className="status-text status-text-warn">
+                              {REASON_LABELS[item.reasonCode] ?? "待复核"}
+                            </span>
+                            <span className="separator">·</span>
+                            <span>{item.moe985 ? "985" : "211"}</span>
+                            <span className="separator">·</span>
+                            <span>Shadow Mode</span>
+                          </div>
+                          <h3>
+                            <a
+                              href={item.sourceUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="notice-title-link"
+                            >
+                              {item.title} ↗
+                            </a>
+                          </h3>
+                          <p className="notice-location">
+                            <strong>
+                              {item.institutionId} {item.schoolName}
+                            </strong>
+                            <span>{item.campusName}</span>
+                            <span>{item.unitName}</span>
+                            <span>{item.city}</span>
+                          </p>
+                          {item.dateCandidates.length > 0 && (
+                            <p className="notice-summary">
+                              原文提及日期线索：
+                              {item.dateCandidates
+                                .map((d) => `${d.purpose ?? "时间"}：${d.raw_text ?? ""}`)
+                                .join(" · ")}
+                            </p>
+                          )}
+                          <div className="notice-footer">
+                            <span>
+                              抓取日期线索 · {item.publishedAtRaw ?? "原文未注明"}
+                            </span>
+                            <a
+                              href={item.sourceUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-button"
+                            >
+                              查看官方原文 ↗
+                            </a>
+                          </div>
+                        </div>
+                        <div className="notice-deadline">
+                          <span className="deadline-kicker">核验状态</span>
+                          <strong>待复核</strong>
+                          <span>未启用提醒</span>
+                        </div>
+                      </article>
+                    ))}
+                  </>
+                ) : (
+                  <div className="empty-state">
+                    <div className="empty-mark">待</div>
+                    <h3>暂无匹配的官网试跑候选</h3>
+                    <p>可清空搜索词查看全部已抓取的真实官网候选通知，或前往后台查看复核队列。</p>
+                    <div className="empty-actions">
+                      <button type="button" className="secondary-button" onClick={resetAll}>
+                        清空筛选条件
+                      </button>
+                      <Link href="/coverage" className="subtle-link">
+                        查看院校覆盖清册 →
+                      </Link>
+                    </div>
+                  </div>
+                )
+              ) : pagedNotices.length > 0 ? (
+                <>
+                  {query.trim() && dirHits.length > 0 && (
+                    <section className="inline-directory-box">
+                      <div className="inline-directory-head">
+                        <strong>
+                          同时命中 {dirTotal} 个真实高校院系 / 推免专栏（待核验 · 直链官方）
+                        </strong>
+                        <Link
+                          href={`/coverage?q=${encodeURIComponent(query.trim())}`}
+                          className="subtle-link"
+                        >
+                          查看全部 →
+                        </Link>
+                      </div>
+                      <div className="inline-directory-grid">
+                        {dirHits.slice(0, 4).map((hit) => (
+                          <a
+                            key={hit.unitId}
+                            href={hit.url ?? `/coverage?q=${encodeURIComponent(hit.institutionId)}`}
+                            target={hit.url ? "_blank" : undefined}
+                            rel={hit.url ? "noreferrer" : undefined}
+                            className="inline-dir-chip"
+                          >
+                            <span className={`tag ${hit.isTuimianColumn ? "tag-accent" : ""}`}>
+                              {hit.isTuimianColumn ? "推免专栏" : hit.moe985 ? "985" : "211"}
+                            </span>
+                            <strong>
+                              {hit.schoolName} · {hit.unitName}
+                            </strong>
+                          </a>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+                  {pagedNotices.map((notice) => (
+                    <NoticeCard
+                      key={notice.id}
+                      notice={notice}
+                      onPreview={(target) => setSelectedId(target.id)}
+                    />
+                  ))}
+                </>
+              ) : query.trim() && dirHits.length > 0 ? (
+                <div className="empty-state state-pending directory-result-card">
+                  <div className="empty-mark">校</div>
+                  <h3>已命中 {dirTotal} 个真实高校院系与推免专栏（待人工核验）</h3>
+                  <p>
+                    “{query.trim()}”尚未有已核验上线的保研通知正文，以下为 PostgreSQL 16 中已录入的真实官方入口：
+                  </p>
+                  <ul className="college-list home-dir-list">
+                    {dirHits.map((hit) => (
+                      <li key={hit.unitId} className="college-row">
+                        <div className="college-row-main">
+                          <span className={`tag ${hit.isTuimianColumn ? "tag-accent" : ""}`}>
+                            {hit.isTuimianColumn ? "推免专栏" : hit.moe985 ? "985" : "211"}
+                          </span>
+                          <strong>
+                            {hit.institutionId} {hit.schoolName} · {hit.unitName}
+                          </strong>
+                          <span className="college-campus">{hit.campusName}</span>
+                        </div>
+                        {hit.url && (
+                          <a
+                            href={hit.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="subtle-link college-link"
+                          >
+                            {hit.url} ↗
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="empty-actions">
+                    <Link
+                      href={`/coverage?q=${encodeURIComponent(query.trim())}`}
+                      className="primary-button"
+                    >
+                      展开全部院系清册 →
+                    </Link>
+                    <button type="button" className="secondary-button" onClick={resetAll}>
+                      返回演示通知
+                    </button>
+                  </div>
+                </div>
               ) : matchedBaselineInstitutions.length > 0 ? (
                 <div className="empty-state state-pending">
                   <div className="empty-mark">待</div>
@@ -575,32 +879,40 @@ export function SearchWorkspace() {
               )}
             </div>
 
-            <div className="list-footer">
-              <span>
-                共 {filtered.length} 条匹配 · 当前第 {safePage} / {totalPages} 页
-                {tab === "all" && !includeEnded && "（默认隐藏已结束项目）"}
-              </span>
-              {totalPages > 1 && (
-                <div className="pagination">
-                  <button
-                    type="button"
-                    className="page-btn"
-                    disabled={safePage <= 1}
-                    onClick={() => updateParams({ page: String(safePage - 1) }, false)}
-                  >
-                    上一页
-                  </button>
-                  <button
-                    type="button"
-                    className="page-btn"
-                    disabled={safePage >= totalPages}
-                    onClick={() => updateParams({ page: String(safePage + 1) }, false)}
-                  >
-                    下一页
-                  </button>
-                </div>
-              )}
-            </div>
+            {tab === "shadow" ? (
+              <div className="list-footer">
+                <span>
+                  共 {filteredShadow.length} 条真实官网试跑候选（待人工核验 · 未启用自动发布）
+                </span>
+              </div>
+            ) : (
+              <div className="list-footer">
+                <span>
+                  共 {filtered.length} 条匹配 · 当前第 {safePage} / {totalPages} 页
+                  {tab === "all" && !includeEnded && "（默认隐藏已结束项目）"}
+                </span>
+                {totalPages > 1 && (
+                  <div className="pagination">
+                    <button
+                      type="button"
+                      className="page-btn"
+                      disabled={safePage <= 1}
+                      onClick={() => updateParams({ page: String(safePage - 1) }, false)}
+                    >
+                      上一页
+                    </button>
+                    <button
+                      type="button"
+                      className="page-btn"
+                      disabled={safePage >= totalPages}
+                      onClick={() => updateParams({ page: String(safePage + 1) }, false)}
+                    >
+                      下一页
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <aside className="sidebar">

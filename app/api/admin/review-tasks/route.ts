@@ -1,0 +1,41 @@
+import { NextRequest, NextResponse } from "next/server";
+import { proxyBackendJson } from "@/lib/backend-proxy";
+import { isNeonConfigured } from "@/lib/neon";
+import { queryAdminReviewTasksFromNeon } from "@/lib/neon-queries";
+import { requireNeonOperator } from "@/lib/server-auth";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET(request: NextRequest) {
+  if (isNeonConfigured()) {
+    const auth = await requireNeonOperator(request);
+    if (!auth.ok) {
+      return NextResponse.json(
+        { error: { code: auth.code, message: auth.message } },
+        { status: auth.status },
+      );
+    }
+    const result = await queryAdminReviewTasksFromNeon();
+    if (result) {
+      return NextResponse.json(result);
+    }
+  }
+
+  const authorization = request.headers.get("authorization");
+  const proxied = await proxyBackendJson("/api/v1/admin/review-tasks", {
+    authorization,
+  }).catch(() => null);
+
+  if (proxied) {
+    return NextResponse.json(proxied.body, { status: proxied.status });
+  }
+
+  return NextResponse.json(
+    {
+      error: "BACKEND_OFFLINE",
+      message: "当前未连接实时数据库（请配置 Neon DATABASE_URL 或本地 API_BASE_URL）。",
+    },
+    { status: 503 },
+  );
+}

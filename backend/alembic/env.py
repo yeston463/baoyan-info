@@ -7,7 +7,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app import models  # noqa: F401 - register metadata
 from app.config import get_settings
-from app.db import Base
+from app.db import Base, normalize_database_url
 
 config = context.config
 
@@ -20,8 +20,8 @@ target_metadata = Base.metadata
 def _resolve_url() -> str:
     override = config.attributes.get("database_url")
     if override:
-        return str(override)
-    return get_settings().database_url
+        return normalize_database_url(str(override))
+    return normalize_database_url(get_settings().database_url)
 
 
 def run_migrations_offline() -> None:

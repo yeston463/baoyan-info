@@ -10,6 +10,9 @@ import {
 } from "@/lib/notices";
 import type { NoticeSort, NoticeTab } from "@/lib/types";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 const allowedTabs: NoticeTab[] = ["all", "open", "recent", "reference"];
 const allowedSorts: NoticeSort[] = ["default", "deadline", "latest"];
 

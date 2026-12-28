@@ -38,6 +38,7 @@ from .models import (
     BugReport,
     Campus,
     CoverageAssertion,
+    DocumentVersion,
     Institution,
     LoginCode,
     NotificationPreference,
@@ -46,6 +47,7 @@ from .models import (
     OpportunityBatch,
     ReviewTask,
     SavedItem,
+    SourceDocument,
     User,
     UserNotification,
     UserSession,
@@ -738,6 +740,201 @@ def create_app() -> FastAPI:
             }
         }
 
+    # -------------------- 实时院系/推免专栏检索 & Shadow 候选 --------------------
+
+    @app.get("/api/v1/directory/search")
+    def search_directory(
+        q: str = Query(default=""),
+        limit: int = Query(default=12, ge=1, le=30),
+        db: Session = Depends(get_db),
+    ):
+        tokens = [t.lower() for t in q.strip().split() if t.strip()]
+        base = (
+            db.query(AcademicUnit, Campus, Institution)
+            .join(Campus, AcademicUnit.campus_id == Campus.id)
+            .join(Institution, Campus.institution_id == Institution.id)
+        )
+        for tok in tokens:
+            pat = f"%{tok}%"
+            base = base.filter(
+                or_(
+                    Institution.id.ilike(pat),
+                    Institution.canonical_name.ilike(pat),
+                    Institution.current_display_name.ilike(pat),
+                    Institution.province.ilike(pat),
+                    Institution.city.ilike(pat),
+                    Campus.name.ilike(pat),
+                    AcademicUnit.name.ilike(pat),
+                    AcademicUnit.code.ilike(pat),
+                )
+            )
+        # 即使关键词在 aliases_json 中（如“清华”“北师大”“地大”），也允许通过 Python 二次匹配补足
+        if tokens:
+            total_sql = base.count()
+            rows = (
+                base.options(selectinload(AcademicUnit.sources))
+                .order_by(
+                    case(
+                        (AcademicUnit.name == TUIMIAN_UNIT_NAME, 0),
+                        (AcademicUnit.unit_type.in_(CANDIDATE_UNIT_TYPES), 1),
+                        else_=2,
+                    ),
+                    Institution.id,
+                    AcademicUnit.name,
+                )
+                .limit(limit)
+                .all()
+            )
+            if total_sql == 0:
+                inst_rows = db.query(Institution).all()
+                alias_ids = [
+                    r.id
+                    for r in inst_rows
+                    if any(
+                        tok in " ".join([*r.aliases_json, r.canonical_name]).lower()
+                        for tok in tokens[:1]
+                    )
+                ]
+                if alias_ids:
+                    alias_q = (
+                        db.query(AcademicUnit, Campus, Institution)
+                        .join(Campus, AcademicUnit.campus_id == Campus.id)
+                        .join(Institution, Campus.institution_id == Institution.id)
+                        .filter(Institution.id.in_(alias_ids))
+                    )
+                    for tok in tokens[1:]:
+                        pat = f"%{tok}%"
+                        alias_q = alias_q.filter(
+                            or_(
+                                AcademicUnit.name.ilike(pat),
+                                Campus.name.ilike(pat),
+                                Institution.canonical_name.ilike(pat),
+                            )
+                        )
+                    total_sql = alias_q.count()
+                    rows = (
+                        alias_q.options(selectinload(AcademicUnit.sources))
+                        .order_by(
+                            case(
+                                (AcademicUnit.name == TUIMIAN_UNIT_NAME, 0),
+                                (AcademicUnit.unit_type.in_(CANDIDATE_UNIT_TYPES), 1),
+                                else_=2,
+                            ),
+                            Institution.id,
+                            AcademicUnit.name,
+                        )
+                        .limit(limit)
+                        .all()
+                    )
+        else:
+            total_sql = 0
+            rows = []
+
+        data = []
+        for unit, campus, inst in rows:
+            primary_url = unit.sources[0].url if unit.sources else inst.official_portal_url
+            is_tuimian = unit.name == TUIMIAN_UNIT_NAME
+            data.append(
+                {
+                    "unitId": unit.id,
+                    "institutionId": inst.id,
+                    "schoolName": inst.current_display_name or inst.canonical_name,
+                    "moe985": inst.moe_985,
+                    "province": inst.province,
+                    "city": inst.city,
+                    "campusName": campus.name,
+                    "unitName": unit.name,
+                    "unitType": unit.unit_type,
+                    "isTuimianColumn": is_tuimian,
+                    "sourceCount": len(unit.sources),
+                    "url": primary_url,
+                    "enabled": any(s.enabled for s in unit.sources),
+                }
+            )
+        return {"data": data, "total": int(total_sql)}
+
+    @app.get("/api/v1/shadow-candidates")
+    def list_shadow_candidates(
+        q: str = Query(default=""),
+        limit: int = Query(default=30, ge=1, le=100),
+        db: Session = Depends(get_db),
+    ):
+        """公开只读返回已脱敏拦截后的真实官网试跑候选通知（严格排除 PII 与非推免公告）。"""
+        query = (
+            db.query(
+                ReviewTask,
+                DocumentVersion,
+                SourceDocument,
+                OfficialSource,
+                AcademicUnit,
+                Campus,
+                Institution,
+            )
+            .join(DocumentVersion, ReviewTask.document_version_id == DocumentVersion.id)
+            .join(SourceDocument, DocumentVersion.document_id == SourceDocument.id)
+            .join(OfficialSource, SourceDocument.source_id == OfficialSource.id)
+            .join(AcademicUnit, OfficialSource.academic_unit_id == AcademicUnit.id)
+            .join(Campus, AcademicUnit.campus_id == Campus.id)
+            .join(Institution, Campus.institution_id == Institution.id)
+            .filter(
+                ReviewTask.status == "pending",
+                ReviewTask.reason_code != "suspected_pii",
+            )
+        )
+        if q.strip():
+            pat = f"%{q.strip()}%"
+            query = query.filter(
+                or_(
+                    DocumentVersion.title_raw.ilike(pat),
+                    Institution.canonical_name.ilike(pat),
+                    Institution.id.ilike(pat),
+                    SourceDocument.canonical_url.ilike(pat),
+                )
+            )
+        total = query.count()
+        rows = (
+            query.order_by(ReviewTask.priority.asc(), ReviewTask.created_at.desc())
+            .limit(limit)
+            .all()
+        )
+        items = []
+        for task, ver, sdoc, _src, unit, campus, inst in rows:
+            ev = ver.evidence_json if isinstance(ver.evidence_json, dict) else {}
+            date_cands = (
+                ev.get("date_candidates")
+                if isinstance(ev.get("date_candidates"), list)
+                else []
+            )
+            items.append(
+                {
+                    "id": task.id,
+                    "institutionId": inst.id,
+                    "schoolName": inst.current_display_name or inst.canonical_name,
+                    "moe985": inst.moe_985,
+                    "campusName": campus.name,
+                    "unitName": unit.name,
+                    "city": inst.city,
+                    "title": ver.title_raw,
+                    "sourceUrl": sdoc.canonical_url,
+                    "publishedAtRaw": ver.published_at_raw,
+                    "retrievedAt": ver.retrieved_at.isoformat() if ver.retrieved_at else None,
+                    "reasonCode": task.reason_code,
+                    "dateCandidates": date_cands[:3],
+                    "status": "pending_review",
+                }
+            )
+        return {
+            "data": items,
+            "total": int(total),
+            "meta": {
+                "shadowOnly": True,
+                "notice": (
+                    "以下为官网公开推免专栏试跑抓取的候选标题与原文链接，"
+                    "尚未完成人工核验，不触发提醒或作为已确认截止依据。"
+                ),
+            },
+        }
+
     # -------------------- 邮箱验证码认证 --------------------
 
     @app.post("/api/v1/auth/request-code")
@@ -1269,6 +1466,42 @@ def create_app() -> FastAPI:
             .order_by(ReviewTask.priority.asc(), ReviewTask.created_at.desc())
             .all()
         )
+        ver_ids = [t.document_version_id for t in tasks if t.document_version_id]
+        meta_by_ver: dict[str, dict[str, object]] = {}
+        if ver_ids:
+            joined = (
+                db.query(
+                    DocumentVersion,
+                    SourceDocument,
+                    OfficialSource,
+                    AcademicUnit,
+                    Campus,
+                    Institution,
+                )
+                .join(SourceDocument, DocumentVersion.document_id == SourceDocument.id)
+                .outerjoin(OfficialSource, SourceDocument.source_id == OfficialSource.id)
+                .outerjoin(AcademicUnit, OfficialSource.academic_unit_id == AcademicUnit.id)
+                .outerjoin(Campus, AcademicUnit.campus_id == Campus.id)
+                .outerjoin(Institution, Campus.institution_id == Institution.id)
+                .filter(DocumentVersion.id.in_(ver_ids))
+                .all()
+            )
+            for ver, sdoc, _src, unit, campus, inst in joined:
+                ev = ver.evidence_json if isinstance(ver.evidence_json, dict) else {}
+                meta_by_ver[ver.id] = {
+                    "titleRaw": ver.title_raw,
+                    "sourceUrl": sdoc.canonical_url,
+                    "publishedAtRaw": ver.published_at_raw,
+                    "schoolName": (
+                        (inst.current_display_name or inst.canonical_name)
+                        if inst
+                        else None
+                    ),
+                    "institutionId": inst.id if inst else None,
+                    "campusName": campus.name if campus else None,
+                    "unitName": unit.name if unit else None,
+                    "dateCandidates": ev.get("date_candidates") or [],
+                }
         return {
             "data": [
                 {
@@ -1278,6 +1511,7 @@ def create_app() -> FastAPI:
                     "reasonCode": task.reason_code,
                     "priority": task.priority,
                     "status": task.status,
+                    **(meta_by_ver.get(task.document_version_id or "", {})),
                 }
                 for task in tasks
             ]

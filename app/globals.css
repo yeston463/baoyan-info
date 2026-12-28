@@ -3235,3 +3235,86 @@ main {
   font-size: 13px;
   color: var(--muted);
 }
+
+/* Home Inline Real Directory Matches & Shadow Pilot Cards */
+.inline-directory-box {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border: 1px solid #b8dcd0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.inline-directory-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.inline-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.inline-dir-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 12.5px;
+  min-width: 0;
+  transition: border-color 0.16s ease;
+}
+
+.inline-dir-chip:hover {
+  border-color: var(--accent);
+}
+
+.inline-dir-chip strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.directory-result-card {
+  align-items: stretch;
+  text-align: left;
+}
+
+.directory-result-card .empty-mark,
+.directory-result-card h3,
+.directory-result-card > p,
+.directory-result-card .empty-actions {
+  align-self: center;
+  text-align: center;
+}
+
+.home-dir-list {
+  width: 100%;
+  margin: 14px 0;
+  text-align: left;
+}
+
+.shadow-notice-card {
+  cursor: default;
+}
+
+.shadow-notice-card:hover {
+  transform: none;
+}
+
+.status-dot.status-warn {
+  background: var(--warning);
+}
+
+.status-text.status-text-warn {
+  color: var(--warning);
+}
