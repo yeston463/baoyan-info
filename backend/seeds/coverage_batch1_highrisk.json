@@ -1,0 +1,340 @@
+{
+  "admission_year": "2028",
+  "_note": "P6 第 1 批（高风险多校区、历史更名与已观察样例，共 10 所历史基线高校）。全部条目仅作台账登记，assertion_type=pending，所有 OfficialSource 导入后 enabled=false，尚未通过回放与双次检查验收。",
+  "units": [
+    {
+      "institution_id": "003",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "已观察推荐免试栏目，待核对 2028 级年度目录与全校院系清单。",
+      "evidence_url": "https://yz.tsinghua.edu.cn/zsxx/sszs/tjms.htm"
+    },
+    {
+      "institution_id": "003",
+      "campus_name": "校本部",
+      "city": "北京",
+      "unit_name": "计算机科学与技术系",
+      "unit_type": "department",
+      "assertion_type": "pending",
+      "evidence_note": "招生信息与通知公告双栏目均需跟踪，并需比对正文附件去重。",
+      "evidence_url": "https://www.cs.tsinghua.edu.cn/zszp/zsxx.htm"
+    },
+    {
+      "institution_id": "023",
+      "campus_name": "北京校部",
+      "city": "北京",
+      "unit_name": "研究生院（北京校部）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "招生代码 10054（历年简章记载），需与保定校区分别核对。",
+      "evidence_url": "https://yjsy.ncepu.edu.cn/"
+    },
+    {
+      "institution_id": "023",
+      "campus_name": "保定校区",
+      "city": "保定",
+      "unit_name": "研究生院（保定校区）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "独立推荐免试专栏，须与北京校部分开建账。",
+      "evidence_url": "https://gs.ncepu.edu.cn/zsxx/tjms/index.htm"
+    },
+    {
+      "institution_id": "037",
+      "campus_name": "哈尔滨校本部",
+      "city": "哈尔滨",
+      "unit_name": "研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "待核对统一框架与校本部各学院独立栏目。",
+      "evidence_url": "https://yzb.hit.edu.cn"
+    },
+    {
+      "institution_id": "037",
+      "campus_name": "威海校区",
+      "city": "威海",
+      "unit_name": "研究生处（威海校区）",
+      "unit_type": "campus_graduate_office",
+      "assertion_type": "pending",
+      "evidence_note": "独立校区入口，待核对当年招生专业与学院细则。",
+      "evidence_url": "https://yjsc.hitwh.edu.cn"
+    },
+    {
+      "institution_id": "037",
+      "campus_name": "深圳校区",
+      "city": "深圳",
+      "unit_name": "研究生招生办公室（深圳校区）",
+      "unit_type": "campus_graduate_office",
+      "assertion_type": "pending",
+      "evidence_note": "按方向单列、计划单列、分别录取核对。",
+      "evidence_url": "https://yzb.hitsz.edu.cn"
+    },
+    {
+      "institution_id": "050",
+      "campus_name": "校本部",
+      "city": "上海",
+      "unit_name": "海军军医大学（校级待细分）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "历史校名第二军医大学；仅登记学校主站，待进一步核实研究生招生专属栏目及地方生/军队计划边界。",
+      "evidence_url": "https://www.smmu.edu.cn"
+    },
+    {
+      "institution_id": "056",
+      "campus_name": "徐州校区",
+      "city": "徐州",
+      "unit_name": "中国矿业大学（徐州）研招办",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "独立法人招生单位，严禁与北京合并。",
+      "evidence_url": "https://yz.cumt.edu.cn/"
+    },
+    {
+      "institution_id": "056",
+      "campus_name": "北京校区",
+      "city": "北京",
+      "unit_name": "中国矿业大学（北京）研招办",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "独立法人招生单位，严禁与徐州合并。",
+      "evidence_url": "https://yz.cumtb.edu.cn/"
+    },
+    {
+      "institution_id": "069",
+      "campus_name": "济南校本部",
+      "city": "济南",
+      "unit_name": "研究生招生办公室（统筹一校三地）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "一校三地统筹发布总入口，仍须逐一核对济南（含齐鲁医学院及附属医院）、威海、青岛各学院独立栏目。",
+      "evidence_url": "https://www.yz.sdu.edu.cn"
+    },
+    {
+      "institution_id": "071",
+      "campus_name": "华东（青岛）",
+      "city": "青岛",
+      "unit_name": "中国石油大学（华东）研招办",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "独立办学高校，严禁与北京合并。",
+      "evidence_url": "https://yz.upc.edu.cn"
+    },
+    {
+      "institution_id": "071",
+      "campus_name": "北京",
+      "city": "北京",
+      "unit_name": "中国石油大学（北京）研究生院",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "独立办学高校，待进一步核对分校区及各学院栏目。",
+      "evidence_url": "https://grs.cup.edu.cn"
+    },
+    {
+      "institution_id": "075",
+      "campus_name": "武汉",
+      "city": "武汉",
+      "unit_name": "中国地质大学（武汉）研究生院",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "独立办学高校，严禁与北京合并。",
+      "evidence_url": "https://graduate.cug.edu.cn"
+    },
+    {
+      "institution_id": "075",
+      "campus_name": "北京",
+      "city": "北京",
+      "unit_name": "中国地质大学（北京）研招办",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "独立办学高校，严禁与武汉合并。",
+      "evidence_url": "https://bm.cugb.edu.cn/yjsyzsb/"
+    },
+    {
+      "institution_id": "083",
+      "campus_name": "长沙校本部",
+      "city": "长沙",
+      "unit_name": "国防科技大学研究生招生办公室",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "历史校名国防科学技术大学；待核对当年地方生/军人报考资格边界。",
+      "evidence_url": "https://yjszs.nudt.edu.cn"
+    },
+    {
+      "institution_id": "107",
+      "campus_name": "校本部",
+      "city": "西安",
+      "unit_name": "空军军医大学（校级待细分）",
+      "unit_type": "graduate_school",
+      "assertion_type": "pending",
+      "evidence_note": "历史校名第四军医大学；仅登记学校主站，待进一步核实研究生招生专属栏目及教育部计划/军队计划边界。",
+      "evidence_url": "https://www.fmmu.edu.cn"
+    }
+  ],
+  "sources": [
+    {
+      "institution_id": "003",
+      "campus_name": "校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yz.tsinghua.edu.cn/zsxx/sszs/tjms.htm",
+      "source_kind": "html_list",
+      "scope_note": "校级推荐免试栏目，需区分接收办法、报名、调剂与确认通知。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "003",
+      "campus_name": "校本部",
+      "unit_name": "计算机科学与技术系",
+      "url": "https://www.cs.tsinghua.edu.cn/zszp/zsxx.htm",
+      "source_kind": "html_list",
+      "scope_note": "院系招生信息栏目（含附件型通知）。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "003",
+      "campus_name": "校本部",
+      "unit_name": "计算机科学与技术系",
+      "url": "https://www.cs.tsinghua.edu.cn/xwzx/tzgg.htm",
+      "source_kind": "html_list",
+      "scope_note": "院系通知公告栏目，须与招生信息栏目做附件哈希判重。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "023",
+      "campus_name": "北京校部",
+      "unit_name": "研究生院（北京校部）",
+      "url": "https://yjsy.ncepu.edu.cn/",
+      "source_kind": "html_list",
+      "scope_note": "北京校部研究生院入口，待下钻硕士招生/推免子栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "023",
+      "campus_name": "保定校区",
+      "unit_name": "研究生院（保定校区）",
+      "url": "https://gs.ncepu.edu.cn/zsxx/tjms/index.htm",
+      "source_kind": "html_list",
+      "scope_note": "保定校区推荐免试栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "037",
+      "campus_name": "哈尔滨校本部",
+      "unit_name": "研究生招生办公室",
+      "url": "https://yzb.hit.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "校本部研招网主入口，待下钻推免子栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "037",
+      "campus_name": "威海校区",
+      "unit_name": "研究生处（威海校区）",
+      "url": "https://yjsc.hitwh.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "威海校区研究生处入口，待下钻推免子栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "037",
+      "campus_name": "深圳校区",
+      "unit_name": "研究生招生办公室（深圳校区）",
+      "url": "https://yzb.hitsz.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "深圳校区研招网入口，待下钻推免子栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "050",
+      "campus_name": "校本部",
+      "unit_name": "海军军医大学（校级待细分）",
+      "url": "https://www.smmu.edu.cn",
+      "source_kind": "manual",
+      "scope_note": "仅录入校级主站，不满足来源验收标准；待人工定位研招专属栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "056",
+      "campus_name": "徐州校区",
+      "unit_name": "中国矿业大学（徐州）研招办",
+      "url": "https://yz.cumt.edu.cn/",
+      "source_kind": "html_list",
+      "scope_note": "徐州研招网入口，待下钻推免子栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "056",
+      "campus_name": "北京校区",
+      "unit_name": "中国矿业大学（北京）研招办",
+      "url": "https://yz.cumtb.edu.cn/",
+      "source_kind": "html_list",
+      "scope_note": "北京研招网入口，待下钻推免子栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "069",
+      "campus_name": "济南校本部",
+      "unit_name": "研究生招生办公室（统筹一校三地）",
+      "url": "https://www.yz.sdu.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "一校三地研招信息主入口，待拆分济南/威海/青岛及附属医院各学院栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "071",
+      "campus_name": "华东（青岛）",
+      "unit_name": "中国石油大学（华东）研招办",
+      "url": "https://yz.upc.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "华东研招网入口，待下钻推免子栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "071",
+      "campus_name": "北京",
+      "unit_name": "中国石油大学（北京）研究生院",
+      "url": "https://grs.cup.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "北京研究生院入口，待下钻推免子栏目与分校区范围。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "075",
+      "campus_name": "武汉",
+      "unit_name": "中国地质大学（武汉）研究生院",
+      "url": "https://graduate.cug.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "武汉研究生院入口，待补充 yz.cug.edu.cn 与各学院栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "075",
+      "campus_name": "北京",
+      "unit_name": "中国地质大学（北京）研招办",
+      "url": "https://bm.cugb.edu.cn/yjsyzsb/",
+      "source_kind": "html_list",
+      "scope_note": "北京研招办入口，待下钻推免子栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "083",
+      "campus_name": "长沙校本部",
+      "unit_name": "国防科技大学研究生招生办公室",
+      "url": "https://yjszs.nudt.edu.cn",
+      "source_kind": "html_list",
+      "scope_note": "国防科大研招网入口，待下钻地方生/军人资格与推免栏目。",
+      "check_policy": "manual"
+    },
+    {
+      "institution_id": "107",
+      "campus_name": "校本部",
+      "unit_name": "空军军医大学（校级待细分）",
+      "url": "https://www.fmmu.edu.cn",
+      "source_kind": "manual",
+      "scope_note": "仅录入校级主站，不满足来源验收标准；待人工定位研招专属栏目。",
+      "check_policy": "manual"
+    }
+  ]
+}

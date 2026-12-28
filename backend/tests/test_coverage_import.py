@@ -132,3 +132,19 @@ def test_coverage_import_template_idempotent_and_api_rbac(env):
         cov = client.get("/api/v1/coverage").json()
         assert cov["stats"]["verifiedSourceCount"] == 0
         assert cov["stats"]["coverageDenominatorPending"] is True
+
+
+def test_p6_batch1_highrisk_ledger_validates_and_stays_disabled(env):
+    batch1 = json.loads((SEEDS_DIR / "coverage_batch1_highrisk.json").read_text(encoding="utf-8"))
+    first = import_coverage_payload(env, batch1)
+    assert first.ok is True, first.errors
+    assert first.units_created == 17
+    assert first.sources_created == 18
+    assert all(src.enabled is False for src in env.query(OfficialSource).all())
+
+    # 幂等重跑
+    second = import_coverage_payload(env, batch1)
+    assert second.ok is True
+    assert second.units_created == 0
+    assert second.sources_created == 0
+
