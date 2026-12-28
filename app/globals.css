@@ -3507,6 +3507,10 @@ main {
   margin-top: 22px;
 }
 
+.load-more-row.compact-load-more {
+  margin-top: 12px;
+}
+
 .inst-title-text .inst-meta {
   margin: 0;
   overflow: hidden;

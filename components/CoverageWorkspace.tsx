@@ -45,44 +45,54 @@ type FlatUnitRow = {
   url: string | null;
 };
 
-const CAS_TOKEN_ALIASES: Record<string, string> = {
-  计算所: "计算技术研究所",
-  信工所: "信息工程研究所",
-  空天院: "空天信息创新研究院",
-  数学院: "数学",
-  半导体所: "半导体研究所",
-  自动化所: "自动化研究所",
-  微电子所: "微电子研究所",
-  软件所: "软件研究所",
-  物理所: "物理研究所",
-  理论物理所: "理论物理研究所",
-  高能所: "高能物理研究所",
-  力学所: "力学研究所",
-  化学所: "化学研究所",
-  理化所: "理化技术研究所",
-  过程所: "过程工程研究所",
-  纳米中心: "国家纳米科学中心",
-  青藏所: "青藏高原研究所",
-  大气所: "大气物理研究所",
-  基因组所: "北京基因组研究所",
-  生物物理所: "生物物理研究所",
-  化物所: "大连化学物理研究所",
-  金属所: "金属研究所",
-  上海光机所: "上海光学精密机械研究所",
-  光机所: "光学精密机械研究所",
-  微系统所: "上海微系统与信息技术研究所",
-  有机所: "上海有机化学研究所",
-  药物所: "上海药物研究所",
-  宁波材料所: "宁波材料技术与工程研究所",
-  沈阳自动化所: "沈阳自动化研究所",
-  长光所: "长春光学精密机械与物理研究所",
-  应化所: "长春应用化学研究所",
-  近物所: "近代物理研究所",
-  兰化所: "兰州化学物理研究所",
-  西光所: "西安光学精密机械研究所",
-  声学所: "声学研究所",
-  电工所: "电工研究所",
-  工程热物理所: "工程热物理研究所",
+const CAS_TOKEN_ALIASES: Record<string, string[]> = {
+  计算所: ["计算技术研究所"],
+  信工所: ["信息工程研究所"],
+  空天院: ["空天信息创新研究院"],
+  数学院: ["数学与系统科学研究院"],
+  心理所: ["心理研究所"],
+  地理所: ["地理", "研究所"],
+  地质地球所: ["地质与地球物理研究所"],
+  生态中心: ["生态环境研究中心"],
+  半导体所: ["半导体研究所"],
+  自动化所: ["自动化研究所"],
+  微电子所: ["微电子研究所"],
+  软件所: ["软件研究所"],
+  物理所: ["物理研究所"],
+  理论物理所: ["理论物理研究所"],
+  高能所: ["高能物理研究所"],
+  力学所: ["力学研究所"],
+  化学所: ["化学研究所"],
+  理化所: ["理化技术研究所"],
+  过程所: ["过程工程研究所"],
+  纳米中心: ["国家纳米科学中心"],
+  纳米能源所: ["纳米能源与系统研究所"],
+  水保中心: ["水土保持与生态环境研究中心"],
+  青藏所: ["青藏高原研究所"],
+  大气所: ["大气物理研究所"],
+  植物所: ["植物研究所"],
+  动物所: ["动物研究所"],
+  微生物所: ["微生物研究所"],
+  遗传所: ["遗传与发育生物学研究所"],
+  基因组所: ["北京基因组研究所"],
+  生物物理所: ["生物物理研究所"],
+  化物所: ["大连化学物理研究所"],
+  金属所: ["金属研究所"],
+  上海光机所: ["上海光学精密机械研究所"],
+  光机所: ["光学精密机械研究所"],
+  微系统所: ["上海微系统与信息技术研究所"],
+  有机所: ["上海有机化学研究所"],
+  药物所: ["上海药物研究所"],
+  宁波材料所: ["宁波材料技术与工程研究所"],
+  沈阳自动化所: ["沈阳自动化研究所"],
+  长光所: ["长春光学精密机械与物理研究所"],
+  应化所: ["长春应用化学研究所"],
+  近物所: ["近代物理研究所"],
+  兰化所: ["兰州化学物理研究所"],
+  西光所: ["西安光学精密机械研究所"],
+  声学所: ["声学研究所"],
+  电工所: ["电工研究所"],
+  工程热物理所: ["工程热物理研究所"],
 };
 
 const AUDIT_STATUS_LABEL: Record<string, { text: string; tone: string }> = {
@@ -103,6 +113,7 @@ export function CoverageWorkspace() {
   const [hasDirectoryData, setHasDirectoryData] = useState(false);
   const [activeInst, setActiveInst] = useState<Institution | null>(null);
   const [showLimit, setShowLimit] = useState(60);
+  const [hitShowLimit, setHitShowLimit] = useState(12);
 
   const flatCacheRef = useRef<FlatUnitRow[] | null>(null);
   const apiLiveRef = useRef(false);
@@ -321,11 +332,8 @@ export function CoverageWorkspace() {
             flatCacheRef.current = [];
           }
         }
-        const tokens = trimmedKeyword
-          .toLowerCase()
-          .split(/\s+/)
-          .filter(Boolean)
-          .map((t) => CAS_TOKEN_ALIASES[t] ?? t);
+        const rawTokens = trimmedKeyword.toLowerCase().split(/\s+/).filter(Boolean);
+        const tokens = rawTokens.flatMap((t) => CAS_TOKEN_ALIASES[t] ?? [t]);
         const matched = flatCacheRef.current.filter((row) => {
           const hay = [
             row.institutionId,
@@ -340,11 +348,20 @@ export function CoverageWorkspace() {
             .toLowerCase();
           return tokens.every((t) => hay.includes(t));
         });
-        matched.sort((a, b) => Number(b.isTuimianColumn) - Number(a.isTuimianColumn));
+        matched.sort((a, b) => {
+          const tmDiff = Number(b.isTuimianColumn) - Number(a.isTuimianColumn);
+          if (tmDiff !== 0) return tmDiff;
+          // 优先展示中科院研究所/研究院与标题直接包含关键词的结果
+          const aInst = Number(a.unitType === "institute" && a.institutionId === "113");
+          const bInst = Number(b.unitType === "institute" && b.institutionId === "113");
+          if (aInst !== bInst) return bInst - aInst;
+          return a.institutionId.localeCompare(b.institutionId);
+        });
         if (!cancelled) {
+          setHitShowLimit(12);
           setCollegeSearchState({
             query: trimmedKeyword,
-            rows: matched.slice(0, 12),
+            rows: matched.slice(0, 120),
             total: matched.length,
             loading: false,
           });
@@ -368,14 +385,21 @@ export function CoverageWorkspace() {
     };
   }, [trimmedKeyword]);
 
-  const collegeHits =
-    trimmedKeyword && collegeSearchState.query === trimmedKeyword
-      ? collegeSearchState.rows
-      : [];
+  const collegeHits = useMemo(
+    () =>
+      trimmedKeyword && collegeSearchState.query === trimmedKeyword
+        ? collegeSearchState.rows
+        : [],
+    [trimmedKeyword, collegeSearchState],
+  );
   const collegeHitTotal =
     trimmedKeyword && collegeSearchState.query === trimmedKeyword
       ? collegeSearchState.total
       : 0;
+  const visibleCollegeHits = useMemo(
+    () => collegeHits.slice(0, hitShowLimit),
+    [collegeHits, hitShowLimit],
+  );
   const isSearchingColleges =
     Boolean(trimmedKeyword) &&
     (collegeSearchState.query !== trimmedKeyword || collegeSearchState.loading);
@@ -692,15 +716,15 @@ export function CoverageWorkspace() {
               <strong>
                 {isSearchingColleges
                   ? "正在检索匹配的院系与推免专栏…"
-                  : `直达匹配院系与推免专栏（命中 ${collegeHitTotal} 项，展示前 ${collegeHits.length} 项）`}
+                  : `直达匹配院系与推免专栏（命中 ${collegeHitTotal} 项，展示前 ${visibleCollegeHits.length} 项）`}
               </strong>
               {!isSearchingColleges && (
                 <span className="subtle-meta">点 ☆ 关注即可加入巡检清单</span>
               )}
             </div>
-            {collegeHits.length > 0 && (
+            {visibleCollegeHits.length > 0 && (
               <ul className="college-list">
-              {collegeHits.map((hit) => {
+              {visibleCollegeHits.map((hit) => {
                 const followed = isFollowed(hit.unitId);
                 return (
                   <li key={hit.unitId} className="college-row">
@@ -772,6 +796,24 @@ export function CoverageWorkspace() {
                 );
               })}
               </ul>
+            )}
+            {!isSearchingColleges && collegeHits.length > visibleCollegeHits.length && (
+              <div className="load-more-row compact-load-more">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => setHitShowLimit((n) => n + 30)}
+                >
+                  展开更多匹配项（还有 {collegeHits.length - visibleCollegeHits.length} 项）
+                </button>
+                <button
+                  type="button"
+                  className="subtle-link"
+                  onClick={() => setHitShowLimit(collegeHits.length)}
+                >
+                  显示全部 {collegeHits.length} 项
+                </button>
+              </div>
             )}
           </section>
         )}
