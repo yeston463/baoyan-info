@@ -6,7 +6,7 @@ export default function NotFound() {
       <div className="login-gate-card">
         <p className="eyebrow">404 · 页面不存在</p>
         <h1>未找到该通知或页面</h1>
-        <p>链接可能已变更，或当前演示样例中不包含该条目。</p>
+        <p>链接可能已变更，或该通知尚未核验上线。</p>
         <div className="empty-actions">
           <Link href="/" className="primary-button">
             返回通知检索

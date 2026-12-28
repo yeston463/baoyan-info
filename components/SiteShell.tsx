@@ -19,14 +19,6 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="site-shell">
-      <div className="demo-strip">
-        <span className="demo-pulse" aria-hidden />
-        <span>
-          交互预览 · 通知为虚构演示样例（基准时钟 2027-06-07 10:00 北京时间），院校名单为教育部 112 / 39 基线 ·{" "}
-          <Link href="/coverage">查看覆盖口径</Link>
-        </span>
-      </div>
-
       <header className="site-header">
         <div className="header-top-row">
           <Link className="brand" href="/" aria-label="保研信息网首页">
@@ -68,7 +60,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 className="login-link"
-                onClick={() => openLogin("登录演示账号以体验收藏、申请清单和变更消息同步。")}
+                onClick={() => openLogin("登录账号以体验收藏、申请清单与消息管理。")}
               >
                 登录同步 <span aria-hidden>→</span>
               </button>
@@ -99,7 +91,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             GitHub
           </a>
         </div>
-        <span className="footer-meta">需求设计 v0.2 · 本地演示版</span>
+        <span className="footer-meta">教育部 112 / 39 基线 · 仅展示真实官方来源与试跑候选</span>
       </footer>
 
       <LoginModal />

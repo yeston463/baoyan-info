@@ -34,8 +34,9 @@ export function CalendarWorkspace() {
   const searchParams = useSearchParams();
   const { email, applications, openLogin } = useUserStore();
 
-  const todayKey = toBeijingDateKey(DEMO_NOW);
-  const todayParts = getBeijingDateParts(DEMO_NOW);
+  const today = useMemo(() => new Date(), []);
+  const todayKey = toBeijingDateKey(today);
+  const todayParts = getBeijingDateParts(today);
   const requestedDate = searchParams.get("date");
   const initialDate =
     requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) ? requestedDate : todayKey;
@@ -132,7 +133,7 @@ export function CalendarWorkspace() {
 
   const handleScopeChange = (nextScope: "all" | "mine") => {
     if (nextScope === "mine" && !email) {
-      openLogin("登录演示账号后即可按“我的清单”筛选截止日历。");
+      openLogin("登录账号后即可按“我的清单”筛选截止日历。");
       return;
     }
     setScope(nextScope);
@@ -149,7 +150,7 @@ export function CalendarWorkspace() {
           </p>
         </div>
         <button type="button" className="secondary-button" onClick={() => selectDate(todayKey)}>
-          回到今天（06-07）
+          回到今天
         </button>
       </div>
 
@@ -297,16 +298,10 @@ export function CalendarWorkspace() {
             </ul>
           ) : (
             <div className="agenda-empty">
-              <p>这一天没有符合条件的网上报名截止批次。</p>
-              {monthEventDates.length > 0 && (
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => selectDate(monthEventDates[0])}
-                >
-                  跳到本月最近截止（{monthEventDates[0].slice(5)}）→
-                </button>
-              )}
+              <p>当前暂无已核验上线的固定网上报名截止批次。</p>
+              <Link href="/" className="text-button">
+                前往首页查看官网试跑候选 →
+              </Link>
             </div>
           )}
         </aside>

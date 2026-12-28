@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
 import { proxyBackendJson } from "@/lib/backend-proxy";
-import { DEMO_NOW_ISO } from "@/lib/domain";
-import { DEMO_DATA_VERSION, getNotice } from "@/lib/notices";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,22 +15,9 @@ export async function GET(
   if (proxied) {
     return NextResponse.json(proxied.body, { status: proxied.status });
   }
-  const notice = getNotice(id);
-
-  if (!notice) {
-    return NextResponse.json(
-      { error: "NOT_FOUND", message: "未找到对应的演示通知。" },
-      { status: 404 },
-    );
-  }
 
   return NextResponse.json(
-    {
-      data: notice,
-      data_version: DEMO_DATA_VERSION,
-      server_now: DEMO_NOW_ISO,
-      meta: { demo: true, timezone: "Asia/Shanghai" },
-    },
-    { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" } },
+    { error: "NOT_FOUND", message: "未找到对应的已核验通知。" },
+    { status: 404 },
   );
 }

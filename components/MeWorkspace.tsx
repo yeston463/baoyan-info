@@ -48,7 +48,6 @@ export function MeWorkspace() {
     markMessageRead,
     markAllMessagesRead,
     updatePreference,
-    seedDemoSampleIfEmpty,
   } = useUserStore();
 
   const rawTab = searchParams.get("tab") ?? "applications";
@@ -99,17 +98,12 @@ export function MeWorkspace() {
     <section className="page-section">
       <div className="page-intro-row">
         <div>
-          <p className="eyebrow">个人工作台 · 本地演示账号</p>
+          <p className="eyebrow">个人工作台</p>
           <h1>我的申请</h1>
           <p className="section-lead">
             当前账号：<strong>{email}</strong>。官方报名状态与你的申请进度、结果严格分离，不会互相覆盖。
           </p>
         </div>
-        {applications.length === 0 && (
-          <button type="button" className="secondary-button" onClick={seedDemoSampleIfEmpty}>
-            载入演示样例（含延期变更）
-          </button>
-        )}
       </div>
 
       <div className="tabs me-tabs" role="tablist" aria-label="个人中心页签">
@@ -180,16 +174,14 @@ export function MeWorkspace() {
             <div className="empty-state">
               <div className="empty-mark">—</div>
               <h3>{applications.length === 0 ? "申请清单还是空的" : "该进度下没有项目"}</h3>
-              <p>去通知检索或详情页将目标批次加入申请清单，或载入一组演示样例体验延期消息与提醒排期。</p>
+              <p>去首页「官网试跑」或院校覆盖页查看真实高校入口；待核验通知上线后即可加入申请清单并开启提醒。</p>
               <div className="empty-actions">
                 <Link href="/" className="primary-button">
-                  去检索通知
+                  前往首页检索
                 </Link>
-                {applications.length === 0 && (
-                  <button type="button" className="secondary-button" onClick={seedDemoSampleIfEmpty}>
-                    载入演示样例
-                  </button>
-                )}
+                <Link href="/coverage" className="secondary-button">
+                  浏览 112 所高校与院系
+                </Link>
               </div>
             </div>
           ) : (

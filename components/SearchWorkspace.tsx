@@ -93,11 +93,10 @@ const CULTIVATION_OPTIONS = ["全部", "直硕", "直博", "硕博连读"] as co
 const PAGE_SIZE = 6;
 
 const TAB_ITEMS: Array<{ key: ExtendedTab; label: string }> = [
-  { key: "all", label: "全部" },
-  { key: "open", label: "报名中" },
-  { key: "recent", label: "近 72 小时" },
-  { key: "reference", label: "参考公告" },
   { key: "shadow", label: "官网试跑" },
+  { key: "all", label: "已核验通知" },
+  { key: "open", label: "报名中" },
+  { key: "reference", label: "参考公告" },
 ];
 
 const SORT_LABELS: Record<NoticeSort, string> = {
@@ -223,8 +222,8 @@ export function SearchWorkspace() {
   const announcementYear = searchParams.get("announcementYear") ?? "全部";
   const admissionYear = searchParams.get("admissionYear") ?? "全部";
   const includeEnded = searchParams.get("includeEnded") === "1";
-  const rawTab = searchParams.get("tab") ?? "all";
-  const tab: ExtendedTab = TAB_ITEMS.some((t) => t.key === rawTab) ? (rawTab as ExtendedTab) : "all";
+  const rawTab = searchParams.get("tab") ?? "shadow";
+  const tab: ExtendedTab = TAB_ITEMS.some((t) => t.key === rawTab) ? (rawTab as ExtendedTab) : "shadow";
   const rawSort = searchParams.get("sort") ?? "default";
   const sort: NoticeSort =
     rawSort === "deadline" || rawSort === "latest" || rawSort === "default" ? rawSort : "default";
@@ -302,15 +301,16 @@ export function SearchWorkspace() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  const todayParts = getBeijingDateParts(DEMO_NOW);
-  const todayKey = toBeijingDateKey(DEMO_NOW);
+  const today = useMemo(() => new Date(), []);
+  const todayParts = getBeijingDateParts(today);
+  const todayKey = toBeijingDateKey(today);
   const [calMonth, setCalMonth] = useState({ year: todayParts.year, month: todayParts.month });
 
   const updateParams = useCallback(
     (patch: Record<string, string | null>, resetPage = true) => {
       const next = new URLSearchParams(searchParams.toString());
       for (const [key, value] of Object.entries(patch)) {
-        if (!value || value === "全部" || (key === "tab" && value === "all") || (key === "sort" && value === "default") || (key === "page" && value === "1") || (key === "includeEnded" && value === "0")) {
+        if (!value || value === "全部" || (key === "tab" && value === "shadow") || (key === "sort" && value === "default") || (key === "page" && value === "1") || (key === "includeEnded" && value === "0")) {
           next.delete(key);
         } else {
           next.set(key, value);
@@ -488,7 +488,7 @@ export function SearchWorkspace() {
             <span>
               {shadowTotal > 0
                 ? "条真实官网试跑候选待复核（正式启用来源 0）"
-                : `条演示通知当前可报名（共 ${allNotices.length} 条样例）`}
+                : "条已核验正式通知（请先运行采集核验）"}
             </span>
           </div>
           <p>
@@ -500,7 +500,7 @@ export function SearchWorkspace() {
                 </Link>
               </>
             ) : (
-              "可先搜索演示通知走查多批次、延期变更与提醒逻辑，或输入真实校名核对覆盖状态。"
+              "仅展示真实官方来源与试跑候选；输入真实校名可查看覆盖状态。"
             )}
           </p>
         </div>
@@ -513,7 +513,7 @@ export function SearchWorkspace() {
               <h2>检索保研通知</h2>
             </div>
             <div className="heading-meta">
-              <span className="update-note">基准时间 · 2027-06-07 10:00</span>
+              <span className="update-note">北京时间 · {todayKey}</span>
               <button type="button" className="subtle-link" onClick={copyShareLink}>
                 {copiedLink ? "已复制链接" : "复制筛选链接"}
               </button>
@@ -533,7 +533,7 @@ export function SearchWorkspace() {
             <input
               value={query}
               onChange={(event) => updateParams({ q: event.target.value || null })}
-              placeholder="搜索学校、简称、院系、专业或代码（如：计算机 985、云岫、081200）"
+              placeholder="搜索真实高校、简称、二级学院或通知（如：清华 计算机、复旦 医学、地大）"
               aria-label="搜索学校、简称、院系、专业或通知标题"
             />
             {query && (
@@ -664,7 +664,41 @@ export function SearchWorkspace() {
 
             <div className="result-list">
               {tab === "shadow" ? (
-                filteredShadow.length > 0 ? (
+                <>
+                  {query.trim() && dirHits.length > 0 && (
+                    <section className="inline-directory-box">
+                      <div className="inline-directory-head">
+                        <strong>
+                          命中 {dirTotal} 个真实高校院系 / 推免专栏（待核验 · 直链官方）
+                        </strong>
+                        <Link
+                          href={`/coverage?q=${encodeURIComponent(query.trim())}`}
+                          className="subtle-link"
+                        >
+                          查看全部 →
+                        </Link>
+                      </div>
+                      <div className="inline-directory-grid">
+                        {dirHits.slice(0, 6).map((hit) => (
+                          <a
+                            key={hit.unitId}
+                            href={hit.url ?? `/coverage?q=${encodeURIComponent(hit.institutionId)}`}
+                            target={hit.url ? "_blank" : undefined}
+                            rel={hit.url ? "noreferrer" : undefined}
+                            className="inline-dir-chip"
+                          >
+                            <span className={`tag ${hit.isTuimianColumn ? "tag-accent" : ""}`}>
+                              {hit.isTuimianColumn ? "推免专栏" : hit.moe985 ? "985" : "211"}
+                            </span>
+                            <strong>
+                              {hit.schoolName} · {hit.unitName}
+                            </strong>
+                          </a>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+                  {filteredShadow.length > 0 ? (
                   <>
                     <div className="live-ledger-banner offline" role="status">
                       <span className="tag tag-status-warn">真实官网试跑 · 待人工核验</span>
@@ -737,7 +771,7 @@ export function SearchWorkspace() {
                   <div className="empty-state">
                     <div className="empty-mark">待</div>
                     <h3>暂无匹配的官网试跑候选</h3>
-                    <p>可清空搜索词查看全部已抓取的真实官网候选通知，或前往后台查看复核队列。</p>
+                    <p>可清空搜索词查看全部已抓取的真实官网候选通知，或前往院校覆盖页浏览全部 112 所高校与二级学院。</p>
                     <div className="empty-actions">
                       <button type="button" className="secondary-button" onClick={resetAll}>
                         清空筛选条件
@@ -747,7 +781,8 @@ export function SearchWorkspace() {
                       </Link>
                     </div>
                   </div>
-                )
+                )}
+                </>
               ) : pagedNotices.length > 0 ? (
                 <>
                   {query.trim() && dirHits.length > 0 && (
@@ -831,7 +866,7 @@ export function SearchWorkspace() {
                       展开全部院系清册 →
                     </Link>
                     <button type="button" className="secondary-button" onClick={resetAll}>
-                      返回演示通知
+                      返回官网试跑
                     </button>
                   </div>
                 </div>
@@ -840,7 +875,7 @@ export function SearchWorkspace() {
                   <div className="empty-mark">待</div>
                   <h3>该校来源尚待核对（不是“暂无招生”）</h3>
                   <p>
-                    “{query.trim()}”已命中教育部 112 / 39 基线名单，但当前尚未接入该校真实官方通知与院系栏目。
+                    “{query.trim()}”已命中教育部 112 / 39 基线名单，但当前尚未完成正式通知人工核验上线。
                   </p>
                   <div className="baseline-hit-list">
                     {matchedBaselineInstitutions.map((inst) => (
@@ -858,21 +893,27 @@ export function SearchWorkspace() {
                       查看该校覆盖状态 →
                     </Link>
                     <button type="button" className="secondary-button" onClick={resetAll}>
-                      返回演示通知
+                      返回官网试跑
                     </button>
                   </div>
                 </div>
               ) : (
                 <div className="empty-state">
-                  <div className="empty-mark">—</div>
-                  <h3>已核对演示样例，暂无匹配通知</h3>
-                  <p>试试换个关键词（如“计算机”“北原”“直博”），或放宽筛选条件、勾选“含已截止”。</p>
+                  <div className="empty-mark">待</div>
+                  <h3>暂无已核验上线的正式保研通知</h3>
+                  <p>
+                    虚构演示数据已全部移除。你可以切换「官网试跑」查看真实抓取的待复核公告，或前往院校覆盖页浏览全部 112 所高校与二级学院。
+                  </p>
                   <div className="empty-actions">
-                    <button type="button" className="secondary-button" onClick={resetAll}>
-                      清空筛选条件
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={() => updateParams({ tab: "shadow" })}
+                    >
+                      查看官网试跑 ({filteredShadow.length})
                     </button>
-                    <Link href="/coverage" className="subtle-link">
-                      查看院校覆盖说明 →
+                    <Link href="/coverage" className="secondary-button">
+                      浏览 112 所高校与院系 →
                     </Link>
                   </div>
                 </div>

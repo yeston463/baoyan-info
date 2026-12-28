@@ -11,7 +11,7 @@ import {
   toBeijingDateKey,
 } from "../lib/domain";
 import { BASELINE_STATS, filterInstitutions, institutions } from "../lib/institutions";
-import { filterNotices, getNotice } from "../lib/notices";
+import { filterNotices, getNotice } from "./fixtures/notices";
 
 test("A01: MOE 112/39 baseline counts, unique ids, and 985 subset", () => {
   assert.equal(institutions.length, 112);

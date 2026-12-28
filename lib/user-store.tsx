@@ -501,44 +501,7 @@ export function UserStoreProvider({ children }: { children: ReactNode }) {
   );
 
   const seedDemoSampleIfEmpty = useCallback(() => {
-    writeState((prev) => {
-      if (prev.applications.length > 0) return prev;
-      return {
-        ...prev,
-        applications: [
-          {
-            id: "app-yunxiu-cs-summer-2027-b2",
-            noticeId: "yunxiu-cs-summer-2027",
-            batchId: "yunxiu-cs-summer-2027-b2",
-            progress: "准备中",
-            result: "未出结果",
-            note: "演示备注：关注人工智能专项延期至 6 月 11 日，需补交研究计划。",
-            remindEnabled: true,
-            createdAt: DEMO_NOW_ISO,
-            updatedAt: DEMO_NOW_ISO,
-          },
-          {
-            id: "app-qinghe-software-formal-2027-b1",
-            noticeId: "qinghe-software-formal-2027",
-            batchId: "qinghe-software-formal-2027-b1",
-            progress: "准备中",
-            result: "未出结果",
-            note: "演示备注：附件时间冲突，等待核实后再排期。",
-            remindEnabled: true,
-            createdAt: DEMO_NOW_ISO,
-            updatedAt: DEMO_NOW_ISO,
-          },
-        ],
-        savedItems: [
-          {
-            noticeId: "beiyuan-ai-pre-2027",
-            batchId: "beiyuan-ai-pre-2027-b1",
-            createdAt: DEMO_NOW_ISO,
-          },
-        ],
-      };
-    });
-    showToast("已载入演示申请样例（含延期变更与待核实消息）");
+    showToast("已移除虚构演示样例，请等待真实通知核验上线。");
   }, []);
 
   const value = useMemo<UserStoreContextValue>(
