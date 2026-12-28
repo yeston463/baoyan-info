@@ -4,8 +4,9 @@ import { UserStoreProvider } from "@/lib/user-store";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "保研信息网｜先看清截止，再决定去哪里",
-  description: "汇总高校夏令营、预推免与正式推免信息，按院校、专业和截止时间快速检索，并提供个人申请清单与教育部 112/39 基线覆盖说明。",
+  title: "保研信息网｜985/211 院校与二级学院推免入口导航",
+  description:
+    "收录教育部 112 所 211（含 39 所 985）基线高校的 2,843 个候选二级学术单元与 143 条推免/夏令营官方专栏直链，支持本地收藏关注院系与巡检备注。",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

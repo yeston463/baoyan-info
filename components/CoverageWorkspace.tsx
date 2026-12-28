@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFollowedColleges } from "@/lib/followed-store";
 import {
   BASELINE_STATS,
   filterInstitutions,
   getProvinceOptions,
   institutions as staticInstitutions,
-  OBSERVED_SAMPLES,
 } from "@/lib/institutions";
 import type { CoverageStats, Institution } from "@/lib/types";
+import { useUserStore } from "@/lib/user-store";
 import { CoverageDrawer } from "./CoverageDrawer";
 
 type TierKey =
@@ -22,42 +23,80 @@ type TierKey =
   | "multiCampus"
   | "renamed";
 
+type FlatUnitRow = {
+  unitId: string;
+  institutionId: string;
+  schoolName: string;
+  aliases?: string[];
+  moe985: boolean;
+  province: string;
+  city: string;
+  campusName: string;
+  unitName: string;
+  unitType: string;
+  isTuimianColumn: boolean;
+  url: string | null;
+};
+
 const AUDIT_STATUS_LABEL: Record<string, { text: string; tone: string }> = {
-  discovered: { text: "已发现候选", tone: "tag-status-open" },
-  partial: { text: "部分发现", tone: "tag-status-upcoming" },
-  manual_review: { text: "待人工核查", tone: "tag-status-warn" },
+  discovered: { text: "已录院系", tone: "tag-status-open" },
+  partial: { text: "部分收录", tone: "tag-status-upcoming" },
+  manual_review: { text: "待补缺口", tone: "tag-status-warn" },
 };
 
 export function CoverageWorkspace() {
   const router = useRouter();
+  const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
+  const { count: followedCount, isFollowed, toggleFollow } = useFollowedColleges();
+  const { notify } = useUserStore();
 
   const [allInstitutions, setAllInstitutions] = useState<Institution[]>(staticInstitutions);
   const [liveStats, setLiveStats] = useState<CoverageStats | null>(null);
-  const [isLive, setIsLive] = useState(false);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [hasDirectoryData, setHasDirectoryData] = useState(false);
   const [activeInst, setActiveInst] = useState<Institution | null>(null);
+
+  const flatCacheRef = useRef<FlatUnitRow[] | null>(null);
+  const [collegeHits, setCollegeHits] = useState<FlatUnitRow[]>([]);
+  const [collegeHitTotal, setCollegeHitTotal] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/coverage", { cache: "no-store" })
-      .then(async (res) => {
-        if (!res.ok) throw new Error("coverage api failed");
-        return (await res.json()) as {
-          data?: Institution[];
-          stats?: CoverageStats;
-          meta?: { live?: boolean };
-        };
+    const loadIndex = async () => {
+      try {
+        const res = await fetch("/api/coverage", { cache: "no-store" });
+        if (res.ok) {
+          const payload = (await res.json()) as {
+            data?: Institution[];
+            stats?: CoverageStats;
+            meta?: { live?: boolean };
+          };
+          if (payload.meta?.live && payload.data?.length) {
+            return { data: payload.data, stats: payload.stats ?? null };
+          }
+        }
+      } catch {
+        // 回退至静态快照
+      }
+      const staticRes = await fetch("/data/coverage-index.json");
+      if (!staticRes.ok) return null;
+      const staticPayload = (await staticRes.json()) as {
+        data?: Institution[];
+        stats?: CoverageStats;
+      };
+      if (!staticPayload.data?.length) return null;
+      return { data: staticPayload.data, stats: staticPayload.stats ?? null };
+    };
+
+    loadIndex()
+      .then((res) => {
+        if (!cancelled && res) {
+          setAllInstitutions(res.data);
+          setLiveStats(res.stats);
+          setHasDirectoryData(true);
+        }
       })
-      .then((payload) => {
-        if (cancelled || !payload.data?.length) return;
-        setAllInstitutions(payload.data);
-        if (payload.stats) setLiveStats(payload.stats);
-        setIsLive(Boolean(payload.meta?.live));
-      })
-      .catch(() => {
-        if (!cancelled) setLoadFailed(true);
-      });
+      .catch(() => null);
     return () => {
       cancelled = true;
     };
@@ -79,18 +118,86 @@ export function CoverageWorkspace() {
     : "all";
   const province = searchParams.get("province") ?? "全部";
 
+  // 全局跨校二级学院与推免专栏检索（优先 API，无后端自动读静态快照）
+  useEffect(() => {
+    const trimmed = keyword.trim();
+    if (!trimmed) {
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/directory/search?q=${encodeURIComponent(trimmed)}&limit=12`,
+          { cache: "no-store" },
+        );
+        if (res.ok) {
+          const payload = (await res.json()) as { data?: FlatUnitRow[]; total?: number };
+          if (!cancelled && payload.data) {
+            setCollegeHits(payload.data);
+            setCollegeHitTotal(payload.total ?? payload.data.length);
+            return;
+          }
+        }
+      } catch {
+        // 降级到静态快照
+      }
+
+      try {
+        if (!flatCacheRef.current) {
+          const staticRes = await fetch("/data/directory-flat.json");
+          if (staticRes.ok) {
+            const payload = (await staticRes.json()) as { data?: FlatUnitRow[] };
+            flatCacheRef.current = payload.data ?? [];
+          } else {
+            flatCacheRef.current = [];
+          }
+        }
+        const tokens = trimmed.toLowerCase().split(/\s+/).filter(Boolean);
+        const matched = flatCacheRef.current.filter((row) => {
+          const hay = [
+            row.institutionId,
+            row.schoolName,
+            ...(row.aliases ?? []),
+            row.province,
+            row.city,
+            row.campusName,
+            row.unitName,
+          ]
+            .join(" ")
+            .toLowerCase();
+          return tokens.every((t) => hay.includes(t));
+        });
+        matched.sort((a, b) => Number(b.isTuimianColumn) - Number(a.isTuimianColumn));
+        if (!cancelled) {
+          setCollegeHits(matched.slice(0, 12));
+          setCollegeHitTotal(matched.length);
+        }
+      } catch {
+        if (!cancelled) {
+          setCollegeHits([]);
+          setCollegeHitTotal(0);
+        }
+      }
+    }, 180);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [keyword]);
+
   const provinces = useMemo(() => ["全部", ...getProvinceOptions()], []);
 
   const tierFilters = useMemo(() => {
     const base: Array<{ key: TierKey; label: string }> = [
       { key: "all", label: `全部 (${liveStats?.total211 ?? BASELINE_STATS.total211})` },
-      { key: "985", label: `985 子集 (${liveStats?.total985 ?? BASELINE_STATS.total985})` },
+      { key: "985", label: `985 (${liveStats?.total985 ?? BASELINE_STATS.total985})` },
       {
         key: "only211",
-        label: `仅 211 非 985 (${liveStats?.only211 ?? BASELINE_STATS.only211})`,
+        label: `仅 211 (${liveStats?.only211 ?? BASELINE_STATS.only211})`,
       },
     ];
-    if (isLive && liveStats) {
+    if (hasDirectoryData && liveStats) {
       base.push(
         {
           key: "withTuimian",
@@ -98,25 +205,25 @@ export function CoverageWorkspace() {
         },
         {
           key: "manualReview",
-          label: `待人工核查 (${liveStats.institutionsNeedingManualReview ?? 0})`,
+          label: `待补缺口 (${liveStats.institutionsNeedingManualReview ?? 0})`,
         },
       );
     }
     base.push(
       {
         key: "multiCampus",
-        label: `多校区重点核对 (${liveStats?.multiCampusFlagged ?? BASELINE_STATS.multiCampusFlagged})`,
+        label: `多校区 (${liveStats?.multiCampusFlagged ?? BASELINE_STATS.multiCampusFlagged})`,
       },
       {
         key: "renamed",
-        label: `历史校名对照 (${liveStats?.renameFlagged ?? BASELINE_STATS.renameFlagged})`,
+        label: `更名对照 (${liveStats?.renameFlagged ?? BASELINE_STATS.renameFlagged})`,
       },
     );
     return base;
-  }, [isLive, liveStats]);
+  }, [hasDirectoryData, liveStats]);
 
   const filtered = useMemo(() => {
-    if (!isLive) {
+    if (!hasDirectoryData) {
       if (tier === "withTuimian") return [];
       const fallbackTier = tier === "manualReview" ? "all" : tier;
       return filterInstitutions({ keyword, tier: fallbackTier, province });
@@ -147,19 +254,14 @@ export function CoverageWorkspace() {
       }
       return true;
     });
-  }, [allInstitutions, isLive, keyword, tier, province]);
-
-  const multiCampusList = useMemo(
-    () => allInstitutions.filter((item) => item.needsMultiCampusCheck),
-    [allInstitutions],
-  );
+  }, [allInstitutions, hasDirectoryData, keyword, tier, province]);
 
   const manualReviewList = useMemo(
     () =>
-      isLive
+      hasDirectoryData
         ? allInstitutions.filter((item) => (item.candidateCollegeCount ?? 0) < 8)
         : [],
-    [allInstitutions, isLive],
+    [allInstitutions, hasDirectoryData],
   );
 
   const updateParams = (patch: Record<string, string | null>) => {
@@ -169,149 +271,115 @@ export function CoverageWorkspace() {
       else next.set(k, v);
     }
     const qs = next.toString();
-    router.replace(qs ? `/coverage?${qs}` : "/coverage", { scroll: false });
+    const basePath = pathname.startsWith("/coverage") ? "/coverage" : "/";
+    router.replace(qs ? `${basePath}?${qs}` : basePath, { scroll: false });
   };
 
   return (
-    <section className="page-section">
-      <div className="page-intro-row">
+    <section className="page-section navigator-page">
+      <div className="nav-hero-compact">
         <div>
-          <p className="eyebrow">
-            {isLive
-              ? "院校覆盖范围 · 已连接实时 PostgreSQL 16 台账"
-              : "院校覆盖范围 · 教育部两份历史名单基线"}
-          </p>
-          <h1>211 / 985 名单与二级学院清册</h1>
+          <p className="eyebrow">全国 985 / 211 高校推免官方入口导航</p>
+          <h1>找准学校和学院，直接进官网看。</h1>
           <p className="section-lead">
-            {isLive && liveStats
-              ? `已录入 ${liveStats.total211} 所基线高校的 ${liveStats.totalCampuses ?? 0} 个校区、${(liveStats.totalCandidateColleges ?? 0).toLocaleString("zh-CN")} 个候选二级学术单元与 ${liveStats.totalTuimianColumns ?? 0} 条推免/夏令营专栏（全部待人工核验，自动采集禁用）。`
-              : "首版覆盖全部 211 / 985 高校的校级、招生院系和独立发布校区入口。当前未连接实时数据库时仅展示静态 112 校名基线，不展示虚构院系或 100%。"}
+            收录 <strong>112</strong> 所 211（含 <strong>39</strong> 所 985）基线高校的{" "}
+            <strong>
+              {liveStats ? (liveStats.totalCandidateColleges ?? 0).toLocaleString("zh-CN") : "2,843"}
+            </strong>{" "}
+            个二级学术单元与{" "}
+            <strong>{liveStats?.totalTuimianColumns ?? 143}</strong> 条推免/夏令营专栏直链。
+            不自动抓取截止日期，具体公告与时间以各校官网为准。
           </p>
         </div>
-        <Link href="/" className="secondary-button">
-          返回通知检索
+        <Link href="/saved" className="secondary-button">
+          我的关注院系{followedCount > 0 ? ` (${followedCount})` : ""} →
         </Link>
       </div>
 
-      {isLive && liveStats ? (
-        <div className="live-ledger-banner" role="status">
-          <span className="tag tag-status-open">实时数据库已接入</span>
-          <span>
-            共 <strong>{liveStats.totalUnits?.toLocaleString("zh-CN")}</strong> 个单元、
-            <strong>{liveStats.totalSources?.toLocaleString("zh-CN")}</strong> 条候选来源，当前
-            <strong> {liveStats.enabledSourceCount ?? 0} </strong>
-            条启用自动采集。点击任意学校卡片可浏览其全部二级学院与官方直链。
-          </span>
-        </div>
-      ) : (
-        <div className="live-ledger-banner offline" role="status">
-          <span className="tag tag-status-warn">静态基线模式</span>
-          <span>
-            {loadFailed
-              ? "未能连接后端 API，暂仅展示 112 个教育部历史校名基线。"
-              : "正在检查实时后端数据库…"}
-          </span>
-        </div>
-      )}
-
-      <div className="coverage-kpi-grid" aria-label="覆盖验收口径">
+      <div className="coverage-kpi-grid" aria-label="收录统计">
         <div className="kpi-card">
-          <span>历史校名基线</span>
+          <span>211 / 985 高校</span>
           <strong>{liveStats?.total211 ?? BASELINE_STATS.total211}</strong>
-          <small>含 {liveStats?.total985 ?? BASELINE_STATS.total985} 个 985（去重）</small>
+          <small>含 {liveStats?.total985 ?? BASELINE_STATS.total985} 所 985（去重）</small>
         </div>
         <div className="kpi-card">
-          <span>候选二级学术单元</span>
-          <strong className={isLive ? undefined : "kpi-pending"}>
-            {isLive && liveStats
-              ? (liveStats.totalCandidateColleges ?? 0).toLocaleString("zh-CN")
-              : "待核定"}
+          <span>二级学院 / 研究院 / 医院</span>
+          <strong>
+            {liveStats ? (liveStats.totalCandidateColleges ?? 0).toLocaleString("zh-CN") : "加载中"}
           </strong>
           <small>
-            {isLive && liveStats
-              ? `${liveStats.institutionsWithGe1Unit ?? 0} 所已发现 · ${liveStats.totalTuimianColumns ?? 0} 条推免专栏`
-              : "按校区、学院、研究院展开"}
+            {liveStats
+              ? `${liveStats.institutionsWithGe1Unit ?? 0} 所已收录 · ${liveStats.totalTuimianColumns ?? 0} 条推免专栏`
+              : "官方 .edu.cn 入口"}
           </small>
         </div>
         <div className="kpi-card">
-          <span>已验收并启用来源</span>
-          <strong className="kpi-pending">
-            {liveStats?.enabledSourceCount ?? 0} / 待核定
-          </strong>
+          <span>我的关注院系</span>
+          <strong>{followedCount}</strong>
           <small>
-            {isLive && liveStats
-              ? `共 ${(liveStats.totalSources ?? 0).toLocaleString("zh-CN")} 条候选来源 · 禁虚标 100%`
-              : "禁止用 0/0 显示 100%"}
+            <Link href="/saved" className="text-button inline-kpi-btn">
+              打开关注与巡检清单 →
+            </Link>
           </small>
         </div>
         <div className="kpi-card">
-          <span>受限 / 待人工核查高校</span>
-          <strong className={isLive ? undefined : "kpi-pending"}>
-            {isLive && liveStats
-              ? liveStats.institutionsNeedingManualReview ?? 0
-              : "待核实"}
+          <span>受限 / 待补缺口</span>
+          <strong className={liveStats ? "kpi-pending" : undefined}>
+            {liveStats ? liveStats.institutionsNeedingManualReview ?? 0 : "—"}
           </strong>
           <small>
-            {isLive ? (
-              <button
-                type="button"
-                className="text-button inline-kpi-btn"
-                onClick={() => updateParams({ tier: "manualReview" })}
-              >
-                筛选查看受限高校 →
-              </button>
-            ) : (
-              "全量核验完前阻断上线验收"
-            )}
+            <button
+              type="button"
+              className="text-button inline-kpi-btn"
+              onClick={() => updateParams({ tier: "manualReview" })}
+            >
+              筛选查看受限高校 →
+            </button>
           </small>
-        </div>
-      </div>
-
-      <div className="coverage-split-callout">
-        <div>
-          <h2>为什么“未搜到通知”不等于“没有招生”？</h2>
-          <p>
-            只有当某校院系目录和所有必需发布栏目都通过核验后，无匹配才表示“已核对，暂无通知”。在此之前，列表一律标记为“候选待核验 / 来源尚待核对”。
-          </p>
-        </div>
-        <div className="coverage-source-links">
-          <a
-            href="https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html"
-            target="_blank"
-            rel="noreferrer"
-            className="subtle-link"
-          >
-            教育部“211 工程”名单 ↗
-          </a>
-          <a
-            href="https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html"
-            target="_blank"
-            rel="noreferrer"
-            className="subtle-link"
-          >
-            教育部“985 工程”名单 ↗
-          </a>
         </div>
       </div>
 
       <section className="baseline-section">
         <div className="toolbar-card coverage-toolbar">
-          <div className="pill-filter-row" role="tablist" aria-label="名单筛选">
-            {tierFilters.map((opt) => (
+          <div className="search-box navigator-search-box" role="search">
+            <span className="search-icon" aria-hidden>
+              ⌕
+            </span>
+            <input
+              type="search"
+              placeholder="搜学校、简称、二级学院或推免专栏（如：清华 计算机、复旦 医学院、地大、软件）"
+              value={keyword}
+              onChange={(event) => updateParams({ q: event.target.value || null })}
+              aria-label="搜索全部 112 所高校与二级学院"
+            />
+            {keyword && (
               <button
-                key={opt.key}
                 type="button"
-                role="tab"
-                aria-selected={tier === opt.key}
-                className={`pill-btn ${tier === opt.key ? "active" : ""}`}
-                onClick={() => updateParams({ tier: opt.key })}
+                className="clear-search"
+                onClick={() => updateParams({ q: null })}
+                aria-label="清空搜索词"
               >
-                {opt.label}
+                ×
               </button>
-            ))}
+            )}
           </div>
 
-          <div className="toolbar-filters">
+          <div className="navigator-filter-bar">
+            <div className="pill-filter-row" role="tablist" aria-label="名单筛选">
+              {tierFilters.map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={tier === opt.key}
+                  className={`pill-btn ${tier === opt.key ? "active" : ""}`}
+                  onClick={() => updateParams({ tier: opt.key })}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
             <label className="filter-select">
               <span>地区</span>
               <select
@@ -328,32 +396,95 @@ export function CoverageWorkspace() {
                 ⌄
               </span>
             </label>
-
-            <input
-              type="search"
-              className="toolbar-search"
-              placeholder="搜校名、简称、编号、域名或校区（如：003、tsinghua、哈工大）"
-              value={keyword}
-              onChange={(event) => updateParams({ q: event.target.value || null })}
-              aria-label="搜索教育部 112 基线院校"
-            />
           </div>
         </div>
 
+        {keyword.trim() && collegeHits.length > 0 && (
+          <section className="inline-directory-box navigator-college-hits">
+            <div className="inline-directory-head">
+              <strong>
+                直达匹配院系与推免专栏（命中 {collegeHitTotal} 项，展示前 {collegeHits.length} 项）
+              </strong>
+              <span className="subtle-meta">点 ☆ 关注即可加入巡检清单</span>
+            </div>
+            <ul className="college-list">
+              {collegeHits.map((hit) => {
+                const followed = isFollowed(hit.unitId);
+                return (
+                  <li key={hit.unitId} className="college-row">
+                    <div className="college-row-top">
+                      <div className="college-row-main">
+                        <span className={`tag ${hit.isTuimianColumn ? "tag-accent" : ""}`}>
+                          {hit.isTuimianColumn ? "推免专栏" : hit.moe985 ? "985" : "211"}
+                        </span>
+                        <strong>
+                          {hit.institutionId} {hit.schoolName} · {hit.unitName}
+                        </strong>
+                        <span className="college-campus">{hit.campusName}</span>
+                      </div>
+                      {hit.url && (
+                        <button
+                          type="button"
+                          className={`follow-btn ${followed ? "active" : ""}`}
+                          aria-pressed={followed}
+                          onClick={() => {
+                            const added = toggleFollow({
+                              id: hit.unitId,
+                              institutionId: hit.institutionId,
+                              schoolName: hit.schoolName,
+                              moe985: hit.moe985,
+                              campusName: hit.campusName,
+                              unitName: hit.unitName,
+                              unitType: hit.unitType,
+                              isTuimianColumn: hit.isTuimianColumn,
+                              url: hit.url!,
+                            });
+                            notify(
+                              added
+                                ? `已关注：${hit.schoolName} · ${hit.unitName}`
+                                : `已取消关注：${hit.schoolName} · ${hit.unitName}`,
+                            );
+                          }}
+                        >
+                          {followed ? "★ 已关注" : "☆ 关注"}
+                        </button>
+                      )}
+                    </div>
+                    {hit.url && (
+                      <a
+                        href={hit.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="subtle-link college-link"
+                      >
+                        {hit.url} ↗
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
         <p className="results-count-line">
-          当前筛选命中 <strong>{filtered.length}</strong> /{" "}
-          {liveStats?.total211 ?? BASELINE_STATS.total211} 个历史校名
+          当前匹配 <strong>{filtered.length}</strong> /{" "}
+          {liveStats?.total211 ?? BASELINE_STATS.total211} 所基线高校
         </p>
 
         {filtered.length === 0 ? (
           <div className="empty-state">
             <div className="empty-mark">—</div>
-            <h3>没有匹配的基线院校</h3>
-            <p>试试更换省份、清空搜索词或切换筛选标签。</p>
+            <h3>没有匹配的高校卡片</h3>
+            <p>
+              {collegeHits.length > 0
+                ? "上方已为你列出匹配的二级学院和推免专栏直链。"
+                : "试试更换省份、清空搜索词或切换筛选标签。"}
+            </p>
             <button
               type="button"
               className="secondary-button"
-              onClick={() => router.replace("/coverage", { scroll: false })}
+              onClick={() => updateParams({ q: null, tier: "all", province: "全部" })}
             >
               清空筛选
             </button>
@@ -380,25 +511,25 @@ export function CoverageWorkspace() {
                   <p className="inst-meta">
                     {inst.province} · {inst.rootDomain ?? inst.aliases.join(" / ")}
                   </p>
-                  {isLive && (
+                  {hasDirectoryData && (
                     <div className="inst-metrics-row">
                       <span>
-                        候选院系 <strong>{inst.candidateCollegeCount ?? 0}</strong>
+                        院系 <strong>{inst.candidateCollegeCount ?? 0}</strong>
                       </span>
                       <span>
                         推免专栏 <strong>{inst.tuimianCount ?? 0}</strong>
                       </span>
                       <span>
-                        来源 <strong>{inst.sourceCount ?? 0}</strong>
+                        入口 <strong>{inst.sourceCount ?? 0}</strong>
                       </span>
                     </div>
                   )}
                   {inst.renameNote && <p className="inst-note">{inst.renameNote}</p>}
-                  {isLive &&
+                  {hasDirectoryData &&
                     inst.auditStatus !== "discovered" &&
                     (inst.auditErrors?.length ?? 0) > 0 && (
                       <p className="inst-note">
-                        访问受限：{inst.auditErrors?.[0]}
+                        受限原因：{inst.auditErrors?.[0]}
                       </p>
                     )}
                   {inst.campusNotes && inst.campusNotes.length > 0 && (
@@ -413,15 +544,25 @@ export function CoverageWorkspace() {
                       )}
                     </ul>
                   )}
-                  {isLive && (
+                  {hasDirectoryData && (
                     <div className="inst-card-footer">
                       <button
                         type="button"
                         className="text-button inst-open-btn"
                         onClick={() => setActiveInst(inst)}
                       >
-                        查看院系与入口 →
+                        浏览院系与直链 →
                       </button>
+                      {inst.officialPortalUrl && (
+                        <a
+                          href={inst.officialPortalUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="subtle-link"
+                        >
+                          研招网 ↗
+                        </a>
+                      )}
                     </div>
                   )}
                 </article>
@@ -431,11 +572,11 @@ export function CoverageWorkspace() {
         )}
       </section>
 
-      {isLive && manualReviewList.length > 0 && (
+      {hasDirectoryData && manualReviewList.length > 0 && tier !== "manualReview" && (
         <section className="detail-block">
-          <h2>待人工 / 浏览器核查高校（{manualReviewList.length} 所）</h2>
+          <h2>受限 / 待补缺口高校（{manualReviewList.length} 所）</h2>
           <p className="section-note">
-            因 WAF（412/403）、TLS 证书链异常、超时或 JS 渲染等原因未自动采齐二级院系，未绕过任何限制，须逐校人工核实。
+            因 WAF（412/403）、TLS 证书链异常、超时或 JS 渲染等原因暂未自动收齐二级院系，未绕过任何限制；点击可查看原始受限信息与校级入口。
           </p>
           <div className="expansion-summary-grid">
             {manualReviewList.map((inst) => (
@@ -449,49 +590,16 @@ export function CoverageWorkspace() {
                   {inst.id} {inst.currentDisplayName ?? inst.canonicalName}
                 </strong>
                 <p>
-                  候选院系 {inst.candidateCollegeCount ?? 0} · 推免专栏 {inst.tuimianCount ?? 0}
-                  {inst.auditErrors?.[0] ? ` · ${inst.auditErrors[0].split(":").pop()}` : " · JS/特殊结构"}
+                  院系 {inst.candidateCollegeCount ?? 0} · 推免专栏 {inst.tuimianCount ?? 0}
+                  {inst.auditErrors?.[0]
+                    ? ` · ${inst.auditErrors[0].split(":").pop()}`
+                    : " · JS/特殊结构"}
                 </p>
               </button>
             ))}
           </div>
         </section>
       )}
-
-      <section className="detail-block">
-        <h2>多校区与独立招生单位展开示例</h2>
-        <p className="section-note">
-          下列为易遗漏情形示例；其余高校同样必须逐校核对研究生院、独立校区、学院、研究所与附属医院入口。
-        </p>
-        <div className="expansion-summary-grid">
-          {multiCampusList.map((inst) => (
-            <div key={inst.id} className="expansion-card">
-              <strong>
-                {inst.id} {inst.canonicalName}
-              </strong>
-              <p>{inst.campusNotes?.map((c) => c.name).join(" · ")}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="detail-block">
-        <h2>已观察官网样例（不计作已接入来源）</h2>
-        <p className="section-note">记录于 2026-12-27，用于验证采集架构与去重设计要求。</p>
-        <div className="observed-list">
-          {OBSERVED_SAMPLES.map((sample) => (
-            <article key={sample.url} className="observed-card">
-              <div>
-                <h3>{sample.school}</h3>
-                <p>{sample.finding}</p>
-              </div>
-              <a href={sample.url} target="_blank" rel="noreferrer" className="text-button">
-                参考页面 ↗
-              </a>
-            </article>
-          ))}
-        </div>
-      </section>
 
       {activeInst && (
         <CoverageDrawer

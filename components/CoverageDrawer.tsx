@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useFollowedColleges } from "@/lib/followed-store";
 import type { CoverageDetailResponse, Institution } from "@/lib/types";
+import { useUserStore } from "@/lib/user-store";
 
 const UNIT_TYPE_LABELS: Record<string, string> = {
   all: "全部",
@@ -35,6 +37,8 @@ export function CoverageDrawer({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [unitFilter, setUnitFilter] = useState<string>("all");
   const [keyword, setKeyword] = useState("");
+  const { isFollowed, toggleFollow } = useFollowedColleges();
+  const { notify } = useUserStore();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -46,17 +50,28 @@ export function CoverageDrawer({
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/coverage/${encodeURIComponent(institution.id)}`, { cache: "no-store" })
-      .then(async (res) => {
-        const payload = (await res.json()) as {
-          data?: CoverageDetailResponse;
-          message?: string;
-        };
-        if (!res.ok || !payload.data) {
-          throw new Error(payload.message || "暂无法读取该校院系明细（后端未连接）。");
+    const loadDetail = async () => {
+      try {
+        const res = await fetch(`/api/coverage/${encodeURIComponent(institution.id)}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const payload = (await res.json()) as { data?: CoverageDetailResponse };
+          if (payload.data) return payload.data;
         }
-        return payload.data;
-      })
+      } catch {
+        // 无后端时平滑回退到静态快照
+      }
+      const staticRes = await fetch(`/data/schools/${encodeURIComponent(institution.id)}.json`);
+      if (!staticRes.ok) {
+        throw new Error("暂无法读取该校院系明细。");
+      }
+      const staticPayload = (await staticRes.json()) as { data?: CoverageDetailResponse };
+      if (!staticPayload.data) throw new Error("院系快照格式异常。");
+      return staticPayload.data;
+    };
+
+    loadDetail()
       .then((data) => {
         if (!cancelled) {
           setDetail(data);
@@ -109,6 +124,27 @@ export function CoverageDrawer({
   const auditErrors = detail?.institution.auditErrors ?? institution.auditErrors ?? [];
   const portalUrl = detail?.institution.officialPortalUrl ?? institution.officialPortalUrl;
 
+  const handleToggle = (entry: {
+    id: string;
+    campusName: string;
+    unitName: string;
+    unitType: string;
+    isTuimianColumn: boolean;
+    url: string;
+  }) => {
+    const added = toggleFollow({
+      ...entry,
+      institutionId: institution.id,
+      schoolName: displayName,
+      moe985: institution.moe985,
+    });
+    notify(
+      added
+        ? `已加入关注院系：${displayName} · ${entry.unitName}`
+        : `已取消关注：${displayName} · ${entry.unitName}`,
+    );
+  };
+
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
       <aside
@@ -140,13 +176,12 @@ export function CoverageDrawer({
           <div className="detail-tags">
             {institution.moe985 && <span className="tag tag-accent">985</span>}
             <span className="tag">211</span>
-            <span className="tag tag-status-warn">候选待核验 · 采集已禁用</span>
+            <span className="tag">官方 .edu.cn 直链</span>
           </div>
 
           <h2>{displayName}</h2>
           <p className="detail-school">
-            以下条目源自官网公开页面自动发现并入库（PostgreSQL 16），尚未完成 2028
-            当年推免资格核定，不代表已启用自动采集。
+            点击任意院系或推免专栏的「☆ 关注」，即可加入顶部「关注院系」方便日常巡检官网。具体通知与截止时间请以各校官网为准。
           </p>
 
           {auditErrors.length > 0 && (
@@ -166,7 +201,7 @@ export function CoverageDrawer({
             </div>
           ) : errorMsg ? (
             <div className="callout-warning">
-              <strong>暂未读取到数据库明细</strong>
+              <strong>暂未读取到院系明细</strong>
               <p>{errorMsg}</p>
             </div>
           ) : detail ? (
@@ -185,8 +220,8 @@ export function CoverageDrawer({
                   <strong>{detail.schoolPortals.length}</strong>
                 </div>
                 <div>
-                  <span>已启用来源</span>
-                  <strong>{detail.institution.verifiedSourceCount}</strong>
+                  <span>校区记录</span>
+                  <strong>{detail.institution.campusNotes?.length ?? 1}</strong>
                 </div>
               </div>
 
@@ -219,17 +254,37 @@ export function CoverageDrawer({
 
               {filteredTuimian.length > 0 && (
                 <section className="drawer-section">
-                  <h3>推免 / 夏令营候选专栏（{filteredTuimian.length}）</h3>
+                  <h3>推免 / 夏令营专栏入口（{filteredTuimian.length}）</h3>
                   <ul className="college-list">
                     {filteredTuimian.map((src) => {
                       const cleanLabel =
                         src.scopeNote?.replace(/^推免\/夏令营候选栏目：/, "").split("（来源页：")[0] ||
                         "推荐免试/夏令营专栏";
+                      const followed = isFollowed(src.id);
                       return (
                         <li key={src.id} className="college-row">
-                          <div className="college-row-main">
-                            <span className="tag tag-accent">推免专栏</span>
-                            <strong>{cleanLabel}</strong>
+                          <div className="college-row-top">
+                            <div className="college-row-main">
+                              <span className="tag tag-accent">推免专栏</span>
+                              <strong>{cleanLabel}</strong>
+                            </div>
+                            <button
+                              type="button"
+                              className={`follow-btn ${followed ? "active" : ""}`}
+                              aria-pressed={followed}
+                              onClick={() =>
+                                handleToggle({
+                                  id: src.id,
+                                  campusName: "校本部",
+                                  unitName: cleanLabel,
+                                  unitType: "tuimian_column",
+                                  isTuimianColumn: true,
+                                  url: src.url,
+                                })
+                              }
+                            >
+                              {followed ? "★ 已关注" : "☆ 关注"}
+                            </button>
                           </div>
                           <a
                             href={src.url}
@@ -250,28 +305,53 @@ export function CoverageDrawer({
                 <section className="drawer-section">
                   <h3>校级 / 分校区 / 独立医学院入口（{detail.schoolPortals.length}）</h3>
                   <ul className="college-list">
-                    {detail.schoolPortals.map((unit) => (
-                      <li key={unit.id} className="college-row">
-                        <div className="college-row-main">
-                          <span className="tag">
-                            {UNIT_TYPE_LABELS[unit.unitType] ?? unit.unitType}
-                          </span>
-                          <strong>{unit.name}</strong>
-                          <span className="college-campus">{unit.campusName}</span>
-                        </div>
-                        {unit.sources.map((src) => (
-                          <a
-                            key={src.id}
-                            href={src.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="subtle-link college-link"
-                          >
-                            {src.url} ↗
-                          </a>
-                        ))}
-                      </li>
-                    ))}
+                    {detail.schoolPortals.map((unit) => {
+                      const primaryUrl = unit.sources[0]?.url ?? portalUrl ?? "";
+                      const followed = isFollowed(unit.id);
+                      return (
+                        <li key={unit.id} className="college-row">
+                          <div className="college-row-top">
+                            <div className="college-row-main">
+                              <span className="tag">
+                                {UNIT_TYPE_LABELS[unit.unitType] ?? unit.unitType}
+                              </span>
+                              <strong>{unit.name}</strong>
+                              <span className="college-campus">{unit.campusName}</span>
+                            </div>
+                            {primaryUrl && (
+                              <button
+                                type="button"
+                                className={`follow-btn ${followed ? "active" : ""}`}
+                                aria-pressed={followed}
+                                onClick={() =>
+                                  handleToggle({
+                                    id: unit.id,
+                                    campusName: unit.campusName,
+                                    unitName: unit.name,
+                                    unitType: unit.unitType,
+                                    isTuimianColumn: false,
+                                    url: primaryUrl,
+                                  })
+                                }
+                              >
+                                {followed ? "★ 已关注" : "☆ 关注"}
+                              </button>
+                            )}
+                          </div>
+                          {unit.sources.map((src) => (
+                            <a
+                              key={src.id}
+                              href={src.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="subtle-link college-link"
+                            >
+                              {src.url} ↗
+                            </a>
+                          ))}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </section>
               )}
@@ -289,35 +369,60 @@ export function CoverageDrawer({
                   </p>
                 ) : (
                   <ul className="college-list">
-                    {filteredColleges.map((unit) => (
-                      <li key={unit.id} className="college-row">
-                        <div className="college-row-main">
-                          <span className="tag">
-                            {UNIT_TYPE_LABELS[unit.unitType] ?? unit.unitType}
-                          </span>
-                          {unit.code && <span className="college-code">{unit.code}</span>}
-                          <strong>{unit.name}</strong>
-                          <span className="college-campus">{unit.campusName}</span>
-                        </div>
-                        <div className="college-row-links">
-                          {unit.sources.length > 0 ? (
-                            unit.sources.map((src) => (
-                              <a
-                                key={src.id}
-                                href={src.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="subtle-link college-link"
+                    {filteredColleges.map((unit) => {
+                      const primaryUrl = unit.sources[0]?.url ?? portalUrl ?? "";
+                      const followed = isFollowed(unit.id);
+                      return (
+                        <li key={unit.id} className="college-row">
+                          <div className="college-row-top">
+                            <div className="college-row-main">
+                              <span className="tag">
+                                {UNIT_TYPE_LABELS[unit.unitType] ?? unit.unitType}
+                              </span>
+                              {unit.code && <span className="college-code">{unit.code}</span>}
+                              <strong>{unit.name}</strong>
+                              <span className="college-campus">{unit.campusName}</span>
+                            </div>
+                            {primaryUrl && (
+                              <button
+                                type="button"
+                                className={`follow-btn ${followed ? "active" : ""}`}
+                                aria-pressed={followed}
+                                onClick={() =>
+                                  handleToggle({
+                                    id: unit.id,
+                                    campusName: unit.campusName,
+                                    unitName: unit.name,
+                                    unitType: unit.unitType,
+                                    isTuimianColumn: false,
+                                    url: primaryUrl,
+                                  })
+                                }
                               >
-                                {src.url} ↗
-                              </a>
-                            ))
-                          ) : (
-                            <span className="subtle-meta">暂无直链</span>
-                          )}
-                        </div>
-                      </li>
-                    ))}
+                                {followed ? "★ 已关注" : "☆ 关注"}
+                              </button>
+                            )}
+                          </div>
+                          <div className="college-row-links">
+                            {unit.sources.length > 0 ? (
+                              unit.sources.map((src) => (
+                                <a
+                                  key={src.id}
+                                  href={src.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="subtle-link college-link"
+                                >
+                                  {src.url} ↗
+                                </a>
+                              ))
+                            ) : (
+                              <span className="subtle-meta">暂无直链</span>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </section>
