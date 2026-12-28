@@ -13,6 +13,7 @@ import {
 import type { CoverageStats, Institution } from "@/lib/types";
 import { useUserStore } from "@/lib/user-store";
 import { CoverageDrawer } from "./CoverageDrawer";
+import { SchoolEmblem } from "./SchoolEmblem";
 
 type TierKey =
   | "all"
@@ -414,6 +415,11 @@ export function CoverageWorkspace() {
                   <li key={hit.unitId} className="college-row">
                     <div className="college-row-top">
                       <div className="college-row-main">
+                        <SchoolEmblem
+                          institutionId={hit.institutionId}
+                          name={hit.schoolName}
+                          size={24}
+                        />
                         <span className={`tag ${hit.isTuimianColumn ? "tag-accent" : ""}`}>
                           {hit.isTuimianColumn ? "推免专栏" : hit.moe985 ? "985" : "211"}
                         </span>
@@ -507,10 +513,19 @@ export function CoverageWorkspace() {
                       </span>
                     </div>
                   </div>
-                  <h3>{inst.currentDisplayName ?? inst.canonicalName}</h3>
-                  <p className="inst-meta">
-                    {inst.province} · {inst.rootDomain ?? inst.aliases.join(" / ")}
-                  </p>
+                  <div className="inst-title-row">
+                    <SchoolEmblem
+                      institutionId={inst.id}
+                      name={inst.currentDisplayName ?? inst.canonicalName}
+                      size={40}
+                    />
+                    <div className="inst-title-text">
+                      <h3>{inst.currentDisplayName ?? inst.canonicalName}</h3>
+                      <p className="inst-meta">
+                        {inst.province} · {inst.rootDomain ?? inst.aliases.join(" / ")}
+                      </p>
+                    </div>
+                  </div>
                   {hasDirectoryData && (
                     <div className="inst-metrics-row">
                       <span>
@@ -586,9 +601,16 @@ export function CoverageWorkspace() {
                 className="expansion-card expansion-btn"
                 onClick={() => setActiveInst(inst)}
               >
-                <strong>
-                  {inst.id} {inst.currentDisplayName ?? inst.canonicalName}
-                </strong>
+                <div className="inst-title-row compact">
+                  <SchoolEmblem
+                    institutionId={inst.id}
+                    name={inst.currentDisplayName ?? inst.canonicalName}
+                    size={28}
+                  />
+                  <strong>
+                    {inst.id} {inst.currentDisplayName ?? inst.canonicalName}
+                  </strong>
+                </div>
                 <p>
                   院系 {inst.candidateCollegeCount ?? 0} · 推免专栏 {inst.tuimianCount ?? 0}
                   {inst.auditErrors?.[0]

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { toBeijingDateKey } from "@/lib/domain";
 import { useFollowedColleges } from "@/lib/followed-store";
 import { useUserStore } from "@/lib/user-store";
+import { SchoolEmblem } from "./SchoolEmblem";
 
 const UNIT_TYPE_LABELS: Record<string, string> = {
   tuimian_column: "推免专栏",
@@ -235,9 +236,16 @@ export function SavedCollegesWorkspace() {
                             <span className="tag tag-status-open">今日已巡检</span>
                           )}
                         </div>
-                        <h3>
-                          {item.schoolName} · {item.unitName}
-                        </h3>
+                        <div className="inst-title-row compact">
+                          <SchoolEmblem
+                            institutionId={item.institutionId}
+                            name={item.schoolName}
+                            size={34}
+                          />
+                          <h3>
+                            {item.schoolName} · {item.unitName}
+                          </h3>
+                        </div>
                         <a
                           href={item.url}
                           target="_blank"

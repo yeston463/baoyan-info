@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useFollowedColleges } from "@/lib/followed-store";
 import type { CoverageDetailResponse, Institution } from "@/lib/types";
 import { useUserStore } from "@/lib/user-store";
+import { SchoolEmblem } from "./SchoolEmblem";
 
 const UNIT_TYPE_LABELS: Record<string, string> = {
   all: "全部",
@@ -122,7 +123,10 @@ export function CoverageDrawer({
 
   const displayName = institution.currentDisplayName ?? institution.canonicalName;
   const auditErrors = detail?.institution.auditErrors ?? institution.auditErrors ?? [];
-  const portalUrl = detail?.institution.officialPortalUrl ?? institution.officialPortalUrl;
+  const portalUrl =
+    detail?.institution.officialPortalUrl ??
+    institution.officialPortalUrl ??
+    detail?.schoolPortals[0]?.sources[0]?.url;
 
   const handleToggle = (entry: {
     id: string;
@@ -179,7 +183,10 @@ export function CoverageDrawer({
             <span className="tag">官方 .edu.cn 直链</span>
           </div>
 
-          <h2>{displayName}</h2>
+          <div className="drawer-title-row">
+            <SchoolEmblem institutionId={institution.id} name={displayName} size={48} />
+            <h2>{displayName}</h2>
+          </div>
           <p className="detail-school">
             点击任意院系或推免专栏的「☆ 关注」，即可加入顶部「关注院系」方便日常巡检官网。具体通知与截止时间请以各校官网为准。
           </p>
