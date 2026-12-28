@@ -34,6 +34,7 @@ from .models import (
     Institution,
     LoginCode,
     NotificationPreference,
+    OfficialSource,
     Opportunity,
     OpportunityBatch,
     ReviewTask,
@@ -46,8 +47,10 @@ from .schemas import (
     ApplicationCreateIn,
     ApplicationPatchIn,
     BugReportIn,
+    OfficialSourceIn,
     PreferencePatchIn,
     RequestCodeIn,
+    ReviewResolveIn,
     SavedItemIn,
     VerifyCodeIn,
 )
@@ -1009,6 +1012,103 @@ def create_app() -> FastAPI:
                 for task in tasks
             ]
         }
+
+    @app.post("/api/v1/admin/review-tasks/{task_id}/resolve")
+    def admin_resolve_review_task(
+        task_id: str,
+        payload: ReviewResolveIn,
+        request: Request,
+        operator: User = Depends(require_operator),
+        db: Session = Depends(get_db),
+    ):
+        task = db.get(ReviewTask, task_id)
+        if task is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "TASK_NOT_FOUND", "message": "未找到对应的审核任务。"},
+            )
+        before_status = task.status
+        task.status = f"resolved_{payload.decision}"
+        task.assigned_to = operator.id
+        task.resolved_at = datetime.now(UTC)
+        db.add(
+            AuditLog(
+                actor_type=operator.role,
+                actor_id=operator.id,
+                action=f"review.{payload.decision}",
+                entity_type="review_task",
+                entity_id=task.id,
+                before_json={"status": before_status},
+                after_json={"status": task.status},
+                reason=payload.reason,
+                request_id=getattr(request.state, "request_id", None),
+            )
+        )
+        db.commit()
+        return {"id": task.id, "status": task.status, "resolvedBy": operator.id}
+
+    @app.get("/api/v1/admin/sources")
+    def admin_list_sources(
+        _operator: User = Depends(require_operator),
+        db: Session = Depends(get_db),
+    ):
+        rows = db.query(OfficialSource).order_by(OfficialSource.id).all()
+        return {
+            "data": [
+                {
+                    "id": row.id,
+                    "academicUnitId": row.academic_unit_id,
+                    "url": row.url,
+                    "sourceKind": row.source_kind,
+                    "scopeNote": row.scope_note,
+                    "checkPolicy": row.check_policy,
+                    "enabled": row.enabled,
+                }
+                for row in rows
+            ]
+        }
+
+    @app.post("/api/v1/admin/sources", status_code=status.HTTP_201_CREATED)
+    def admin_create_source(
+        payload: OfficialSourceIn,
+        request: Request,
+        operator: User = Depends(require_operator),
+        db: Session = Depends(get_db),
+    ):
+        normalized_url = payload.url.strip().rstrip("/")
+        url_hash = hmac_sha256("source-url", normalized_url, purpose="url")
+        existing = (
+            db.query(OfficialSource).filter(OfficialSource.url_hash == url_hash).first()
+        )
+        if existing is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": "SOURCE_EXISTS", "message": "该官方来源 URL 已登记。"},
+            )
+        src = OfficialSource(
+            academic_unit_id=payload.academic_unit_id,
+            url=normalized_url,
+            url_hash=url_hash,
+            source_kind=payload.source_kind,
+            scope_note=payload.scope_note,
+            check_policy=payload.check_policy,
+            enabled=False,  # 核验通过前默认禁用自动采集
+        )
+        db.add(src)
+        db.flush()
+        db.add(
+            AuditLog(
+                actor_type=operator.role,
+                actor_id=operator.id,
+                action="source.create",
+                entity_type="official_source",
+                entity_id=src.id,
+                after_json={"url": src.url, "enabled": False},
+                request_id=getattr(request.state, "request_id", None),
+            )
+        )
+        db.commit()
+        return {"id": src.id, "url": src.url, "enabled": src.enabled}
 
     return app
 

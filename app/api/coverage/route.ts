@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { proxyBackendJson } from "@/lib/backend-proxy";
 import {
   BASELINE_STATS,
   filterInstitutions,
@@ -9,8 +10,14 @@ import {
 const allowedTiers = ["all", "985", "only211", "multiCampus", "renamed"] as const;
 type TierParam = (typeof allowedTiers)[number];
 
-export function GET(request: NextRequest) {
+export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
+  const proxied = await proxyBackendJson(
+    `/api/v1/coverage${params.toString() ? `?${params.toString()}` : ""}`,
+  ).catch(() => null);
+  if (proxied) {
+    return NextResponse.json(proxied.body, { status: proxied.status });
+  }
   const rawTier = params.get("tier") ?? "all";
   const tier: TierParam = allowedTiers.includes(rawTier as TierParam)
     ? (rawTier as TierParam)

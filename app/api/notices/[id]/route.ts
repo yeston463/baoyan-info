@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { proxyBackendJson } from "@/lib/backend-proxy";
 import { DEMO_NOW_ISO } from "@/lib/domain";
 import { DEMO_DATA_VERSION, getNotice } from "@/lib/notices";
 
@@ -7,6 +8,12 @@ export async function GET(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
+  const proxied = await proxyBackendJson(`/api/v1/notices/${encodeURIComponent(id)}`).catch(
+    () => null,
+  );
+  if (proxied) {
+    return NextResponse.json(proxied.body, { status: proxied.status });
+  }
   const notice = getNotice(id);
 
   if (!notice) {

@@ -42,3 +42,17 @@ class BugReportIn(BaseModel):
     batch_id: str | None = Field(default=None, max_length=160)
     reason: str = Field(min_length=2, max_length=128)
     detail: str = Field(default="", max_length=2000)
+
+
+class ReviewResolveIn(BaseModel):
+    decision: Literal["approve", "reject", "merge"]
+    reason: str = Field(min_length=2, max_length=500)
+
+
+class OfficialSourceIn(BaseModel):
+    academic_unit_id: str = Field(min_length=1, max_length=64)
+    url: str = Field(min_length=8, max_length=1024)
+    source_kind: Literal["html_list", "pdf_attachment", "js_rendered", "manual"] = "html_list"
+    scope_note: str | None = Field(default=None, max_length=500)
+    check_policy: str = Field(default="manual", max_length=64)
+
