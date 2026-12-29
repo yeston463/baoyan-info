@@ -602,20 +602,22 @@ export async function queryDirectorySearchFromNeon(
              i.data_source_mode,
              i.root_domain,
              i.official_portal_url,
-             MIN(s.url) AS primary_url,
-             COUNT(s.id) AS source_count,
-             BOOL_OR(COALESCE(s.enabled, FALSE)) AS any_enabled
+             sa.primary_url,
+             COALESCE(sa.source_count, 0) AS source_count,
+             COALESCE(sa.any_enabled, FALSE) AS any_enabled
       FROM academic_unit u
       JOIN campus c ON c.id = u.campus_id
       JOIN institution i ON i.id = c.institution_id
-      LEFT JOIN official_source s ON s.academic_unit_id = u.id
+      LEFT JOIN (
+        SELECT academic_unit_id,
+               MIN(url) AS primary_url,
+               COUNT(*) AS source_count,
+               BOOL_OR(COALESCE(enabled, FALSE)) AS any_enabled
+        FROM official_source
+        GROUP BY academic_unit_id
+      ) sa ON sa.academic_unit_id = u.id
       WHERE u.name <> ${TUIMIAN_UNIT_NAME}
         AND u.unit_type IN ('college','department','institute','medical_school','affiliated_hospital')
-      GROUP BY u.id, u.name, u.code, u.unit_type, c.name,
-               i.id, i.canonical_name, i.current_display_name, i.aliases_json,
-               i.province, i.city, i.moe_211, i.moe_985, i.double_first_class,
-               i.added_2025, i.needs_multi_campus_check, i.data_source_mode,
-               i.root_domain, i.official_portal_url
     `,
     sql`
       SELECT s.id AS unit_id,
