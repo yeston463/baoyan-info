@@ -24,6 +24,7 @@ import {
   writeStoredViewMode,
 } from "@/lib/followed-store";
 import { generateIcsCalendar } from "@/lib/ics-export";
+import { readMentorContactsRaw } from "@/lib/mentor-contacts-store";
 import { useUserStore } from "@/lib/user-store";
 import {
   ALLOWED_APP_STATUSES,
@@ -46,6 +47,7 @@ import { CalendarPanel } from "./workbench/CalendarPanel";
 import { CompareModal } from "./workbench/CompareModal";
 import { CustomAppModal } from "./workbench/CustomAppModal";
 import { KanbanPanel } from "./workbench/KanbanPanel";
+import { MentorContactsSection } from "./workbench/MentorContactsSection";
 import { OverviewPanel } from "./workbench/OverviewPanel";
 import { SharedMaterialsDrawer } from "./workbench/SharedMaterialsDrawer";
 import { TablePanel } from "./workbench/TablePanel";
@@ -160,6 +162,7 @@ export function SavedCollegesWorkspace() {
   };
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [syncPanelOpen, setSyncPanelOpen] = useState(false);
+  const [includeMentorsInBackup, setIncludeMentorsInBackup] = useState(false);
 
   // 免注册跨端同步码与版本号状态
   const storedCode = useSyncExternalStore(
@@ -659,18 +662,30 @@ export function SavedCollegesWorkspace() {
     }
   };
 
-  const exportJsonBackup = () => {
-    const payload = {
-      version: 3,
-      exportedAt: new Date().toISOString(),
-      items,
-    };
+  const exportJsonBackup = (includeMentors = includeMentorsInBackup) => {
+    const mentorList = includeMentors ? readMentorContactsRaw() : [];
+    const payload = includeMentors
+      ? {
+          version: 4,
+          exportedAt: new Date().toISOString(),
+          items,
+          mentorContacts: mentorList,
+        }
+      : {
+          version: 3,
+          exportedAt: new Date().toISOString(),
+          items,
+        };
     downloadBlob(
       JSON.stringify(payload, null, 2),
       "application/json;charset=utf-8",
       `baoyan-followed-${todayKey}.json`,
     );
-    notify(`已导出 JSON 备份（${items.length} 项）`);
+    notify(
+      includeMentors
+        ? `已导出 JSON 备份（${items.length} 项 + ${mentorList.length} 条导师记录）`
+        : `已导出 JSON 备份（${items.length} 项，不含导师联系记录）`,
+    );
   };
 
   const handleImportJson = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -1172,6 +1187,9 @@ export function SavedCollegesWorkspace() {
                 </button>
               </div>
             </div>
+
+            {/* 仅本机保存的导师联系记录（默认不进云同步/ICS/CSV/公开页） */}
+            <MentorContactsSection applicationId={item.id} />
           </div>
         )}
 
@@ -1258,11 +1276,19 @@ export function SavedCollegesWorkspace() {
                 >
                   复制 Markdown 清单
                 </button>
+                <label className="menu-check-row">
+                  <input
+                    type="checkbox"
+                    checked={includeMentorsInBackup}
+                    onChange={(e) => setIncludeMentorsInBackup(e.target.checked)}
+                  />
+                  <span>备份含导师记录（默认不含）</span>
+                </label>
                 <button
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    exportJsonBackup();
+                    exportJsonBackup(includeMentorsInBackup);
                     setMoreMenuOpen(false);
                   }}
                 >
@@ -1353,7 +1379,7 @@ export function SavedCollegesWorkspace() {
             <button
               type="button"
               className="secondary-button compact-btn"
-              onClick={exportJsonBackup}
+              onClick={() => exportJsonBackup()}
             >
               先导出备份
             </button>

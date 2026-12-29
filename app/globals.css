@@ -6004,3 +6004,69 @@ main {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Batch 11: Local-only mentor contacts & gated dynamic calendar subscription */
+.mentor-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.mentor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.mentor-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.mentor-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.mentor-row-main {
+  min-width: 0;
+}
+
+.menu-check-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.cal-sub-gate {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--surface-soft);
+  font-size: 12.5px;
+}
+
+.cal-sub-gate summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+}

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { buildMonthGrid } from "@/lib/domain";
+import { useUserPreferences } from "@/lib/preferences-store";
 import type { FollowedCollegeItem } from "@/lib/validation";
 import {
   buildCalendarEvents,
@@ -45,11 +46,12 @@ export function CalendarPanel({
   }) => void;
   onJumpEdit: (id: string) => void;
 }) {
+  const { prefs, toggleReminderDay, setHideEndedInCalendar } = useUserPreferences();
   const [initY, initM] = todayKey.split("-").map(Number);
   const [year, setYear] = useState(initY || 2026);
   const [month, setMonth] = useState(initM || 12);
-  const [hideEnded, setHideEnded] = useState(true);
-  const [reminderDays, setReminderDays] = useState<number[]>([1, 3]);
+  const hideEnded = prefs.hideEndedInCalendar;
+  const reminderDays = prefs.reminderDaysBefore;
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
   const [mobileShowGrid, setMobileShowGrid] = useState(false);
@@ -134,9 +136,7 @@ export function CalendarPanel({
   };
 
   const toggleReminder = (d: number) => {
-    setReminderDays((prev) =>
-      prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d].sort((a, b) => a - b),
-    );
+    toggleReminderDay(d);
   };
 
   const handleQuickAddForDate = () => {
@@ -205,17 +205,17 @@ export function CalendarPanel({
             <input
               type="checkbox"
               checked={hideEnded}
-              onChange={(e) => setHideEnded(e.target.checked)}
+              onChange={(e) => setHideEndedInCalendar(e.target.checked)}
             />
             <span>隐藏已结束</span>
           </label>
           <label className="calendar-check-opt">
             <input
               type="checkbox"
-              checked={reminderDays.includes(1)}
-              onChange={() => toggleReminder(1)}
+              checked={reminderDays.includes(7)}
+              onChange={() => toggleReminder(7)}
             />
-            <span>前1天</span>
+            <span>前7天</span>
           </label>
           <label className="calendar-check-opt">
             <input
@@ -224,6 +224,14 @@ export function CalendarPanel({
               onChange={() => toggleReminder(3)}
             />
             <span>前3天</span>
+          </label>
+          <label className="calendar-check-opt">
+            <input
+              type="checkbox"
+              checked={reminderDays.includes(1)}
+              onChange={() => toggleReminder(1)}
+            />
+            <span>前1天</span>
           </label>
           <button
             type="button"
@@ -248,14 +256,33 @@ export function CalendarPanel({
         </div>
       </div>
 
-      {/* 明确说明静态导出、时区与全天提醒行为 */}
+      {/* 明确说明静态导出、时区、全天提醒行为及动态订阅缺项门禁 */}
       <p className="subtle-meta" style={{ margin: 0 }}>
         时区 Asia/Shanghai（北京时间）；未填具体时刻保留全天（不默填 00:00/23:59）。提醒预览：
         {reminderDays.length > 0
           ? `提前 ${reminderDays.join("、")} 天`
           : "无提前提醒"}
-        （全天事件按日历客户端默认提醒时刻触发）。静态 .ics 改期后需重新导出导入。
+        （全天参考时刻 {prefs.allDayReminderTime}，实际触发由系统日历客户端决定）。静态 .ics 改期后需重新导出导入。
       </p>
+
+      <details className="cal-sub-gate">
+        <summary>
+          动态日历订阅（暂未开放 · 安全门禁已关闭）
+        </summary>
+        <div className="updates-disclosure-body">
+          <p className="subtle-meta" style={{ margin: "0 0 6px" }}>
+            为防止个人申请日程泄露，动态订阅链接当前保持关闭，开放前需满足以下三项能力：
+          </p>
+          <ul className="admin-mini-list">
+            <li>独立鉴权只读令牌表与数据库迁移（当前生产 Neon 尚未部署令牌表）。</li>
+            <li>单条订阅链接即时撤销 / 轮换能力。</li>
+            <li>服务端严格脱敏（排除导师联系记录、同步码与私密备注）。</li>
+          </ul>
+          <button type="button" className="secondary-button compact-btn" disabled>
+            生成动态订阅链接（暂不可用）
+          </button>
+        </div>
+      </details>
 
       {/* 手机默认：按日排列近期与当月日程 */}
       {!mobileShowGrid && (

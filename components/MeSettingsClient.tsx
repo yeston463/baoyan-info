@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { type ChangeEvent, useRef, useSyncExternalStore } from "react";
+import { type ChangeEvent, useRef, useState, useSyncExternalStore } from "react";
 import { toBeijingDateKey } from "@/lib/domain";
 import {
   readStoredSyncCode,
   readStoredSyncVersion,
   useFollowedColleges,
 } from "@/lib/followed-store";
+import { useMentorContacts } from "@/lib/mentor-contacts-store";
 import { useUserPreferences } from "@/lib/preferences-store";
 import { useRecentSchools } from "@/lib/recent-schools-store";
 import { useReadUpdates } from "@/lib/updates-read-store";
@@ -15,11 +16,13 @@ import { useUserStore } from "@/lib/user-store";
 
 export function MeSettingsClient() {
   const { items, importItems } = useFollowedColleges();
+  const { allContacts, clearAllContacts } = useMentorContacts();
   const { recent, clearRecent } = useRecentSchools();
   const { prefs, toggleReminderDay, setAllDayReminderTime, setHideEndedInCalendar, restoreDismissedTasks } =
     useUserPreferences();
   const { readIds } = useReadUpdates();
   const { notify } = useUserStore();
+  const [includeMentors, setIncludeMentors] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const syncCode = useSyncExternalStore(
@@ -36,11 +39,18 @@ export function MeSettingsClient() {
   const todayKey = toBeijingDateKey(new Date());
 
   const exportBackup = () => {
-    const payload = {
-      version: 3,
-      exportedAt: new Date().toISOString(),
-      items,
-    };
+    const payload = includeMentors
+      ? {
+          version: 4,
+          exportedAt: new Date().toISOString(),
+          items,
+          mentorContacts: allContacts,
+        }
+      : {
+          version: 3,
+          exportedAt: new Date().toISOString(),
+          items,
+        };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json;charset=utf-8",
     });
@@ -50,7 +60,11 @@ export function MeSettingsClient() {
     a.download = `baoyan-followed-${todayKey}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    notify(`已导出 JSON 备份（${items.length} 条记录）`);
+    notify(
+      includeMentors
+        ? `已导出 JSON 备份（${items.length} 条申请 + ${allContacts.length} 条导师记录）`
+        : `已导出 JSON 备份（${items.length} 条记录，不含导师联系记录）`,
+    );
   };
 
   const handleImport = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -96,6 +110,14 @@ export function MeSettingsClient() {
             。
           </p>
           <div className="me-actions-row">
+            <label className="material-check-inner" style={{ width: "100%" }}>
+              <input
+                type="checkbox"
+                checked={includeMentors}
+                onChange={(e) => setIncludeMentors(e.target.checked)}
+              />
+              <span>导出备份时包含本机导师联系记录（{allContacts.length} 条，默认不含）</span>
+            </label>
             <button type="button" className="secondary-button" onClick={exportBackup}>
               导出 JSON 备份
             </button>
@@ -106,6 +128,18 @@ export function MeSettingsClient() {
             >
               导入 JSON 恢复
             </button>
+            {allContacts.length > 0 && (
+              <button
+                type="button"
+                className="subtle-link"
+                onClick={() => {
+                  clearAllContacts();
+                  notify("已清空本机导师联系记录");
+                }}
+              >
+                清空导师记录
+              </button>
+            )}
             <Link href="/saved" className="subtle-link">
               管理同步码 / 轮换 / 删云端 →
             </Link>
