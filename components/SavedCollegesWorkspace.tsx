@@ -1533,13 +1533,21 @@ export function SavedCollegesWorkspace() {
             </div>
 
             <div className="workbench-export-actions">
+              {activeSelectedIds.size === 1 && (
+                <span className="subtle-meta">再选 1 项可对比</span>
+              )}
+              {activeSelectedIds.size > 5 && (
+                <span className="status-strip-danger" style={{ fontSize: "12.5px" }}>
+                  最多同时对比 5 项（当前 {activeSelectedIds.size}）
+                </span>
+              )}
               {activeSelectedIds.size >= 2 && (
                 <button
                   type="button"
                   className="primary-button compact-btn"
                   disabled={activeSelectedIds.size > 5}
                   onClick={() => setShowCompareModal(true)}
-                  title="对比已勾选的 2–5 个院系"
+                  title="对比已勾选的 2–5 个院系（关闭弹窗保留选择）"
                 >
                   对比选中 ({activeSelectedIds.size})
                 </button>

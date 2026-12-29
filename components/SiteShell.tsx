@@ -7,7 +7,38 @@ import { useFollowedColleges } from "@/lib/followed-store";
 import { useReadUpdates } from "@/lib/updates-read-store";
 import { useUserStore } from "@/lib/user-store";
 
-function NavContent() {
+function useHashSnapshot(): string {
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const sync = () => setHash(window.location.hash || "");
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  return hash;
+}
+
+function useSoftKeyboardOpen(): boolean {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    let baseHeight = vv.height;
+    const onResize = () => {
+      if (vv.height > baseHeight) baseHeight = vv.height;
+      setOpen(baseHeight - vv.height > 150);
+    };
+    vv.addEventListener("resize", onResize);
+    return () => vv.removeEventListener("resize", onResize);
+  }, []);
+  return open;
+}
+
+function NavContent({
+  onHasFollowedNew,
+}: {
+  onHasFollowedNew: (val: boolean) => void;
+}) {
   const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
   const { items: followedItems, count } = useFollowedColleges();
@@ -22,7 +53,6 @@ function NavContent() {
       .then((payload: { data?: Array<{ id: string; institutionId: string }> } | null) => {
         if (cancelled || !payload || !Array.isArray(payload.data)) return;
         setFeedRows(payload.data);
-        // 首次访问自动建立历史基线，新用户不会被 115 条历史公告点亮红点
         initBaselineIfNeeded(payload.data.map((d) => d.id));
       })
       .catch(() => undefined);
@@ -31,12 +61,15 @@ function NavContent() {
     };
   }, [initBaselineIfNeeded]);
 
-  // 仅当存在「基线之后新增 + 已关注学校」且尚未阅读的公告时才显示红点
   const followedSchoolIds = new Set(followedItems.map((i) => i.institutionId));
   const hasFollowedNewUpdate =
     baselineInitialized &&
     followedSchoolIds.size > 0 &&
     feedRows.some((r) => followedSchoolIds.has(r.institutionId) && isPostBaseline(r.id));
+
+  useEffect(() => {
+    onHasFollowedNew(hasFollowedNewUpdate);
+  }, [hasFollowedNewUpdate, onHasFollowedNew]);
 
   const isNavHome =
     (pathname === "/" || pathname.startsWith("/schools")) && !isPortalGap;
@@ -45,6 +78,7 @@ function NavContent() {
   const isCalendar =
     pathname.startsWith("/calendar") ||
     (pathname.startsWith("/saved") && searchParams.get("view") === "calendar");
+  const isMe = pathname.startsWith("/me");
 
   return (
     <nav className="main-nav" aria-label="主导航">
@@ -84,12 +118,107 @@ function NavContent() {
       >
         <span>日历</span>
       </Link>
+      <Link
+        href="/me"
+        className={isMe ? "active" : undefined}
+        aria-current={isMe ? "page" : undefined}
+      >
+        <span>我的</span>
+      </Link>
+    </nav>
+  );
+}
+
+function MobileBottomNav({ hasFollowedNew }: { hasFollowedNew: boolean }) {
+  const pathname = usePathname() || "/";
+  const nativeHash = useHashSnapshot();
+  const [clickedHash, setClickedHash] = useState<string | null>(null);
+  const keyboardOpen = useSoftKeyboardOpen();
+  const { count } = useFollowedColleges();
+
+  useEffect(() => {
+    const clear = () => setClickedHash(null);
+    window.addEventListener("hashchange", clear);
+    window.addEventListener("popstate", clear);
+    return () => {
+      window.removeEventListener("hashchange", clear);
+      window.removeEventListener("popstate", clear);
+    };
+  }, []);
+
+  if (keyboardOpen) return null;
+
+  // Next.js <Link href="/#school-list"> 可能跳过原生 hashchange，结合点击态与真实 hash 确保独立激活态
+  const effectiveHash =
+    pathname !== "/" ? "" : clickedHash !== null ? clickedHash : nativeHash;
+  const isSchoolSection =
+    pathname.startsWith("/schools") || (pathname === "/" && effectiveHash === "#school-list");
+  const isHome = pathname === "/" && !isSchoolSection;
+  const isUpdates = pathname.startsWith("/updates");
+  const isSaved = pathname.startsWith("/saved") || pathname.startsWith("/calendar");
+  const isMe = pathname.startsWith("/me") || pathname.startsWith("/coverage");
+
+  return (
+    <nav className="mobile-bottom-nav" aria-label="移动端主导航">
+      <Link
+        href="/"
+        onClick={() => setClickedHash("")}
+        className={isHome ? "active" : undefined}
+        aria-current={isHome ? "page" : undefined}
+      >
+        <span className="mob-nav-icon" aria-hidden>⌂</span>
+        <span>首页</span>
+      </Link>
+      <Link
+        href="/#school-list"
+        onClick={() => setClickedHash("#school-list")}
+        className={isSchoolSection ? "active" : undefined}
+        aria-current={isSchoolSection ? "page" : undefined}
+      >
+        <span className="mob-nav-icon" aria-hidden>▤</span>
+        <span>院校</span>
+      </Link>
+      <Link
+        href="/updates"
+        className={isUpdates ? "active" : undefined}
+        aria-current={isUpdates ? "page" : undefined}
+      >
+        <span className="mob-nav-icon" aria-hidden>
+          ◈
+          {hasFollowedNew && <span className="mob-nav-dot" aria-label="有关注动态" />}
+        </span>
+        <span>动态</span>
+      </Link>
+      <Link
+        href="/saved"
+        className={isSaved ? "active" : undefined}
+        aria-current={isSaved ? "page" : undefined}
+      >
+        <span className="mob-nav-icon" aria-hidden>
+          ✓
+          {count > 0 && (
+            <span className="mob-nav-badge" aria-label={`共 ${count} 条申请`}>
+              {count > 99 ? "99" : count}
+            </span>
+          )}
+        </span>
+        <span>申请</span>
+      </Link>
+      <Link
+        href="/me"
+        className={isMe ? "active" : undefined}
+        aria-current={isMe ? "page" : undefined}
+      >
+        <span className="mob-nav-icon" aria-hidden>◉</span>
+        <span>我的</span>
+      </Link>
     </nav>
   );
 }
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const { toast } = useUserStore();
+  const [hasFollowedNew, setHasFollowedNew] = useState(false);
 
   useEffect(() => {
     if (
@@ -120,11 +249,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
                 <Link href="/updates">官网动态</Link>
                 <Link href="/saved">我的申请</Link>
                 <Link href="/saved?view=calendar">日历</Link>
+                <Link href="/me">我的</Link>
               </nav>
             }
           >
-            <NavContent />
+            <NavContent onHasFollowedNew={setHasFollowedNew} />
           </Suspense>
+
+          <Link href="/saved?view=calendar" className="mobile-header-cal-link">
+            日历
+          </Link>
         </div>
       </header>
 
@@ -147,6 +281,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <Link href="/updates">官网动态</Link>
           <Link href="/saved">我的申请</Link>
           <Link href="/saved?view=calendar">日历</Link>
+          <Link href="/me">我的与设置</Link>
           <Link href="/?tier=schoolPortalOnly">待补直链</Link>
           <Link href="/coverage">数据说明</Link>
           <a href="https://github.com/yeston463/baoyan-info" target="_blank" rel="noreferrer">
@@ -155,6 +290,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </div>
         <span className="footer-meta">免注册 · 本地优先 · 官方入口导航</span>
       </footer>
+
+      <MobileBottomNav hasFollowedNew={hasFollowedNew} />
 
       {toast && (
         <div className="toast-banner" role="status" aria-live="polite">

@@ -129,6 +129,65 @@ export function isEndedStatus(status?: AppStatus): boolean {
   return status === "拟录取" || status === "未通过" || status === "已放弃";
 }
 
+export type DeadlineUrgencyTone =
+  | "submitted"
+  | "expired"
+  | "today"
+  | "soon"
+  | "week"
+  | "normal"
+  | "unset";
+
+export type DeadlineUrgency = {
+  tone: DeadlineUrgencyTone;
+  label: string;
+  daysLeft: number | null;
+};
+
+/**
+ * 按北京自然日计算报名截止紧迫度（文本+语义色双编码）。
+ * 绝不在仅填日期的情况下凭空推算或展示剩余小时数。
+ */
+export function getDeadlineUrgency(
+  item: Pick<FollowedCollegeItem, "appStatus" | "personalDeadline">,
+  todayKey: string,
+): DeadlineUrgency {
+  const st = item.appStatus ?? "";
+  if (st === "已投递" || st === "候补" || st === "优营" || st === "拟录取") {
+    return {
+      tone: "submitted",
+      label: st === "已投递" ? "已提交" : st,
+      daysLeft: item.personalDeadline ? diffDaysBeijing(item.personalDeadline, todayKey) : null,
+    };
+  }
+  if (st === "未通过" || st === "已放弃") {
+    return { tone: "unset", label: st, daysLeft: null };
+  }
+  if (!item.personalDeadline) {
+    return { tone: "unset", label: "未填截止日期", daysLeft: null };
+  }
+  const days = diffDaysBeijing(item.personalDeadline, todayKey);
+  if (days === null) {
+    return { tone: "unset", label: "未填截止日期", daysLeft: null };
+  }
+  if (days < 0) {
+    return { tone: "expired", label: `已截止 ${Math.abs(days)} 天`, daysLeft: days };
+  }
+  if (days === 0) {
+    return { tone: "today", label: "今日截止", daysLeft: 0 };
+  }
+  if (days === 1) {
+    return { tone: "soon", label: "明天截止", daysLeft: 1 };
+  }
+  if (days <= 3) {
+    return { tone: "soon", label: `剩 ${days} 天`, daysLeft: days };
+  }
+  if (days <= 7) {
+    return { tone: "week", label: `剩 ${days} 天`, daysLeft: days };
+  }
+  return { tone: "normal", label: `剩 ${days} 天`, daysLeft: days };
+}
+
 export function diffDaysBeijing(targetDateKey: string, todayKey: string): number | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDateKey) || !/^\d{4}-\d{2}-\d{2}$/.test(todayKey)) {
     return null;

@@ -1321,7 +1321,7 @@ export function CoverageWorkspace() {
         )}
 
         {!hasHitFilter && (
-          <p className="results-count-line">
+          <p id="school-list" className="results-count-line">
             当前展示 <strong>{filtered.length}</strong> / {totalCatalogCount} 所高校与院所（含 112 所 211 基线）
           </p>
         )}
