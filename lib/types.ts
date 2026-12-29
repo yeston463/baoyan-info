@@ -273,7 +273,12 @@ export type CoverageStats = {
   institutionsWithGe1Unit?: number;
   institutionsWithGe8Units?: number;
   institutionsWithTuimian?: number;
+  institutionsWithoutTuimian?: number;
+  institutionsSearchIndexOnly?: number;
+  institutionsWithDirectColleges?: number;
   institutionsNeedingManualReview?: number;
+  httpsUrlCount?: number;
+  httpUrlCount?: number;
   enabledSourceCount?: number;
   mappedUnitCount: number | null;
   verifiedSourceCount: number;

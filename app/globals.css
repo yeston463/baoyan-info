@@ -27,10 +27,14 @@
 
 html {
   scroll-behavior: smooth;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
+  max-width: 100%;
+  overflow-x: clip;
   background: var(--paper);
   color: var(--ink);
   font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
@@ -3527,4 +3531,183 @@ main {
 
 .drawer-title-row h2 {
   margin: 0;
+}
+
+/* Quick search chips, subject filters, and quality toggles */
+.quick-search-row,
+.subject-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-search-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-right: 2px;
+  white-space: nowrap;
+}
+
+.quick-chip,
+.toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.quick-chip:hover,
+.toggle-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+}
+
+.toggle-chip.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.subject-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.quality-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.campus-tag-pill {
+  background: #e8f1fb;
+  color: #1f4f85;
+  border: 1px solid #bfd4ee;
+}
+
+.search-source-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kpi-sub-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Saved colleges tier tags, stale highlights, and grouping */
+.saved-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tier-select-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tier-select {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tier-select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tier-badge {
+  font-weight: 600;
+}
+
+.tier-badge-冲刺 {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.tier-badge-稳妥 {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.tier-badge-保底 {
+  background: #edf3f8;
+  color: #25547a;
+}
+
+.stale-badge {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.followed-card-stale {
+  border-left: 3px solid var(--warning);
+}
+
+.grouped-schools-wrap {
+  display: grid;
+  gap: 20px;
+}
+
+.group-school-block {
+  display: grid;
+  gap: 10px;
+}
+
+.group-school-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.group-school-head strong {
+  font-size: 15px;
+}
+
+@media (max-width: 640px) {
+  .subject-bar {
+    align-items: flex-start;
+  }
+
+  .saved-actions-row .toolbar-search {
+    width: 100%;
+    flex: 1 1 100%;
+  }
 }

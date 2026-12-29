@@ -1,0 +1,55 @@
+name: Monthly Link Audit
+
+on:
+  schedule:
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx
+      - name: Polite bounded HEAD check on official portals
+        run: |
+          python - <<'EOF'
+          import concurrent.futures, json, pathlib
+          import httpx
+
+          cov = json.loads(pathlib.Path("public/data/coverage-index.json").read_text(encoding="utf-8"))
+          urls = []
+          for inst in cov["data"]:
+              u = inst.get("officialPortalUrl") or (f"https://www.{inst['rootDomain']}/" if inst.get("rootDomain") else None)
+              if u:
+                  urls.append((inst["id"], inst["canonicalName"], u))
+
+          def check(item):
+              sid, name, url = item
+              try:
+                  with httpx.Client(timeout=8.0, follow_redirects=True, verify=True, headers={"User-Agent": "BaoyanInfoMonthlyAudit/0.1"}) as c:
+                      r = c.head(url)
+                      if r.status_code == 405:
+                          r = c.get(url)
+                      return {"id": sid, "name": name, "url": url, "status": r.status_code}
+              except Exception as exc:
+                  return {"id": sid, "name": name, "url": url, "error": type(exc).__name__}
+
+          results = []
+          with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
+              for res in ex.map(check, urls):
+                  results.append(res)
+
+          bad = [r for r in results if r.get("error") or (r.get("status", 0) >= 400)]
+          out = pathlib.Path("link-audit-report.json")
+          out.write_text(json.dumps({"total": len(results), "issues": len(bad), "results": results}, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(f"Audited {len(results)} portals, {len(bad)} flagged (may include WAF 403/412 or timeout).")
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: link-audit-report
+          path: link-audit-report.json

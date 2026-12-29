@@ -3,6 +3,8 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { toBeijingDateKey } from "./domain";
 
+export type FollowTierTag = "" | "冲刺" | "稳妥" | "保底";
+
 export type FollowedCollegeItem = {
   id: string;
   institutionId: string;
@@ -17,6 +19,7 @@ export type FollowedCollegeItem = {
   isTuimianColumn: boolean;
   url: string;
   note: string;
+  tierTag?: FollowTierTag;
   lastCheckedDate: string | null;
   savedAt: string;
 };
@@ -136,6 +139,71 @@ export function useFollowedColleges() {
     );
   }, []);
 
+  const updateTierTag = useCallback((id: string, tierTag: FollowTierTag) => {
+    writeItems(
+      readSnapshot().map((item) => (item.id === id ? { ...item, tierTag } : item)),
+    );
+  }, []);
+
+  const importItems = useCallback((rawList: unknown): { added: number; skipped: number } => {
+    if (!Array.isArray(rawList)) return { added: 0, skipped: 0 };
+    const current = readSnapshot();
+    const seen = new Set(current.map((item) => item.id));
+    const validAdditions: FollowedCollegeItem[] = [];
+    let skipped = 0;
+
+    for (const candidate of rawList) {
+      if (!candidate || typeof candidate !== "object") {
+        skipped += 1;
+        continue;
+      }
+      const c = candidate as Partial<FollowedCollegeItem>;
+      if (
+        typeof c.id !== "string" ||
+        !c.id ||
+        typeof c.institutionId !== "string" ||
+        typeof c.schoolName !== "string" ||
+        typeof c.unitName !== "string" ||
+        typeof c.url !== "string" ||
+        !/^https?:\/\//.test(c.url) ||
+        seen.has(c.id)
+      ) {
+        skipped += 1;
+        continue;
+      }
+      seen.add(c.id);
+      const tierTag: FollowTierTag =
+        c.tierTag === "冲刺" || c.tierTag === "稳妥" || c.tierTag === "保底"
+          ? c.tierTag
+          : "";
+      validAdditions.push({
+        id: c.id,
+        institutionId: c.institutionId,
+        schoolName: c.schoolName,
+        moe211: typeof c.moe211 === "boolean" ? c.moe211 : undefined,
+        moe985: Boolean(c.moe985),
+        doubleFirstClass:
+          typeof c.doubleFirstClass === "boolean" ? c.doubleFirstClass : undefined,
+        added2025: typeof c.added2025 === "boolean" ? c.added2025 : undefined,
+        campusName: typeof c.campusName === "string" ? c.campusName : "校本部",
+        unitName: c.unitName,
+        unitType: typeof c.unitType === "string" ? c.unitType : "college",
+        isTuimianColumn: Boolean(c.isTuimianColumn),
+        url: c.url,
+        note: typeof c.note === "string" ? c.note : "",
+        tierTag,
+        lastCheckedDate: typeof c.lastCheckedDate === "string" ? c.lastCheckedDate : null,
+        savedAt:
+          typeof c.savedAt === "string" ? c.savedAt : new Date().toISOString(),
+      });
+    }
+
+    if (validAdditions.length > 0) {
+      writeItems([...validAdditions, ...current]);
+    }
+    return { added: validAdditions.length, skipped };
+  }, []);
+
   const clearAll = useCallback(() => {
     writeItems([]);
   }, []);
@@ -148,6 +216,8 @@ export function useFollowedColleges() {
     removeFollow,
     toggleCheckedToday,
     updateNote,
+    updateTierTag,
+    importItems,
     clearAll,
   };
 }

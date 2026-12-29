@@ -52,16 +52,18 @@ export function CoverageDrawer({
   useEffect(() => {
     let cancelled = false;
     const loadDetail = async () => {
-      try {
-        const res = await fetch(`/api/coverage/${encodeURIComponent(institution.id)}`, {
-          cache: "no-store",
-        });
-        if (res.ok) {
-          const payload = (await res.json()) as { data?: CoverageDetailResponse };
-          if (payload.data) return payload.data;
+      if (process.env.NEXT_PUBLIC_DATA_MODE === "live") {
+        try {
+          const res = await fetch(`/api/coverage/${encodeURIComponent(institution.id)}`, {
+            cache: "no-store",
+          });
+          if (res.ok) {
+            const payload = (await res.json()) as { data?: CoverageDetailResponse };
+            if (payload.data) return payload.data;
+          }
+        } catch {
+          // 无后端时平滑回退到静态快照
         }
-      } catch {
-        // 无后端时平滑回退到静态快照
       }
       const staticRes = await fetch(`/data/schools/${encodeURIComponent(institution.id)}.json`);
       if (!staticRes.ok) {
@@ -203,7 +205,7 @@ export function CoverageDrawer({
           </div>
 
           <div className="drawer-title-row">
-            <SchoolEmblem institutionId={institution.id} name={displayName} size={48} />
+            <SchoolEmblem institutionId={institution.id} name={displayName} size={48} priority />
             <h2>{displayName}</h2>
           </div>
           <p className="detail-school">

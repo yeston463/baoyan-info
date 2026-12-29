@@ -8,11 +8,13 @@ export function SchoolEmblem({
   name,
   size = 36,
   className = "",
+  priority = false,
 }: {
   institutionId: string;
   name: string;
   size?: number;
   className?: string;
+  priority?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const src = INSTITUTION_LOGOS[institutionId];
@@ -41,8 +43,8 @@ export function SchoolEmblem({
         alt={`${name}校徽`}
         width={size}
         height={size}
-        loading="lazy"
-        decoding="async"
+        loading={priority ? "eager" : "lazy"}
+        decoding={priority ? "sync" : "async"}
         onError={() => setFailed(true)}
       />
     </span>

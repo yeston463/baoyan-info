@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { useFollowedColleges } from "@/lib/followed-store";
 import { useUserStore } from "@/lib/user-store";
 
@@ -10,12 +10,11 @@ function NavContent() {
   const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
   const { count } = useFollowedColleges();
-  const isManualReview = searchParams.get("tier") === "manualReview";
+  const isPortalGap = searchParams.get("tier") === "schoolPortalOnly";
 
   const isNavHome =
-    (pathname === "/" || pathname.startsWith("/coverage")) && !isManualReview;
+    (pathname === "/" || pathname.startsWith("/coverage")) && !isPortalGap;
   const isSaved = pathname.startsWith("/saved");
-  const isGaps = isManualReview;
 
   return (
     <nav className="main-nav" aria-label="主导航">
@@ -39,11 +38,11 @@ function NavContent() {
         )}
       </Link>
       <Link
-        href="/?tier=manualReview"
-        className={isGaps ? "active" : undefined}
-        aria-current={isGaps ? "page" : undefined}
+        href="/?tier=schoolPortalOnly"
+        className={isPortalGap ? "active" : undefined}
+        aria-current={isPortalGap ? "page" : undefined}
       >
-        <span>待补缺口</span>
+        <span>待补直链</span>
       </Link>
     </nav>
   );
@@ -51,6 +50,17 @@ function NavContent() {
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const { toast } = useUserStore();
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      "serviceWorker" in navigator &&
+      window.location.hostname !== "localhost" &&
+      window.location.hostname !== "127.0.0.1"
+    ) {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+  }, []);
 
   return (
     <div className="site-shell">
@@ -68,7 +78,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <nav className="main-nav" aria-label="主导航">
                 <Link href="/">院校导航</Link>
                 <Link href="/saved">关注院系</Link>
-                <Link href="/?tier=manualReview">待补缺口</Link>
+                <Link href="/?tier=schoolPortalOnly">待补直链</Link>
               </nav>
             }
           >
@@ -99,19 +109,19 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <span>保研信息网</span>
           </Link>
           <p>
-            仅收录教育部 112 / 39 基线高校与二级学院的官方 .edu.cn 招生入口；不自动抓取截止日期，具体公告与时间请以各校官网为准。
+            收录全国 431 所推免资格高校与科研院所（含 112 所 211 / 39 所 985 基线、2025 新增备案 67 所及国科大与中科院院属研究所）官方入口；不自动抓取截止日期，具体公告与时间请以各校官网为准。
           </p>
         </div>
         <div className="footer-links">
           <Link href="/">院校导航</Link>
           <Link href="/saved">关注院系</Link>
-          <Link href="/?tier=manualReview">待补缺口</Link>
+          <Link href="/?tier=schoolPortalOnly">待补直链</Link>
           <Link href="/coverage">覆盖明细</Link>
           <a href="https://github.com/yeston463/baoyan-info" target="_blank" rel="noreferrer">
             GitHub
           </a>
         </div>
-        <span className="footer-meta">112 所 211（含 39 所 985）· 官方入口导航</span>
+        <span className="footer-meta">431 所高校与院所 · 官方入口导航</span>
       </footer>
 
       {toast && (
