@@ -348,7 +348,7 @@ export function UpdatesFeedClient() {
             {latestSeenAt && ` · 最近入库 ${latestSeenAt.slice(0, 10)}`}
           </p>
         </div>
-        {loadedUnreadCount > 0 && (
+        {loadedUnreadCount > 0 ? (
           <button
             type="button"
             className="secondary-button compact-btn"
@@ -359,6 +359,10 @@ export function UpdatesFeedClient() {
           >
             当前标为已读 ({loadedUnreadCount})
           </button>
+        ) : (
+          <Link href="/programs" className="secondary-button compact-btn">
+            精选项目 (14) →
+          </Link>
         )}
       </div>
 

@@ -6,9 +6,9 @@ import { buildStaticCoverageSummary } from "../lib/coverage-summary";
 
 test("B13-1: official-channels.json surpasses Stage-1 milestone (>=60 schools, >=50 portals) with valid unique entries", () => {
   const { summary } = buildStaticCoverageSummary();
-  assert.ok(summary.schoolsWithChannel >= 60, `expected >=60, got ${summary.schoolsWithChannel}`);
+  assert.ok(summary.schoolsWithChannel >= 70, `expected >=70, got ${summary.schoolsWithChannel}`);
   assert.ok(summary.schoolsWithPortal >= 50, `expected >=50 portals, got ${summary.schoolsWithPortal}`);
-  assert.ok(summary.schoolsWithWechat >= 20, `expected >=20 wechats, got ${summary.schoolsWithWechat}`);
+  assert.ok(summary.schoolsWithWechat >= 40, `expected >=40 wechats, got ${summary.schoolsWithWechat}`);
 
   const raw = JSON.parse(
     fs.readFileSync(path.join(process.cwd(), "public", "data", "official-channels.json"), "utf8"),

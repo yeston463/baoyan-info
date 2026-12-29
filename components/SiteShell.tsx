@@ -74,6 +74,7 @@ function NavContent({
   const isNavHome =
     (pathname === "/" || pathname.startsWith("/schools")) && !isPortalGap;
   const isUpdates = pathname.startsWith("/updates");
+  const isPrograms = pathname.startsWith("/programs");
   const isSaved = pathname.startsWith("/saved") && searchParams.get("view") !== "calendar";
   const isCalendar =
     pathname.startsWith("/calendar") ||
@@ -98,6 +99,13 @@ function NavContent({
         {hasFollowedNewUpdate && (
           <span className="nav-dot" aria-label="关注的学校有新公告" />
         )}
+      </Link>
+      <Link
+        href="/programs"
+        className={isPrograms ? "active" : undefined}
+        aria-current={isPrograms ? "page" : undefined}
+      >
+        <span>精选项目</span>
       </Link>
       <Link
         href="/saved"
@@ -279,6 +287,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <div className="footer-links">
           <Link href="/">院校导航</Link>
           <Link href="/updates">官网动态</Link>
+          <Link href="/programs">精选项目</Link>
           <Link href="/saved">我的申请</Link>
           <Link href="/saved?view=calendar">日历</Link>
           <Link href="/me">我的与设置</Link>
