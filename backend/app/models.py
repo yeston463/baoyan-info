@@ -44,6 +44,14 @@ class Institution(Base):
     city: Mapped[str] = mapped_column(String(64), nullable=False)
     moe_211: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     moe_985: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    double_first_class: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    tuimian_eligible: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    tuimian_receiver_only: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    added_2025: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    expansion_group: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    data_source_mode: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    root_domain: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    audit_errors_json: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     needs_multi_campus_check: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     rename_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     coverage_status: Mapped[str] = mapped_column(String(32), default="待核实", nullable=False)
@@ -98,7 +106,9 @@ class AcademicUnit(Base):
 class OfficialSource(Base):
     __tablename__ = "official_source"
     __table_args__ = (
-        UniqueConstraint("url_hash", name="uq_official_source_url_hash"),
+        UniqueConstraint(
+            "academic_unit_id", "url_hash", name="uq_official_source_unit_url_hash"
+        ),
         Index("ix_official_source_enabled_next", "enabled", "next_check_at"),
     )
 

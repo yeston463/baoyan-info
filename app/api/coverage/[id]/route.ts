@@ -17,7 +17,7 @@ export async function GET(
   const unitType = params.get("unitType") ?? "all";
 
   if (isNeonConfigured()) {
-    const cacheKey = `cov:detail:v1:${id}:${unitType}:${q.trim().toLowerCase()}`;
+    const cacheKey = `cov:detail:v2:${id}:${unitType}:${q.trim().toLowerCase()}`;
     const cached = await cacheGetJson<Record<string, unknown>>(cacheKey);
     if (cached) {
       return NextResponse.json(cached, { headers: { "X-Cache": "HIT" } });

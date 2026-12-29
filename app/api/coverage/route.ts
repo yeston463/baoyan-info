@@ -17,10 +17,15 @@ const allowedTiers = [
   "all",
   "985",
   "only211",
+  "doubleFirstClass",
+  "non211",
+  "added2025",
+  "withTuimian",
+  "schoolPortalOnly",
+  "noTuimian",
   "multiCampus",
   "renamed",
   "manualReview",
-  "withTuimian",
 ] as const;
 type TierParam = (typeof allowedTiers)[number];
 
@@ -35,7 +40,7 @@ export async function GET(request: NextRequest) {
 
   // 1) Serverless 生产模式：直连 Neon pooled + Upstash REST 缓存（无常驻连接）
   if (isNeonConfigured()) {
-    const cacheKey = `cov:v1:${tier}:${province}:${keyword.trim().toLowerCase()}`;
+    const cacheKey = `cov:v2:${tier}:${province}:${keyword.trim().toLowerCase()}`;
     const cached = await cacheGetJson<Record<string, unknown>>(cacheKey);
     if (cached) {
       return NextResponse.json(cached, {
@@ -61,9 +66,17 @@ export async function GET(request: NextRequest) {
 
   // 3) 离线降级：静态 112 基线（不虚构院系或 100%）
   const baseTier =
-    tier === "manualReview" || tier === "withTuimian" ? "all" : tier;
+    tier === "manualReview" ||
+    tier === "withTuimian" ||
+    tier === "doubleFirstClass" ||
+    tier === "non211" ||
+    tier === "added2025" ||
+    tier === "schoolPortalOnly" ||
+    tier === "noTuimian"
+      ? "all"
+      : tier;
   const data =
-    tier === "withTuimian"
+    tier === "withTuimian" || tier === "non211" || tier === "added2025"
       ? []
       : filterInstitutions({ keyword, tier: baseTier, province });
 

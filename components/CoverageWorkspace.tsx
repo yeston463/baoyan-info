@@ -464,7 +464,7 @@ export function CoverageWorkspace() {
       if (apiLiveRef.current && trimmedKeyword && !activeSubjectKey && !onlyTuimianHits && !onlyDirectLinks) {
         try {
           const res = await fetch(
-            `/api/directory/search?q=${encodeURIComponent(trimmedKeyword)}&limit=12`,
+            `/api/directory/search?q=${encodeURIComponent(trimmedKeyword)}&limit=120`,
             { cache: "no-store", signal: controller.signal },
           );
           if (res.ok) {

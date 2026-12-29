@@ -16,6 +16,73 @@ const CANDIDATE_UNIT_TYPES = new Set([
   "affiliated_hospital",
 ]);
 
+const CAS_TOKEN_ALIASES: Record<string, string[]> = {
+  计算所: ["计算技术研究所"],
+  信工所: ["信息工程研究所"],
+  空天院: ["空天信息创新研究院"],
+  数学院: ["数学与系统科学研究院"],
+  心理所: ["心理研究所"],
+  地理所: ["地理", "研究所"],
+  地质地球所: ["地质与地球物理研究所"],
+  生态中心: ["生态环境研究中心"],
+  半导体所: ["半导体研究所"],
+  自动化所: ["自动化研究所"],
+  微电子所: ["微电子研究所"],
+  软件所: ["软件研究所"],
+  物理所: ["物理研究所"],
+  理论物理所: ["理论物理研究所"],
+  高能所: ["高能物理研究所"],
+  力学所: ["力学研究所"],
+  化学所: ["化学研究所"],
+  理化所: ["理化技术研究所"],
+  过程所: ["过程工程研究所"],
+  纳米中心: ["国家纳米科学中心"],
+  纳米能源所: ["纳米能源与系统研究所"],
+  水保中心: ["水土保持与生态环境研究中心"],
+  青藏所: ["青藏高原研究所"],
+  大气所: ["大气物理研究所"],
+  植物所: ["植物研究所"],
+  动物所: ["动物研究所"],
+  微生物所: ["微生物研究所"],
+  遗传所: ["遗传与发育生物学研究所"],
+  基因组所: ["北京基因组研究所"],
+  生物物理所: ["生物物理研究所"],
+  化物所: ["大连化学物理研究所"],
+  金属所: ["金属研究所"],
+  上海光机所: ["上海光学精密机械研究所"],
+  光机所: ["光学精密机械研究所"],
+  微系统所: ["上海微系统与信息技术研究所"],
+  有机所: ["上海有机化学研究所"],
+  药物所: ["上海药物研究所"],
+  宁波材料所: ["宁波材料技术与工程研究所"],
+  沈阳自动化所: ["沈阳自动化研究所"],
+  长光所: ["长春光学精密机械与物理研究所"],
+  应化所: ["长春应用化学研究所"],
+  近物所: ["近代物理研究所"],
+  兰化所: ["兰州化学物理研究所"],
+  西光所: ["西安光学精密机械研究所"],
+  声学所: ["声学研究所"],
+  电工所: ["电工研究所"],
+  工程热物理所: ["工程热物理研究所"],
+};
+
+function isRootPortalUrl(url: string | null, rootDomain: string | null): boolean {
+  if (!url) return true;
+  try {
+    const parsed = new URL(url);
+    const p = parsed.pathname.replace(/\/+$/, "");
+    if (!["", "/index.html", "/index.htm", "/index.jsp", "/default.htm"].includes(p)) {
+      return false;
+    }
+    if (parsed.search) return false;
+    if (!rootDomain) return p === "";
+    const stripWww = (h: string) => h.trim().toLowerCase().replace(/^www\./, "");
+    return stripWww(parsed.hostname) === stripWww(rootDomain);
+  } catch {
+    return false;
+  }
+}
+
 function asArray<T>(val: unknown): T[] {
   return Array.isArray(val) ? (val as T[]) : [];
 }
@@ -42,7 +109,9 @@ export async function queryCoverageFromNeon(params: {
   const [instRows, campusRows, unitAggRows, srcAggRows] = await Promise.all([
     sql`
       SELECT id, canonical_name, current_display_name, aliases_json, province, city,
-             moe_211, moe_985, needs_multi_campus_check, rename_note, coverage_status,
+             moe_211, moe_985, double_first_class, tuimian_eligible, tuimian_receiver_only,
+             added_2025, expansion_group, data_source_mode, root_domain, audit_errors_json,
+             needs_multi_campus_check, rename_note, coverage_status,
              official_portal_url, last_checked_at
       FROM institution
       ORDER BY id
@@ -112,25 +181,46 @@ export async function queryCoverageFromNeon(params: {
 
   const provinceSet = new Set<string>();
   const filtered: Institution[] = [];
+  let total211 = 0;
   let total985 = 0;
+  let totalExpandedNon211 = 0;
+  let totalDoubleFirstClass = 0;
+  let totalAdded2025 = 0;
   let multiCampusFlagged = 0;
   let renameFlagged = 0;
   let ge1 = 0;
   let ge8 = 0;
   let withTuimian = 0;
+  let searchIndexOnly = 0;
 
   for (const row of instRows as Array<Record<string, unknown>>) {
     const id = String(row.id);
+    const moe211 = Boolean(row.moe_211);
     const moe985 = Boolean(row.moe_985);
+    const doubleFirstClass = Boolean(row.double_first_class);
+    const tuimianEligible =
+      row.tuimian_eligible === null || row.tuimian_eligible === undefined
+        ? true
+        : Boolean(row.tuimian_eligible);
+    const tuimianReceiverOnly = Boolean(row.tuimian_receiver_only);
+    const added2025 = Boolean(row.added_2025);
+    const expansionGroup = row.expansion_group ? String(row.expansion_group) : undefined;
+    const dataSourceMode = row.data_source_mode ? String(row.data_source_mode) : undefined;
+    const auditErrors = asArray<string>(row.audit_errors_json);
     const needsMulti = Boolean(row.needs_multi_campus_check);
     const renameNote = row.rename_note ? String(row.rename_note) : undefined;
     const prov = String(row.province);
     for (const part of prov.split("/")) {
       if (part.trim()) provinceSet.add(part.trim());
     }
+    if (moe211) total211 += 1;
+    else totalExpandedNon211 += 1;
     if (moe985) total985 += 1;
+    if (doubleFirstClass) totalDoubleFirstClass += 1;
+    if (added2025) totalAdded2025 += 1;
     if (needsMulti) multiCampusFlagged += 1;
     if (renameNote) renameFlagged += 1;
+    if (dataSourceMode === "public_search_index") searchIndexOnly += 1;
 
     const candCnt = candMap.get(id) ?? 0;
     const tmCnt = tuimianMap.get(id) ?? 0;
@@ -139,21 +229,38 @@ export async function queryCoverageFromNeon(params: {
     if (tmCnt >= 1) withTuimian += 1;
 
     if (tier === "985" && !moe985) continue;
-    if (tier === "only211" && moe985) continue;
+    if (tier === "only211" && (!moe211 || moe985)) continue;
+    if (tier === "doubleFirstClass" && !doubleFirstClass) continue;
+    if (tier === "non211" && moe211) continue;
+    if (tier === "added2025" && !added2025) continue;
     if (tier === "multiCampus" && !needsMulti) continue;
     if (tier === "renamed" && !renameNote) continue;
     if (tier === "manualReview" && candCnt >= 8) continue;
     if (tier === "withTuimian" && tmCnt === 0) continue;
+    if (tier === "noTuimian" && tmCnt > 0) continue;
+    if (tier === "schoolPortalOnly" && dataSourceMode !== "public_search_index") continue;
     if (province !== "全部" && !prov.includes(province)) continue;
 
     const aliases = asArray<string>(row.aliases_json);
     const campusNotes = campusesByInst.get(id) ?? [];
+    const portalUrl = row.official_portal_url
+      ? String(row.official_portal_url)
+      : undefined;
+    let rootDomain = row.root_domain ? String(row.root_domain) : null;
+    if (!rootDomain && portalUrl) {
+      const m = portalUrl.toLowerCase().match(/([a-z0-9-]+\.edu\.cn)/);
+      rootDomain = m ? m[1] : null;
+    }
+
     const hay = [
       id,
       String(row.canonical_name),
       row.current_display_name ? String(row.current_display_name) : "",
       prov,
       String(row.city),
+      rootDomain ?? "",
+      doubleFirstClass ? "双一流" : "",
+      added2025 ? "2025新增" : "",
       ...aliases,
       ...campusNotes.map((c) => c.name),
     ]
@@ -163,14 +270,6 @@ export async function queryCoverageFromNeon(params: {
 
     const auditStatus =
       candCnt >= 8 ? "discovered" : candCnt >= 1 ? "partial" : "manual_review";
-    const portalUrl = row.official_portal_url
-      ? String(row.official_portal_url)
-      : undefined;
-    let rootDomain: string | null = null;
-    if (portalUrl) {
-      const m = portalUrl.toLowerCase().match(/([a-z0-9-]+\.edu\.cn)/);
-      rootDomain = m ? m[1] : null;
-    }
 
     filtered.push({
       id,
@@ -181,8 +280,14 @@ export async function queryCoverageFromNeon(params: {
       aliases,
       province: prov,
       city: String(row.city),
-      moe211: true,
+      moe211,
       moe985,
+      doubleFirstClass,
+      tuimianEligible,
+      tuimianReceiverOnly,
+      added2025,
+      expansionGroup,
+      dataSourceMode,
       needsMultiCampusCheck: needsMulti,
       campusNotes,
       renameNote,
@@ -194,13 +299,13 @@ export async function queryCoverageFromNeon(params: {
       verifiedSourceCount: enabledMap.get(id) ?? 0,
       auditStatus,
       rootDomain,
-      auditErrors: [],
+      auditErrors,
       lastCheckedAt: row.last_checked_at ? String(row.last_checked_at) : null,
       officialPortalUrl: portalUrl,
     });
   }
 
-  const total211 = (instRows as Array<unknown>).length;
+  const totalCatalog = (instRows as Array<unknown>).length;
   const totalUnits = Array.from(unitTotalMap.values()).reduce((a, b) => a + b, 0);
   const totalCandidates = Array.from(candMap.values()).reduce((a, b) => a + b, 0);
   const totalSources = Array.from(srcMap.values()).reduce((a, b) => a + b, 0);
@@ -215,6 +320,10 @@ export async function queryCoverageFromNeon(params: {
       total211,
       total985,
       only211: total211 - total985,
+      totalExpandedNon211,
+      totalDoubleFirstClass,
+      totalAdded2025,
+      totalCatalog,
       multiCampusFlagged,
       renameFlagged,
       totalCampuses: (campusRows as Array<unknown>).length,
@@ -225,7 +334,10 @@ export async function queryCoverageFromNeon(params: {
       institutionsWithGe1Unit: ge1,
       institutionsWithGe8Units: ge8,
       institutionsWithTuimian: withTuimian,
-      institutionsNeedingManualReview: total211 - ge8,
+      institutionsWithoutTuimian: totalCatalog - withTuimian,
+      institutionsSearchIndexOnly: searchIndexOnly,
+      institutionsWithDirectColleges: totalCatalog - searchIndexOnly,
+      institutionsNeedingManualReview: totalCatalog - ge8,
       enabledSourceCount: totalEnabled,
       mappedUnitCount: null,
       verifiedSourceCount: totalEnabled,
@@ -254,7 +366,9 @@ export async function queryCoverageDetailFromNeon(
 
   const instRows = (await sql`
     SELECT id, canonical_name, current_display_name, aliases_json, province, city,
-           moe_211, moe_985, needs_multi_campus_check, rename_note, coverage_status,
+           moe_211, moe_985, double_first_class, tuimian_eligible, tuimian_receiver_only,
+           added_2025, expansion_group, data_source_mode, root_domain, audit_errors_json,
+           needs_multi_campus_check, rename_note, coverage_status,
            official_portal_url, last_checked_at
     FROM institution
     WHERE id = ${institutionId}
@@ -402,8 +516,8 @@ export async function queryCoverageDetailFromNeon(
   const portalUrl = inst.official_portal_url
     ? String(inst.official_portal_url)
     : undefined;
-  let rootDomain: string | null = null;
-  if (portalUrl) {
+  let rootDomain = inst.root_domain ? String(inst.root_domain) : null;
+  if (!rootDomain && portalUrl) {
     const m = portalUrl.toLowerCase().match(/([a-z0-9-]+\.edu\.cn)/);
     rootDomain = m ? m[1] : null;
   }
@@ -418,8 +532,17 @@ export async function queryCoverageDetailFromNeon(
       aliases: asArray<string>(inst.aliases_json),
       province: String(inst.province),
       city: String(inst.city),
-      moe211: true,
+      moe211: Boolean(inst.moe_211),
       moe985: Boolean(inst.moe_985),
+      doubleFirstClass: Boolean(inst.double_first_class),
+      tuimianEligible:
+        inst.tuimian_eligible === null || inst.tuimian_eligible === undefined
+          ? true
+          : Boolean(inst.tuimian_eligible),
+      tuimianReceiverOnly: Boolean(inst.tuimian_receiver_only),
+      added2025: Boolean(inst.added_2025),
+      expansionGroup: inst.expansion_group ? String(inst.expansion_group) : undefined,
+      dataSourceMode: inst.data_source_mode ? String(inst.data_source_mode) : undefined,
       needsMultiCampusCheck: Boolean(inst.needs_multi_campus_check),
       campusNotes,
       renameNote: inst.rename_note ? String(inst.rename_note) : undefined,
@@ -436,7 +559,7 @@ export async function queryCoverageDetailFromNeon(
             ? "partial"
             : "manual_review",
       rootDomain,
-      auditErrors: [],
+      auditErrors: asArray<string>(inst.audit_errors_json),
       lastCheckedAt: inst.last_checked_at ? String(inst.last_checked_at) : null,
       officialPortalUrl: portalUrl,
     },
@@ -453,90 +576,170 @@ export async function queryDirectorySearchFromNeon(
 ): Promise<{ data: Array<Record<string, unknown>>; total: number } | null> {
   const sql = getNeonSql();
   if (!sql) return null;
-  const tokens = rawQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return { data: [], total: 0 };
+  const rawTokens = rawQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (rawTokens.length === 0) return { data: [], total: 0 };
+  const tokens = rawTokens.flatMap((t) => CAS_TOKEN_ALIASES[t] ?? [t]);
 
-  // 先读取轻量的院系索引行做多词 AND + 别名匹配（总行数 ~3,000，Neon Serverless 毫秒级返回）
-  const rows = (await sql`
-    SELECT u.id AS unit_id,
-           u.name AS unit_name,
-           u.code AS unit_code,
-           u.unit_type,
-           c.name AS campus_name,
-           i.id AS inst_id,
-           i.canonical_name,
-           i.current_display_name,
-           i.aliases_json,
-           i.province,
-           i.city,
-           i.moe_985,
-           i.official_portal_url,
-           MIN(s.url) AS primary_url,
-           COUNT(s.id) AS source_count,
-           BOOL_OR(COALESCE(s.enabled, FALSE)) AS any_enabled
-    FROM academic_unit u
-    JOIN campus c ON c.id = u.campus_id
-    JOIN institution i ON i.id = c.institution_id
-    LEFT JOIN official_source s ON s.academic_unit_id = u.id
-    GROUP BY u.id, u.name, u.code, u.unit_type, c.name,
-             i.id, i.canonical_name, i.current_display_name, i.aliases_json,
-             i.province, i.city, i.moe_985, i.official_portal_url
-  `) as Array<Record<string, unknown>>;
+  // 直接检索全部学院 + 推免专栏（与静态 compact 索引保持 100% 一致）
+  const [unitRows, tmRows] = await Promise.all([
+    sql`
+      SELECT u.id AS unit_id,
+             u.name AS unit_name,
+             u.code AS unit_code,
+             u.unit_type,
+             c.name AS campus_name,
+             i.id AS inst_id,
+             i.canonical_name,
+             i.current_display_name,
+             i.aliases_json,
+             i.province,
+             i.city,
+             i.moe_211,
+             i.moe_985,
+             i.double_first_class,
+             i.added_2025,
+             i.needs_multi_campus_check,
+             i.data_source_mode,
+             i.root_domain,
+             i.official_portal_url,
+             MIN(s.url) AS primary_url,
+             COUNT(s.id) AS source_count,
+             BOOL_OR(COALESCE(s.enabled, FALSE)) AS any_enabled
+      FROM academic_unit u
+      JOIN campus c ON c.id = u.campus_id
+      JOIN institution i ON i.id = c.institution_id
+      LEFT JOIN official_source s ON s.academic_unit_id = u.id
+      WHERE u.name <> ${TUIMIAN_UNIT_NAME}
+        AND u.unit_type IN ('college','department','institute','medical_school','affiliated_hospital')
+      GROUP BY u.id, u.name, u.code, u.unit_type, c.name,
+               i.id, i.canonical_name, i.current_display_name, i.aliases_json,
+               i.province, i.city, i.moe_211, i.moe_985, i.double_first_class,
+               i.added_2025, i.needs_multi_campus_check, i.data_source_mode,
+               i.root_domain, i.official_portal_url
+    `,
+    sql`
+      SELECT s.id AS unit_id,
+             s.scope_note,
+             s.url AS primary_url,
+             s.enabled AS any_enabled,
+             c.name AS campus_name,
+             i.id AS inst_id,
+             i.canonical_name,
+             i.current_display_name,
+             i.aliases_json,
+             i.province,
+             i.city,
+             i.moe_211,
+             i.moe_985,
+             i.double_first_class,
+             i.added_2025,
+             i.needs_multi_campus_check,
+             i.data_source_mode,
+             i.root_domain
+      FROM official_source s
+      JOIN academic_unit u ON u.id = s.academic_unit_id
+      JOIN campus c ON c.id = u.campus_id
+      JOIN institution i ON i.id = c.institution_id
+      WHERE u.name = ${TUIMIAN_UNIT_NAME}
+    `,
+  ]);
 
-  const matched = rows
+  const combined: Array<Record<string, unknown>> = [];
+  for (const r of tmRows as Array<Record<string, unknown>>) {
+    const cleanLabel = String(r.scope_note ?? "推免/夏令营专栏")
+      .replace(/^推免\/夏令营候选栏目：/, "")
+      .replace(/^推免\/夏令营官方入口：/, "")
+      .split("（来源页：")[0]
+      .split("（公开搜索核验：")[0];
+    combined.push({
+      unitId: String(r.unit_id),
+      institutionId: String(r.inst_id),
+      schoolName: r.current_display_name
+        ? String(r.current_display_name)
+        : String(r.canonical_name),
+      aliases: asArray<string>(r.aliases_json),
+      moe211: Boolean(r.moe_211),
+      moe985: Boolean(r.moe_985),
+      doubleFirstClass: Boolean(r.double_first_class),
+      added2025: Boolean(r.added_2025),
+      needsMultiCampusCheck: Boolean(r.needs_multi_campus_check),
+      isSearchIndexOnly: r.data_source_mode === "public_search_index",
+      province: String(r.province),
+      city: String(r.city),
+      campusName: String(r.campus_name),
+      unitName: cleanLabel || "推免/夏令营专栏",
+      unitType: "tuimian_column",
+      isTuimianColumn: true,
+      sourceCount: 1,
+      url: r.primary_url ? String(r.primary_url) : null,
+      isRootOnly: false,
+      enabled: Boolean(r.any_enabled),
+    });
+  }
+  for (const r of unitRows as Array<Record<string, unknown>>) {
+    const url = r.primary_url
+      ? String(r.primary_url)
+      : r.official_portal_url
+        ? String(r.official_portal_url)
+        : null;
+    const rd = r.root_domain ? String(r.root_domain) : null;
+    combined.push({
+      unitId: String(r.unit_id),
+      institutionId: String(r.inst_id),
+      schoolName: r.current_display_name
+        ? String(r.current_display_name)
+        : String(r.canonical_name),
+      aliases: asArray<string>(r.aliases_json),
+      moe211: Boolean(r.moe_211),
+      moe985: Boolean(r.moe_985),
+      doubleFirstClass: Boolean(r.double_first_class),
+      added2025: Boolean(r.added_2025),
+      needsMultiCampusCheck: Boolean(r.needs_multi_campus_check),
+      isSearchIndexOnly: r.data_source_mode === "public_search_index",
+      province: String(r.province),
+      city: String(r.city),
+      campusName: String(r.campus_name),
+      unitName: String(r.unit_name),
+      unitType: String(r.unit_type),
+      unitCode: r.unit_code ? String(r.unit_code) : "",
+      isTuimianColumn: false,
+      sourceCount: asNumber(r.source_count),
+      url,
+      isRootOnly: isRootPortalUrl(url, rd),
+      enabled: Boolean(r.any_enabled),
+    });
+  }
+
+  const matched = combined
     .filter((r) => {
       const hay = [
-        String(r.inst_id),
-        String(r.canonical_name),
-        r.current_display_name ? String(r.current_display_name) : "",
-        ...asArray<string>(r.aliases_json),
+        String(r.institutionId),
+        String(r.schoolName),
+        ...asArray<string>(r.aliases),
         String(r.province),
         String(r.city),
-        String(r.campus_name),
-        String(r.unit_name),
-        r.unit_code ? String(r.unit_code) : "",
+        String(r.campusName),
+        String(r.unitName),
+        r.unitCode ? String(r.unitCode) : "",
       ]
         .join(" ")
         .toLowerCase();
       return tokens.every((t) => hay.includes(t));
     })
     .sort((a, b) => {
-      const rank = (r: Record<string, unknown>) =>
-        String(r.unit_name) === TUIMIAN_UNIT_NAME
-          ? 0
-          : CANDIDATE_UNIT_TYPES.has(String(r.unit_type))
-            ? 1
-            : 2;
-      const dr = rank(a) - rank(b);
-      if (dr !== 0) return dr;
-      const di = String(a.inst_id).localeCompare(String(b.inst_id));
-      if (di !== 0) return di;
-      return String(a.unit_name).localeCompare(String(b.unit_name), "zh-CN");
+      const tmDiff = Number(Boolean(b.isTuimianColumn)) - Number(Boolean(a.isTuimianColumn));
+      if (tmDiff !== 0) return tmDiff;
+      const dirDiff = Number(!b.isRootOnly) - Number(!a.isRootOnly);
+      if (dirDiff !== 0) return dirDiff;
+      const aInst = Number(a.unitType === "institute" && a.institutionId === "113");
+      const bInst = Number(b.unitType === "institute" && b.institutionId === "113");
+      if (aInst !== bInst) return bInst - aInst;
+      return String(a.institutionId).localeCompare(String(b.institutionId));
     });
 
   return {
     total: matched.length,
-    data: matched.slice(0, Math.min(30, Math.max(1, limit))).map((r) => ({
-      unitId: String(r.unit_id),
-      institutionId: String(r.inst_id),
-      schoolName: r.current_display_name
-        ? String(r.current_display_name)
-        : String(r.canonical_name),
-      moe985: Boolean(r.moe_985),
-      province: String(r.province),
-      city: String(r.city),
-      campusName: String(r.campus_name),
-      unitName: String(r.unit_name),
-      unitType: String(r.unit_type),
-      isTuimianColumn: String(r.unit_name) === TUIMIAN_UNIT_NAME,
-      sourceCount: asNumber(r.source_count),
-      url: r.primary_url
-        ? String(r.primary_url)
-        : r.official_portal_url
-          ? String(r.official_portal_url)
-          : null,
-      enabled: Boolean(r.any_enabled),
-    })),
+    data: matched.slice(0, Math.min(120, Math.max(1, limit))),
   };
 }
 
