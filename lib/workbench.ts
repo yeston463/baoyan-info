@@ -198,34 +198,162 @@ export function diffDaysBeijing(targetDateKey: string, todayKey: string): number
   return Math.round((t - now) / 86_400_000);
 }
 
-export function getEffectiveMaterials(item: FollowedCollegeItem): {
+export type EffectiveMaterialsSummary = {
   done: number;
   total: number;
   missingLabels: string[];
-} {
+  /** 完整可读文本（分母为 0 时绝不显示“已完成”或虚假 0/6） */
+  displayText: string;
+  /** 紧凑徽章文本 */
+  shortText: string;
+  /** 严格为 false 当 total === 0 */
+  isComplete: boolean;
+  /** 是否存在官方明确的必交/已确认适用要求，或用户自建/已启用模板 */
+  hasOfficialRequirement: boolean;
+  usesGeneralTemplate: boolean;
+  isSubmitted: boolean;
+  officialRequired: { done: number; total: number };
+  conditional: { total: number; applicable: number; done: number };
+  optional: { total: number; done: number };
+  verify: { total: number };
+  userCustom: { done: number; total: number };
+  generalPrepared: { done: number; total: number };
+};
+
+/**
+ * 诚实计算材料完成度，区分五类信息：
+ * 1. 官方明确必交材料（source=imported, requirement=required）→ 默认计入分母
+ * 2. 官方条件性材料（requirement=conditional）→ 仅在用户标记 applicable=true 后计入分母
+ * 3. 通用建议模板（6 项内置项）→ 历史旧记录（legacy_default，无 sourceProgramId 且未指定模式）保留原兼容计算；
+ *    结构化项目导入（explicit_official）默认不计入分母，须用户主动启用 generalTemplateEnabled 才计算
+ * 4. 用户自定义材料（source=manual 或无 source 且非导入说明）→ 计入分母
+ * 5. 官方说明 / 选交 / 待核对 → 绝不混入必交分母；分母为 0 时严格返回 isComplete=false 与「官方材料要求暂未明确」
+ */
+export function getEffectiveMaterials(item: FollowedCollegeItem): EffectiveMaterialsSummary {
   const skippedSet = new Set<MaterialKey>(item.skippedMaterials ?? []);
-  let done = 0;
-  let total = 0;
+  const isExplicitOfficial =
+    item.materialMode === "explicit_official" ||
+    (item.materialMode === undefined &&
+      Boolean(item.sourceProgramId) &&
+      !item.generalTemplateEnabled);
+  const usesGeneralTemplate =
+    item.generalTemplateEnabled === true ||
+    item.materialMode === "general_template" ||
+    !isExplicitOfficial;
+
+  const isSubmitted = Boolean(
+    item.materials?.submitted ||
+      item.appStatus === "已投递" ||
+      item.appStatus === "入营" ||
+      item.appStatus === "待面试" ||
+      item.appStatus === "优营" ||
+      item.appStatus === "候补" ||
+      item.appStatus === "拟录取",
+  );
+
+  let generalDone = 0;
+  let generalTotal = 0;
+  let prepDone = 0;
+  let prepTotal = 0;
   const missingLabels: string[] = [];
 
   for (const key of MATERIAL_KEYS) {
     if (skippedSet.has(key)) continue;
-    total += 1;
-    if (item.materials?.[key]) {
-      done += 1;
-    } else {
-      missingLabels.push(MATERIAL_LABELS[key]);
+    if (key !== "submitted") {
+      prepTotal += 1;
+      if (item.materials?.[key]) prepDone += 1;
+    }
+    if (usesGeneralTemplate) {
+      generalTotal += 1;
+      if (item.materials?.[key]) generalDone += 1;
+      else missingLabels.push(MATERIAL_LABELS[key]);
     }
   }
 
+  let reqDone = 0;
+  let reqTotal = 0;
+  let condTotal = 0;
+  let condApplicable = 0;
+  let condDone = 0;
+  let optTotal = 0;
+  let optDone = 0;
+  let verifyTotal = 0;
+  let customDone = 0;
+  let customTotal = 0;
+
   for (const cm of item.customMaterials ?? []) {
     if (cm.skipped) continue;
-    total += 1;
-    if (cm.done) done += 1;
-    else missingLabels.push(cm.label);
+    if (cm.source === "imported") {
+      if (cm.requirement === "conditional") {
+        condTotal += 1;
+        if (cm.applicable === true) {
+          condApplicable += 1;
+          if (cm.done) condDone += 1;
+          else missingLabels.push(cm.label);
+        }
+      } else if (cm.requirement === "optional") {
+        optTotal += 1;
+        if (cm.done) optDone += 1;
+      } else if (cm.requirement === "verify") {
+        verifyTotal += 1;
+      } else {
+        // 默认 imported 无特殊标签或 requirement === "required" -> 官方明确必交
+        reqTotal += 1;
+        if (cm.done) reqDone += 1;
+        else missingLabels.push(cm.label);
+      }
+    } else {
+      customTotal += 1;
+      if (cm.done) customDone += 1;
+      else missingLabels.push(cm.label);
+    }
   }
 
-  return { done, total, missingLabels };
+  const done = (usesGeneralTemplate ? generalDone : 0) + reqDone + condDone + customDone;
+  const total =
+    (usesGeneralTemplate ? generalTotal : 0) + reqTotal + condApplicable + customTotal;
+  const hasOfficialRequirement = reqTotal + condTotal + optTotal + verifyTotal > 0;
+  const isComplete = total > 0 && done === total;
+
+  let displayText: string;
+  let shortText: string;
+  if (total === 0) {
+    if (condTotal > 0 || verifyTotal > 0 || optTotal > 0) {
+      const notes: string[] = [];
+      if (condTotal > 0) notes.push(`条件适用 ${condTotal} 项`);
+      if (verifyTotal > 0) notes.push(`待核对 ${verifyTotal} 项`);
+      if (optTotal > 0) notes.push(`选交 ${optTotal} 项`);
+      displayText = `暂未计入必交（含${notes.join("、")}）`;
+      shortText = "待确认";
+    } else {
+      displayText = "官方材料要求暂未明确";
+      shortText = "暂未明确";
+    }
+  } else if (isExplicitOfficial && !usesGeneralTemplate && customTotal === 0) {
+    displayText = `官方明确 ${done}/${total}`;
+    shortText = `${done}/${total}`;
+  } else {
+    displayText = `${done}/${total}`;
+    shortText = `${done}/${total}`;
+  }
+
+  return {
+    done,
+    total,
+    missingLabels,
+    displayText,
+    shortText,
+    isComplete,
+    hasOfficialRequirement,
+    usesGeneralTemplate,
+    isSubmitted,
+    officialRequired: { done: reqDone, total: reqTotal },
+    conditional: { total: condTotal, applicable: condApplicable, done: condDone },
+    optional: { total: optTotal, done: optDone },
+    verify: { total: verifyTotal },
+    userCustom: { done: customDone, total: customTotal },
+    generalPrepared: { done: prepDone, total: prepTotal },
+  };
 }
 
 export function parseTimeRangeMinutes(

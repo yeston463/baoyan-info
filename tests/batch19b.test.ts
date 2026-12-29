@@ -103,9 +103,15 @@ test("B19B-2: THU school, CS, EE stay 3 distinct items; prose notices excluded f
   assert.equal(list.length, 3);
   assert.equal(list[1].customMaterials?.length ?? 0, 0);
   assert.equal(list[2].customMaterials?.length ?? 0, 0);
-  // 只有内置 6 项通用材料，没有任何“以官方附件为准”混入分母
-  assert.equal(getEffectiveMaterials(list[1]).total, 6);
-  assert.equal(getEffectiveMaterials(list[2]).total, 6);
+  // Batch 19E：结构化项目仅有说明文字时绝不默认显示 0/6，诚实标明「官方材料要求暂未明确」且 isComplete=false
+  const csMat = getEffectiveMaterials(list[1]);
+  const eeMat = getEffectiveMaterials(list[2]);
+  assert.equal(csMat.total, 0);
+  assert.equal(csMat.isComplete, false);
+  assert.equal(csMat.displayText, "官方材料要求暂未明确");
+  assert.equal(eeMat.total, 0);
+  assert.equal(eeMat.isComplete, false);
+  assert.equal(eeMat.displayText, "官方材料要求暂未明确");
 
   // 重复点击同一项目命中精确原记录（幂等）
   const csAgain = matchApplicationBySource(list, {

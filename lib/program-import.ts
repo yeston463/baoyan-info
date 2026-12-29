@@ -3,6 +3,7 @@ import type { CuratedProgram, MaterialRequirementLevel, ProgramBatchOption } fro
 import { resolveProgramMaterials } from "./program-materials";
 import { mapMaterialToBuiltinKey } from "./program-materials";
 import { computeProgramStatus } from "./program-status";
+import { buildImportedOfficialSnapshot } from "./sync-merge";
 import {
   CUSTOM_MATERIAL_LABEL_MAX,
   type CustomMaterialItem,
@@ -575,7 +576,12 @@ export function applyImportSelection(
     sourceVerifiedAt: program.verifiedAt,
     importedAt: nowIso,
     importedFields: Array.from(importedFieldsSet),
+    importedSnapshot: buildImportedOfficialSnapshot(program, plan.selectedBatch),
     importedNote: nextImportedNote,
+    materialMode: isSupplement
+      ? (existingItem!.materialMode ?? (existingItem!.generalTemplateEnabled ? "general_template" : "explicit_official"))
+      : "explicit_official",
+    generalTemplateEnabled: isSupplement ? existingItem!.generalTemplateEnabled : false,
     isTemplate: isTemplate ? true : isSupplement ? existingItem!.isTemplate : undefined,
     templateSourceYear: isTemplate
       ? program.admissionYear

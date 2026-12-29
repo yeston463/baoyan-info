@@ -15,10 +15,12 @@ import { toBeijingDateKey } from "@/lib/domain";
 import {
   type FollowTierTag,
   type FollowedCollegeItem,
+  readStoredSyncBase,
   readStoredSyncCode,
   readStoredSyncVersion,
   readStoredViewMode,
   useFollowedColleges,
+  writeStoredSyncBase,
   writeStoredSyncCode,
   writeStoredSyncVersion,
   writeStoredViewMode,
@@ -27,10 +29,11 @@ import { generateIcsCalendar } from "@/lib/ics-export";
 import { readMentorContactsRaw } from "@/lib/mentor-contacts-store";
 import { REQUIREMENT_LEVEL_META } from "@/lib/program-materials";
 import {
-  analyzeSyncConflict,
-  applySyncMerge,
-  detectCatalogDiff,
+  analyzeThreeWaySync,
+  applyThreeWaySyncMerge,
+  detectCatalogDiffDetails,
   type ProgramCatalogSnapshot,
+  type SyncDeleteDecision,
   type SyncMergeDecision,
 } from "@/lib/sync-merge";
 import { useUserStore } from "@/lib/user-store";
@@ -141,6 +144,10 @@ export function SavedCollegesWorkspace({
     batchUpdateStatus,
     toggleMaterial,
     toggleMaterialSkipped,
+    enableGeneralTemplate,
+    toggleCustomMaterialApplicable,
+    toggleCustomMaterialSkipped,
+    applyCatalogFieldUpdates,
     addCustomMaterial,
     toggleCustomMaterial,
     removeCustomMaterial,
@@ -209,6 +216,12 @@ export function SavedCollegesWorkspace({
   const [syncUpdatedAt, setSyncUpdatedAt] = useState<string | null>(null);
   const [syncConflict, setSyncConflict] = useState<SyncConflictState | null>(null);
   const [syncDecisions, setSyncDecisions] = useState<Record<string, SyncMergeDecision>>({});
+  const [syncDeleteDecisions, setSyncDeleteDecisions] = useState<
+    Record<string, SyncDeleteDecision>
+  >({});
+  const [catalogDiffChecks, setCatalogDiffChecks] = useState<
+    Record<string, Record<string, boolean>>
+  >({});
   const [confirmDeleteCloud, setConfirmDeleteCloud] = useState(false);
 
   // 筛选、多选、弹窗状态
@@ -424,6 +437,7 @@ export function SavedCollegesWorkspace({
       }
       setSyncCode(payload.code);
       setSyncVersion(payload.version ?? 1);
+      writeStoredSyncBase(items);
       setSyncUpdatedAt(payload.updatedAt ?? new Date().toISOString());
       notify(`已生成同步码 ${payload.code}（v${payload.version ?? 1}），请妥善保存`);
     } catch {
@@ -433,16 +447,25 @@ export function SavedCollegesWorkspace({
     }
   };
 
-  const pushToCloud = async (opts: { force?: boolean } = {}) => {
+  const pushToCloud = async (opts: {
+    force?: boolean;
+    overrideItems?: FollowedCollegeItem[];
+    overrideExpectedVersion?: number | null;
+  } = {}) => {
     if (!syncCode) return;
+    const payloadItems = opts.overrideItems ?? items;
+    const expVer =
+      opts.overrideExpectedVersion !== undefined
+        ? opts.overrideExpectedVersion
+        : syncVersion;
     setSyncBusy(true);
     try {
       const res = await fetch(`/api/sync/${encodeURIComponent(syncCode)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items,
-          expectedVersion: opts.force ? undefined : syncVersion ?? undefined,
+          items: payloadItems,
+          expectedVersion: opts.force ? undefined : expVer ?? undefined,
           force: Boolean(opts.force),
         }),
       });
@@ -458,13 +481,14 @@ export function SavedCollegesWorkspace({
       };
       if (res.status === 409 && payload.error === "VERSION_CONFLICT") {
         setSyncDecisions({});
+        setSyncDeleteDecisions({});
         setSyncConflict({
           remoteVersion: payload.remoteVersion ?? 1,
           remoteUpdatedAt: payload.remoteUpdatedAt ?? "",
           remoteItems: Array.isArray(payload.remoteItems) ? payload.remoteItems : [],
-          message: payload.message ?? "云端存在更新版本，请选择拉取、合并或强制覆盖。",
+          message: payload.message ?? "云端存在更新版本，请核对差异并确认合并。",
         });
-        notify("检测到多端同步版本冲突，请逐条确认处理方式");
+        notify("检测到云端版本更新（409），已重新拉取最新差异，请确认后再提交");
         return;
       }
       if (!res.ok) {
@@ -472,10 +496,16 @@ export function SavedCollegesWorkspace({
         return;
       }
       setSyncConflict(null);
+      setSyncDecisions({});
+      setSyncDeleteDecisions({});
+      if (opts.overrideItems) {
+        replaceItems(opts.overrideItems);
+      }
+      writeStoredSyncBase(payloadItems);
       if (payload.version) setSyncVersion(payload.version);
       setSyncUpdatedAt(payload.updatedAt ?? new Date().toISOString());
       notify(
-        `已上传 ${payload.itemCount ?? items.length} 项到云端（v${payload.version ?? "?"}）`,
+        `已上传 ${payload.itemCount ?? payloadItems.length} 项到云端（v${payload.version ?? "?"}）`,
       );
     } catch {
       notify("网络异常，上传失败");
@@ -506,12 +536,15 @@ export function SavedCollegesWorkspace({
         return;
       }
       replaceItems(payload.items);
+      writeStoredSyncBase(payload.items);
       if (bind) {
         setSyncCode(code);
         setSyncInput("");
       }
       setSyncVersion(payload.version ?? 1);
       setSyncConflict(null);
+      setSyncDecisions({});
+      setSyncDeleteDecisions({});
       setSyncUpdatedAt(payload.updatedAt ?? new Date().toISOString());
       notify(
         `已从云端拉取 ${payload.items.length} 项（${code} · v${payload.version ?? 1}）`,
@@ -566,6 +599,7 @@ export function SavedCollegesWorkspace({
       }
       setSyncCode("");
       setSyncVersion(null);
+      writeStoredSyncBase(null);
       setSyncUpdatedAt(null);
       setSyncConflict(null);
       setConfirmDeleteCloud(false);
@@ -787,8 +821,8 @@ export function SavedCollegesWorkspace({
               {item.appStatus && (
                 <span className="tag tag-status-upcoming">{item.appStatus}</span>
               )}
-              <span className="tag">
-                材料 {mat.done}/{mat.total}
+              <span className="tag" title={mat.displayText}>
+                材料 {mat.shortText}
               </span>
               {cf && (
                 <span className="tag conflict-badge">
@@ -910,7 +944,9 @@ export function SavedCollegesWorkspace({
         {expanded && (
           <div className="tracker-panel">
             {item.sourceProgramId && (() => {
-              const catDiffs = detectCatalogDiff(item, catalogSnapshots);
+              const catDiffDetails = detectCatalogDiffDetails(item, catalogSnapshots);
+              const checks = catalogDiffChecks[item.id] ?? {};
+              const pickedDiffs = catDiffDetails.filter((d) => checks[d.field]);
               return (
                 <div className="provenance-panel">
                   <div className="provenance-row">
@@ -954,10 +990,58 @@ export function SavedCollegesWorkspace({
                       </button>
                     )}
                   </div>
-                  {catDiffs.length > 0 && (
+                  {catDiffDetails.length > 0 && (
                     <div className="provenance-diff-alert" role="status">
-                      <strong>项目库有更新（未自动改写你的记录）：</strong>
-                      {catDiffs.join("；")}。如需补充请前往原项目页重新预览。
+                      <strong>项目库有 {catDiffDetails.length} 项更新（勾选后才会更新，绝不静默覆盖）：</strong>
+                      <ul className="catalog-diff-list">
+                        {catDiffDetails.map((d) => (
+                          <li key={d.field}>
+                            <label className="catalog-diff-check">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(checks[d.field])}
+                                onChange={() =>
+                                  setCatalogDiffChecks((prev) => ({
+                                    ...prev,
+                                    [item.id]: {
+                                      ...(prev[item.id] ?? {}),
+                                      [d.field]: !checks[d.field],
+                                    },
+                                  }))
+                                }
+                              />
+                              <span>
+                                <strong>{d.label}：</strong>
+                                <span>{d.before}</span> → <span>{d.after}</span>
+                              </span>
+                            </label>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="catalog-diff-actions">
+                        <button
+                          type="button"
+                          className="secondary-button compact-btn"
+                          disabled={pickedDiffs.length === 0}
+                          onClick={() => {
+                            const mergedPatch: Partial<FollowedCollegeItem> = {};
+                            const mergedSnap: Partial<
+                              NonNullable<FollowedCollegeItem["importedSnapshot"]>
+                            > = {};
+                            const addMats: string[] = [];
+                            for (const d of pickedDiffs) {
+                              if (d.itemPatch) Object.assign(mergedPatch, d.itemPatch);
+                              Object.assign(mergedSnap, d.snapshotPatch);
+                              if (d.addRequiredMaterials) addMats.push(...d.addRequiredMaterials);
+                            }
+                            applyCatalogFieldUpdates(item.id, mergedPatch, mergedSnap, addMats);
+                            setCatalogDiffChecks((prev) => ({ ...prev, [item.id]: {} }));
+                            notify(`已按勾选更新 ${pickedDiffs.length} 项项目库变更`);
+                          }}
+                        >
+                          确认更新所选 ({pickedDiffs.length})
+                        </button>
+                      </div>
                     </div>
                   )}
                   {item.importedNote && (
@@ -969,7 +1053,7 @@ export function SavedCollegesWorkspace({
                 </div>
               );
             })()}
-            <div className="tracker-grid tracker-grid-5">
+            <div className="tracker-grid tracker-grid-6">
               <label className="field-block">
                 <span>申请进度</span>
                 <select
@@ -1202,13 +1286,63 @@ export function SavedCollegesWorkspace({
               </div>
             )}
 
-            {/* 可自定义材料清单 */}
+            {/* 可自定义材料清单（区分官方必交 / 条件适用 / 通用建议 / 用户自建 / 提交状态） */}
             <div className="material-section">
               <div className="material-head-row">
-                <span className="quick-search-label">
-                  材料核对清单（{mat.done}/{mat.total}，可标记“不需要”或追加自定义项）：
-                </span>
+                <div className="material-summary-block">
+                  <span className="quick-search-label">
+                    材料完成度：<strong>{mat.displayText}</strong>
+                  </span>
+                  <div className="material-status-badges">
+                    {mat.officialRequired.total > 0 && (
+                      <span className="tag tag-accent">
+                        官方必交 {mat.officialRequired.done}/{mat.officialRequired.total}
+                      </span>
+                    )}
+                    {mat.conditional.total > 0 && (
+                      <span className="tag tag-status-ref">
+                        条件性 {mat.conditional.applicable}/{mat.conditional.total} 适用
+                      </span>
+                    )}
+                    {mat.verify.total > 0 && (
+                      <span className="tag tag-status-warn">
+                        待核对 {mat.verify.total}
+                      </span>
+                    )}
+                    <span className="tag">
+                      通用已备 {mat.generalPrepared.done}/{mat.generalPrepared.total}
+                    </span>
+                    <span className={`tag ${mat.isSubmitted ? "tag-status-open" : ""}`}>
+                      {mat.isSubmitted ? "项目已标记提交" : "项目未提交"}
+                    </span>
+                  </div>
+                </div>
                 <div className="material-template-pills">
+                  {!mat.usesGeneralTemplate ? (
+                    <button
+                      type="button"
+                      className="toggle-chip"
+                      onClick={() => {
+                        enableGeneralTemplate(item.id, true);
+                        notify("已主动采用 6 项通用建议材料模板（非官方必交）");
+                      }}
+                    >
+                      +采用通用材料模板（6项）
+                    </button>
+                  ) : (
+                    item.sourceProgramId && (
+                      <button
+                        type="button"
+                        className="toggle-chip"
+                        onClick={() => {
+                          enableGeneralTemplate(item.id, false);
+                          notify("已切换为仅计算官方明确要求与自定义材料");
+                        }}
+                      >
+                        仅计官方要求
+                      </button>
+                    )
+                  )}
                   {MATERIAL_TEMPLATES.map((tpl) => (
                     <button
                       key={tpl.label}
@@ -1216,7 +1350,7 @@ export function SavedCollegesWorkspace({
                       className="toggle-chip"
                       onClick={() => {
                         applyMaterialTemplate(item.id, tpl.items);
-                        notify(`已套用「${tpl.label}」材料模板`);
+                        notify(`已套用「${tpl.label}」自定义材料模板`);
                       }}
                     >
                       +{tpl.label}
@@ -1225,51 +1359,66 @@ export function SavedCollegesWorkspace({
                 </div>
               </div>
 
+              {!mat.usesGeneralTemplate && (
+                <p className="subtle-meta material-mode-hint">
+                  当前仅统计官方明确必交、已标记「我适用」的条件性材料及你手动添加的材料；通用建议清单默认不作为官方必交项计入分母。
+                </p>
+              )}
+
               <div className="material-grid">
-                {MATERIAL_KEYS.map((key) => {
-                  const skipped = skippedSet.has(key);
-                  const checked = Boolean(item.materials?.[key]);
-                  return (
-                    <span
-                      key={key}
-                      className={`material-chip ${checked && !skipped ? "done" : ""} ${skipped ? "skipped" : ""}`}
-                    >
-                      <label className="material-check-inner">
-                        <input
-                          type="checkbox"
-                          disabled={skipped}
-                          checked={!skipped && checked}
-                          onChange={() => toggleMaterial(item.id, key)}
-                        />
-                        <span>{MATERIAL_LABELS[key]}</span>
-                      </label>
-                      <button
-                        type="button"
-                        className="material-mini-btn"
-                        title={skipped ? "恢复此项材料" : "该院校不需要此项"}
-                        onClick={() => toggleMaterialSkipped(item.id, key)}
+                {mat.usesGeneralTemplate &&
+                  MATERIAL_KEYS.map((key) => {
+                    const skipped = skippedSet.has(key);
+                    const checked = Boolean(item.materials?.[key]);
+                    return (
+                      <span
+                        key={key}
+                        className={`material-chip ${checked && !skipped ? "done" : ""} ${skipped ? "skipped" : ""}`}
                       >
-                        {skipped ? "恢复" : "免"}
-                      </button>
-                    </span>
-                  );
-                })}
+                        <label className="material-check-inner">
+                          <input
+                            type="checkbox"
+                            disabled={skipped}
+                            checked={!skipped && checked}
+                            onChange={() => toggleMaterial(item.id, key)}
+                          />
+                          <span>
+                            {MATERIAL_LABELS[key]}
+                            {item.sourceProgramId && (
+                              <em className="field-source-chip">通用</em>
+                            )}
+                          </span>
+                        </label>
+                        <button
+                          type="button"
+                          className="material-mini-btn"
+                          title={skipped ? "恢复此项材料" : "该院校不需要此项"}
+                          onClick={() => toggleMaterialSkipped(item.id, key)}
+                        >
+                          {skipped ? "恢复" : "免"}
+                        </button>
+                      </span>
+                    );
+                  })}
 
                 {(item.customMaterials ?? []).map((cm) => {
                   const reqMeta = cm.requirement
                     ? REQUIREMENT_LEVEL_META[cm.requirement]
                     : null;
+                  const isConditional =
+                    cm.source === "imported" && cm.requirement === "conditional";
+                  const condUnconfirmed = isConditional && cm.applicable !== true;
                   return (
                     <span
                       key={cm.id}
-                      className={`material-chip ${cm.done ? "done" : ""} ${cm.skipped ? "skipped" : ""}`}
+                      className={`material-chip ${cm.done && !cm.skipped ? "done" : ""} ${cm.skipped ? "skipped" : ""}`}
                       title={cm.originalText ?? cm.label}
                     >
                       <label className="material-check-inner">
                         <input
                           type="checkbox"
-                          disabled={cm.skipped}
-                          checked={!cm.skipped && cm.done}
+                          disabled={Boolean(cm.skipped) || condUnconfirmed}
+                          checked={!cm.skipped && !condUnconfirmed && cm.done}
                           onChange={() => toggleCustomMaterial(item.id, cm.id)}
                         />
                         <span>
@@ -1284,6 +1433,24 @@ export function SavedCollegesWorkspace({
                           )}
                         </span>
                       </label>
+                      {isConditional && !cm.skipped && (
+                        <button
+                          type="button"
+                          className="material-mini-btn"
+                          title="切换该条件性材料是否适用于你"
+                          onClick={() => toggleCustomMaterialApplicable(item.id, cm.id)}
+                        >
+                          {cm.applicable === true ? "不适用" : "我适用"}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="material-mini-btn"
+                        title={cm.skipped ? "恢复此项材料" : "标记免交"}
+                        onClick={() => toggleCustomMaterialSkipped(item.id, cm.id)}
+                      >
+                        {cm.skipped ? "恢复" : "免"}
+                      </button>
                       <button
                         type="button"
                         className="material-mini-btn"
@@ -1666,48 +1833,73 @@ export function SavedCollegesWorkspace({
         )}
 
         {syncConflict && (() => {
-          const analysis = analyzeSyncConflict(items, syncConflict.remoteItems);
+          const syncBase = readStoredSyncBase();
+          const analysis = analyzeThreeWaySync(syncBase, items, syncConflict.remoteItems);
+          const autoMergedCount = analysis.autoMergedItems.length;
           return (
             <div className="sync-conflict-box" role="alert">
               <div>
-                <strong>⚠ 检测到多端版本冲突（需逐条确认）</strong>
+                <strong>
+                  ⚠ 检测到多端版本冲突（{analysis.hasBaseline ? "字段级三方合并" : "无基线保守逐字段确认"}）
+                </strong>
                 <p>{syncConflict.message}</p>
                 <p className="subtle-meta" style={{ margin: "4px 0 8px" }}>
-                  仅本机新增 {analysis.onlyLocal.length} 项 · 仅云端新增{" "}
-                  {analysis.onlyRemote.length} 项 · 字段冲突{" "}
-                  <strong>{analysis.conflicts.length}</strong> 项
+                  自动合并 {autoMergedCount} 项 · 仅本机新增 {analysis.onlyLocal.length} 项 ·
+                  仅云端新增 {analysis.onlyRemote.length} 项 · 已删除同步{" "}
+                  {analysis.deletedLocally.length + analysis.deletedRemotely.length} 项 ·
+                  需确认冲突{" "}
+                  <strong>{analysis.conflicts.length + analysis.deleteConflicts.length}</strong>{" "}
+                  项
                 </p>
               </div>
-              {analysis.conflicts.length > 0 && (
+
+              {analysis.autoMergedItems.length > 0 && (
+                <div className="sync-automerge-box">
+                  <strong>已自动无损合并（不同字段改动均保留）：</strong>
+                  <ul>
+                    {analysis.autoMergedItems.map((entry) => (
+                      <li key={entry.id}>
+                        {entry.label}：{entry.autoMergedFields.join("、")}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {analysis.deleteConflicts.length > 0 && (
                 <ul className="sync-conflict-list">
-                  {analysis.conflicts.map((cf) => {
-                    const pick = syncDecisions[cf.id] ?? "local";
+                  {analysis.deleteConflicts.map((dc) => {
+                    const pick =
+                      syncDeleteDecisions[dc.id] ??
+                      (dc.deletedSide === "remote" ? "keep" : "delete");
                     return (
-                      <li key={cf.id} className="sync-conflict-item">
+                      <li key={`del-${dc.id}`} className="sync-conflict-item">
                         <div>
-                          <strong>{cf.label}</strong>
+                          <strong>删除冲突 · {dc.label}</strong>
                           <div className="subtle-meta">
-                            冲突字段：{cf.changedFields.join("、") || "记录内容"}
+                            {dc.deletedSide === "remote"
+                              ? "云端已删除，本机有修改"
+                              : "本机已删除，云端有修改"}
                           </div>
                         </div>
                         <div className="pill-filter-row">
                           <button
                             type="button"
-                            className={`pill-btn ${pick === "local" ? "active" : ""}`}
+                            className={`pill-btn ${pick === "keep" ? "active" : ""}`}
                             onClick={() =>
-                              setSyncDecisions((prev) => ({ ...prev, [cf.id]: "local" }))
+                              setSyncDeleteDecisions((prev) => ({ ...prev, [dc.id]: "keep" }))
                             }
                           >
-                            保留本机
+                            保留记录
                           </button>
                           <button
                             type="button"
-                            className={`pill-btn ${pick === "remote" ? "active" : ""}`}
+                            className={`pill-btn ${pick === "delete" ? "active" : ""}`}
                             onClick={() =>
-                              setSyncDecisions((prev) => ({ ...prev, [cf.id]: "remote" }))
+                              setSyncDeleteDecisions((prev) => ({ ...prev, [dc.id]: "delete" }))
                             }
                           >
-                            采用云端
+                            确认删除
                           </button>
                         </div>
                       </li>
@@ -1715,31 +1907,110 @@ export function SavedCollegesWorkspace({
                   })}
                 </ul>
               )}
+
+              {analysis.conflicts.length > 0 && (
+                <ul className="sync-conflict-list">
+                  {analysis.conflicts.map((cf) => (
+                    <li key={cf.id} className="sync-conflict-item sync-conflict-item-col">
+                      <div>
+                        <strong>{cf.label}</strong>
+                        {cf.autoMergedFields.length > 0 && (
+                          <div className="subtle-meta">
+                            已自动保留：{cf.autoMergedFields.join("、")}
+                          </div>
+                        )}
+                      </div>
+                      <div className="sync-field-conflicts">
+                        {cf.fieldConflicts.map((fc) => {
+                          const dKey = `${cf.id}::${fc.key}`;
+                          const pick = syncDecisions[dKey] ?? "local";
+                          return (
+                            <div key={dKey} className="sync-field-row">
+                              <div className="sync-field-values">
+                                <strong>{fc.label}</strong>
+                                <span className="subtle-meta">
+                                  本机：{fc.localDisplay} | 云端：{fc.remoteDisplay}
+                                </span>
+                              </div>
+                              <div className="pill-filter-row">
+                                <button
+                                  type="button"
+                                  className={`pill-btn ${pick === "local" ? "active" : ""}`}
+                                  onClick={() =>
+                                    setSyncDecisions((prev) => ({ ...prev, [dKey]: "local" }))
+                                  }
+                                >
+                                  留本机
+                                </button>
+                                <button
+                                  type="button"
+                                  className={`pill-btn ${pick === "remote" ? "active" : ""}`}
+                                  onClick={() =>
+                                    setSyncDecisions((prev) => ({ ...prev, [dKey]: "remote" }))
+                                  }
+                                >
+                                  用云端
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
               <div className="sync-bar-controls">
                 <button
                   type="button"
                   className="primary-button"
+                  disabled={syncBusy}
                   onClick={() => {
-                    const merged = applySyncMerge(analysis, syncDecisions);
+                    const merged = applyThreeWaySyncMerge(
+                      analysis,
+                      syncDecisions,
+                      syncDeleteDecisions,
+                    );
+                    void pushToCloud({
+                      overrideItems: merged,
+                      overrideExpectedVersion: syncConflict.remoteVersion,
+                    });
+                  }}
+                >
+                  合并并提交到云端（乐观锁）
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => {
+                    const merged = applyThreeWaySyncMerge(
+                      analysis,
+                      syncDecisions,
+                      syncDeleteDecisions,
+                    );
                     replaceItems(merged);
                     setSyncVersion(syncConflict.remoteVersion);
                     setSyncConflict(null);
                     setSyncDecisions({});
+                    setSyncDeleteDecisions({});
                     notify(
-                      `已完成冲突合并（共 ${merged.length} 项），版本对齐至 v${syncConflict.remoteVersion}`,
+                      `仅在本地应用合并结果（共 ${merged.length} 项），稍后可再上传云端`,
                     );
                   }}
                 >
-                  应用逐条合并结果
+                  仅应用到本地
                 </button>
                 <button
                   type="button"
                   className="secondary-button"
                   onClick={() => {
                     replaceItems(syncConflict.remoteItems);
+                    writeStoredSyncBase(syncConflict.remoteItems);
                     setSyncVersion(syncConflict.remoteVersion);
                     setSyncConflict(null);
                     setSyncDecisions({});
+                    setSyncDeleteDecisions({});
                     notify(
                       `已拉取云端 v${syncConflict.remoteVersion} 覆盖本地（${syncConflict.remoteItems.length} 项）`,
                     );

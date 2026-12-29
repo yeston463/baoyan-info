@@ -4670,6 +4670,10 @@ main {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+.tracker-grid-6 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .material-head-row {
   display: flex;
   flex-wrap: wrap;
@@ -4736,7 +4740,9 @@ main {
     grid-template-columns: 1fr;
   }
 
-  .tracker-grid-5 {
+@media (max-width: 1024px) {
+  .tracker-grid-5,
+  .tracker-grid-6 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -4746,7 +4752,8 @@ main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .tracker-grid-5 {
+  .tracker-grid-5,
+  .tracker-grid-6 {
     grid-template-columns: 1fr;
   }
 
@@ -6484,7 +6491,18 @@ main {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  padding-top: 6px;
+  padding: 10px 0 2px;
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.import-modal input,
+.import-modal select,
+.tracker-panel input,
+.tracker-panel select {
+  scroll-margin-bottom: 96px;
 }
 
 .cal-pill-material_deadline {
@@ -6595,24 +6613,131 @@ main {
   min-height: 36px;
 }
 
+/* Batch 19E: Material summary hierarchy, catalog diff checkboxes & 3-way sync */
+.material-summary-block {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.material-status-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.material-mode-hint {
+  margin: 4px 0 8px;
+  line-height: 1.5;
+}
+
+.catalog-diff-list {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.catalog-diff-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: pointer;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.catalog-diff-check input {
+  margin-top: 3px;
+  flex: 0 0 auto;
+}
+
+.catalog-diff-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.sync-automerge-box {
+  padding: 8px 10px;
+  margin: 0 0 8px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  border: 1px solid var(--line-strong);
+  font-size: 12.5px;
+}
+
+.sync-automerge-box ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.sync-conflict-item-col {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.sync-field-conflicts {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.sync-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 10px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.sync-field-values {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  word-break: break-word;
+}
+
 @media (max-width: 480px) {
   .program-detail-page .school-detail-hero-text h1 {
     font-size: clamp(19px, 5vw, 24px);
     line-height: 1.3;
   }
+
+  .material-chip {
+    max-width: 100%;
+  }
+
+  .material-check-inner {
+    min-width: 0;
+    word-break: break-word;
+  }
+
+  .material-status-badges .tag {
+    font-size: 11px;
+  }
 }
 
 @media (max-width: 720px) {
-  .import-modal-backdrop {
+  .modal-backdrop.modal-center.import-modal-backdrop {
     align-items: flex-end;
+    justify-content: center;
     padding: 0;
   }
 
   .import-modal {
     width: 100%;
+    max-width: 100%;
     max-height: 88dvh;
     border-radius: 16px 16px 0 0;
-    padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    padding: 16px 14px calc(12px + env(safe-area-inset-bottom, 0px));
   }
 
   .import-two-col {

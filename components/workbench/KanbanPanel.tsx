@@ -157,14 +157,12 @@ export function KanbanPanel({
                         <div className="kanban-progress-wrap">
                           <div className="kanban-progress-label">
                             <span>材料</span>
-                            <span>
-                              {mat.done}/{mat.total}
-                            </span>
+                            <span title={mat.displayText}>{mat.shortText}</span>
                           </div>
                           <div className="kanban-progress-bar">
                             <div
                               className="kanban-progress-fill"
-                              style={{ width: `${pct}%` }}
+                              style={{ width: `${mat.total > 0 ? pct : 0}%` }}
                             />
                           </div>
                         </div>

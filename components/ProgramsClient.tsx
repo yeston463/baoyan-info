@@ -9,6 +9,7 @@ import { toBeijingDateKey } from "@/lib/domain";
 import { useFollowedColleges } from "@/lib/followed-store";
 import type { ImportMode } from "@/lib/program-import";
 import { resolveProgramMaterials } from "@/lib/program-materials";
+import { buildImportedOfficialSnapshot } from "@/lib/sync-merge";
 import {
   computeCatalogIntegrityStats,
   computeProgramStatus,
@@ -157,6 +158,9 @@ export function ProgramsClient({
       sourceProgramTitle: p.announcementTitle || p.title,
       sourceAnnouncementUrl: p.announcementUrl ?? undefined,
       sourceVerifiedAt: p.verifiedAt,
+      importedSnapshot: buildImportedOfficialSnapshot(p, null),
+      materialMode: "explicit_official",
+      generalTemplateEnabled: false,
       isReferenceOnly: st.isHistorical ? true : undefined,
       url: targetUrl,
       tierTag: "",

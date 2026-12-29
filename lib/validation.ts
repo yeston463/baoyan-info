@@ -59,10 +59,39 @@ export type CustomMaterialItem = {
   label: string;
   done: boolean;
   skipped?: boolean;
+  /** 条件性材料是否对当前学生适用（未确认时为 undefined，不计入官方必交分母） */
+  applicable?: boolean;
   requirement?: CustomMaterialRequirement;
   condition?: string;
   originalText?: string;
   source?: "imported" | "manual";
+};
+
+export type MaterialMode = "legacy_default" | "explicit_official" | "general_template";
+
+export type ImportedBatchSnapshot = {
+  id: string;
+  label: string;
+  applyEndDate: string | null;
+  applyEndTime?: string | null;
+  materialDeadlineDate?: string | null;
+  interviewDate: string | null;
+};
+
+/** 用户上次从项目库导入时的官方字段快照（用于精确变更检测与逐项确认） */
+export type ImportedOfficialSnapshot = {
+  verifiedAt?: string;
+  announcementUrl?: string | null;
+  portalUrl?: string | null;
+  applyEndDate?: string | null;
+  applyEndTime?: string | null;
+  applyWindowText?: string;
+  materialDeadlineDate?: string | null;
+  interviewDate?: string | null;
+  batches?: ImportedBatchSnapshot[];
+  englishRequirement?: string;
+  rankingRequirement?: string;
+  requiredMaterials?: string[];
 };
 
 export type FieldSourceKind = "manual" | "imported";
@@ -105,6 +134,8 @@ export type FollowedCollegeItem = {
   sourceVerifiedAt?: string;
   importedAt?: string;
   importedFields?: string[];
+  /** 上次导入时的官方字段快照，用于变更前后对比 */
+  importedSnapshot?: ImportedOfficialSnapshot;
   /** 从官方项目导入的参考备注，与用户私人 note 严格分离 */
   importedNote?: string;
   /** 历史项目作为新届模板时保留出处与原年份 */
@@ -112,6 +143,10 @@ export type FollowedCollegeItem = {
   templateSourceYear?: string;
   /** 仅收藏作参考的历史项目：不生成过期任务、日历事件或提醒 */
   isReferenceOnly?: boolean;
+  /** 材料统计模式：legacy_default 兼容历史记录；explicit_official 仅统计官方明确要求与用户自建；general_template 用户主动启用通用模板 */
+  materialMode?: MaterialMode;
+  /** 是否由用户主动采用 6 项通用建议材料模板 */
+  generalTemplateEnabled?: boolean;
   /** 最近本地修改时间，用于双端冲突识别 */
   updatedAt?: string;
   /** 各日期字段来源标记（手填 vs 导入） */
@@ -232,6 +267,81 @@ export function detectFollowedItemLimitIssues(input: {
   return issues;
 }
 
+function sanitizeImportedSnapshot(raw: unknown): ImportedOfficialSnapshot | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  const snap: ImportedOfficialSnapshot = {};
+  const vAt = sanitizeDateInput(r.verifiedAt);
+  if (vAt) snap.verifiedAt = vAt;
+  if (r.announcementUrl === null) snap.announcementUrl = null;
+  else if (typeof r.announcementUrl === "string" && isValidHttpUrl(r.announcementUrl)) {
+    snap.announcementUrl = r.announcementUrl.trim();
+  }
+  if (r.portalUrl === null) snap.portalUrl = null;
+  else if (typeof r.portalUrl === "string" && isValidHttpUrl(r.portalUrl)) {
+    snap.portalUrl = r.portalUrl.trim();
+  }
+  if (r.applyEndDate === null) snap.applyEndDate = null;
+  else {
+    const d = sanitizeDateInput(r.applyEndDate);
+    if (d) snap.applyEndDate = d;
+  }
+  if (r.applyEndTime === null) snap.applyEndTime = null;
+  else if (typeof r.applyEndTime === "string") {
+    const t = r.applyEndTime.trim();
+    if (/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/.test(t)) snap.applyEndTime = t;
+  }
+  if (typeof r.applyWindowText === "string" && r.applyWindowText.trim()) {
+    snap.applyWindowText = r.applyWindowText.trim().slice(0, 300);
+  }
+  if (r.materialDeadlineDate === null) snap.materialDeadlineDate = null;
+  else {
+    const md = sanitizeDateInput(r.materialDeadlineDate);
+    if (md) snap.materialDeadlineDate = md;
+  }
+  if (r.interviewDate === null) snap.interviewDate = null;
+  else {
+    const idate = sanitizeDateInput(r.interviewDate);
+    if (idate) snap.interviewDate = idate;
+  }
+  if (Array.isArray(r.batches)) {
+    const batches: ImportedBatchSnapshot[] = [];
+    for (const b of r.batches.slice(0, 20)) {
+      if (!b || typeof b !== "object") continue;
+      const br = b as Record<string, unknown>;
+      const bid = typeof br.id === "string" ? br.id.trim().slice(0, 64) : "";
+      const blabel = typeof br.label === "string" ? br.label.trim().slice(0, 64) : "";
+      if (!bid || !blabel) continue;
+      batches.push({
+        id: bid,
+        label: blabel,
+        applyEndDate: sanitizeDateInput(br.applyEndDate) ?? null,
+        applyEndTime:
+          typeof br.applyEndTime === "string" &&
+          /^([01]\d|2[0-3]):[0-5]\d$|^24:00$/.test(br.applyEndTime.trim())
+            ? br.applyEndTime.trim()
+            : null,
+        materialDeadlineDate: sanitizeDateInput(br.materialDeadlineDate) ?? null,
+        interviewDate: sanitizeDateInput(br.interviewDate) ?? null,
+      });
+    }
+    if (batches.length > 0) snap.batches = batches;
+  }
+  if (typeof r.englishRequirement === "string" && r.englishRequirement.trim()) {
+    snap.englishRequirement = r.englishRequirement.trim().slice(0, 300);
+  }
+  if (typeof r.rankingRequirement === "string" && r.rankingRequirement.trim()) {
+    snap.rankingRequirement = r.rankingRequirement.trim().slice(0, 300);
+  }
+  if (Array.isArray(r.requiredMaterials)) {
+    snap.requiredMaterials = r.requiredMaterials
+      .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+      .map((x) => x.trim().slice(0, CUSTOM_MATERIAL_LABEL_MAX))
+      .slice(0, CUSTOM_MATERIALS_MAX);
+  }
+  return Object.keys(snap).length > 0 ? snap : undefined;
+}
+
 export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unknown>> {
   if (!Array.isArray(rawList)) return [];
   const out: Array<Record<string, unknown>> = [];
@@ -315,6 +425,7 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
           done: Boolean(rec.done),
           skipped: Boolean(rec.skipped),
         };
+        if (typeof rec.applicable === "boolean") itemObj.applicable = rec.applicable;
         if (requirement) itemObj.requirement = requirement;
         if (condition) itemObj.condition = condition;
         if (originalText) itemObj.originalText = originalText;
@@ -387,6 +498,7 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
         typeof c.importedAt === "string" ? c.importedAt.slice(0, 64) || undefined : undefined,
       importedFields:
         importedFields && importedFields.length > 0 ? importedFields : undefined,
+      importedSnapshot: sanitizeImportedSnapshot(c.importedSnapshot),
       importedNote:
         typeof c.importedNote === "string"
           ? c.importedNote.slice(0, IMPORTED_NOTE_MAX_LEN) || undefined
@@ -394,6 +506,16 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
       isTemplate: c.isTemplate === true ? true : undefined,
       templateSourceYear: sanitizeYearInput(c.templateSourceYear),
       isReferenceOnly: c.isReferenceOnly === true ? true : undefined,
+      materialMode:
+        c.materialMode === "legacy_default" ||
+        c.materialMode === "explicit_official" ||
+        c.materialMode === "general_template"
+          ? c.materialMode
+          : undefined,
+      generalTemplateEnabled:
+        typeof c.generalTemplateEnabled === "boolean"
+          ? c.generalTemplateEnabled
+          : undefined,
       updatedAt:
         typeof c.updatedAt === "string" ? c.updatedAt.slice(0, 64) || undefined : undefined,
       fieldSources: Object.keys(fieldSources).length > 0 ? fieldSources : undefined,

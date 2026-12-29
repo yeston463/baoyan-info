@@ -123,12 +123,16 @@ export function CompareModal({
           const incomplete = mat.missingLabels.length > 0;
           return (
             <td key={item.id} className={incomplete ? "compare-cell-warn" : undefined}>
-              <strong>
-                {mat.done}/{mat.total}
-              </strong>
+              <strong>{mat.displayText}</strong>
               {incomplete && (
                 <div className="subtle-meta">
                   缺：{mat.missingLabels.slice(0, 3).join("、")}
+                </div>
+              )}
+              {!mat.usesGeneralTemplate && mat.generalPrepared.done > 0 && (
+                <div className="subtle-meta">
+                  通用已备 {mat.generalPrepared.done}/{mat.generalPrepared.total} ·{" "}
+                  {mat.isSubmitted ? "已标记提交" : "项目未提交"}
                 </div>
               )}
             </td>

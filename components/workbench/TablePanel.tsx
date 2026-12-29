@@ -203,7 +203,9 @@ export function TablePanel({
                   {item.batchLabel && <span className="tag tag-accent">{item.batchLabel}</span>}
                   <span className="tag">{item.appStatus || "待关注"}</span>
                   {item.tierTag && <span className="tag">{item.tierTag}</span>}
-                  <span className="tag">材料 {mat.done}/{mat.total}</span>
+                  <span className="tag" title={mat.displayText}>
+                    材料 {mat.shortText}
+                  </span>
                   {cf && (
                     <span className="tag conflict-badge">
                       {cf.level === "exact" ? "时间冲突" : "可能冲突"}
@@ -449,9 +451,10 @@ export function TablePanel({
                     </td>
                     <td>
                       <span
-                        className={`tag ${mat.done === mat.total && mat.total > 0 ? "tag-status-open" : ""}`}
+                        className={`tag ${mat.isComplete ? "tag-status-open" : ""}`}
+                        title={mat.displayText}
                       >
-                        {mat.done}/{mat.total}
+                        {mat.shortText}
                       </span>
                     </td>
                     <td onClick={(e) => e.stopPropagation()}>

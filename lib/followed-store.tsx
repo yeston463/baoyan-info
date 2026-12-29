@@ -25,6 +25,7 @@ export { buildAnnouncementSourceKey, normalizeSourceUrl };
 const STORAGE_KEY = "baoyan-info.followed-colleges.v1";
 const SYNC_CODE_STORAGE_KEY = "baoyan-info.sync-code.v1";
 const SYNC_VERSION_STORAGE_KEY = "baoyan-info.sync-version.v1";
+const SYNC_BASE_STORAGE_KEY = "baoyan-info.sync-base.v1";
 const VIEW_STORAGE_KEY = "baoyan-info.saved-view.v1";
 
 let cachedRaw: string | null = null;
@@ -363,27 +364,137 @@ export function useFollowedColleges() {
   }, []);
 
   const toggleMaterial = useCallback((id: string, key: MaterialKey) => {
+    const nowIso = new Date().toISOString();
     writeItems(
       readSnapshot().map((item) => {
         if (item.id !== id) return item;
         const nextMat = { ...(item.materials ?? {}) };
         nextMat[key] = !nextMat[key];
-        return { ...item, materials: nextMat };
+        return { ...item, materials: nextMat, updatedAt: nowIso };
       }),
     );
   }, []);
 
   const toggleMaterialSkipped = useCallback((id: string, key: MaterialKey) => {
+    const nowIso = new Date().toISOString();
     writeItems(
       readSnapshot().map((item) => {
         if (item.id !== id) return item;
         const prev = new Set<MaterialKey>(item.skippedMaterials ?? []);
         if (prev.has(key)) prev.delete(key);
         else prev.add(key);
-        return { ...item, skippedMaterials: Array.from(prev) };
+        return { ...item, skippedMaterials: Array.from(prev), updatedAt: nowIso };
       }),
     );
   }, []);
+
+  const enableGeneralTemplate = useCallback((id: string, enabled: boolean) => {
+    const nowIso = new Date().toISOString();
+    writeItems(
+      readSnapshot().map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              generalTemplateEnabled: enabled,
+              materialMode: enabled ? "general_template" : "explicit_official",
+              updatedAt: nowIso,
+            }
+          : item,
+      ),
+    );
+  }, []);
+
+  const toggleCustomMaterialApplicable = useCallback(
+    (id: string, customId: string) => {
+      const nowIso = new Date().toISOString();
+      writeItems(
+        readSnapshot().map((item) => {
+          if (item.id !== id) return item;
+          return {
+            ...item,
+            updatedAt: nowIso,
+            customMaterials: (item.customMaterials ?? []).map((m) =>
+              m.id === customId
+                ? {
+                    ...m,
+                    applicable: m.applicable === true ? false : true,
+                  }
+                : m,
+            ),
+          };
+        }),
+      );
+    },
+    [],
+  );
+
+  const toggleCustomMaterialSkipped = useCallback(
+    (id: string, customId: string) => {
+      const nowIso = new Date().toISOString();
+      writeItems(
+        readSnapshot().map((item) => {
+          if (item.id !== id) return item;
+          return {
+            ...item,
+            updatedAt: nowIso,
+            customMaterials: (item.customMaterials ?? []).map((m) =>
+              m.id === customId ? { ...m, skipped: !m.skipped } : m,
+            ),
+          };
+        }),
+      );
+    },
+    [],
+  );
+
+  const applyCatalogFieldUpdates = useCallback(
+    (
+      id: string,
+      patch: Partial<FollowedCollegeItem>,
+      snapshotPatch: Partial<NonNullable<FollowedCollegeItem["importedSnapshot"]>>,
+      addRequiredMaterials?: string[],
+    ) => {
+      const nowIso = new Date().toISOString();
+      writeItems(
+        readSnapshot().map((item) => {
+          if (item.id !== id) return item;
+          const prevCustom = [...(item.customMaterials ?? [])];
+          const existingLabels = new Set(prevCustom.map((c) => c.label.trim().toLowerCase()));
+          for (const rawLabel of addRequiredMaterials ?? []) {
+            const clean = rawLabel.trim().slice(0, CUSTOM_MATERIAL_LABEL_MAX);
+            if (!clean || existingLabels.has(clean.toLowerCase())) continue;
+            if (prevCustom.length >= CUSTOM_MATERIALS_MAX) break;
+            existingLabels.add(clean.toLowerCase());
+            prevCustom.push({
+              id: `cat-${Date.now().toString(36).slice(-4)}-${prevCustom.length}`,
+              label: clean,
+              done: false,
+              skipped: false,
+              requirement: "required",
+              originalText: clean,
+              source: "imported",
+            });
+          }
+          const nextSources = { ...(item.fieldSources ?? {}) };
+          if ("personalDeadline" in patch) nextSources.personalDeadline = "imported";
+          if ("materialDeadlineDate" in patch) nextSources.materialDeadlineDate = "imported";
+          if ("interviewDate" in patch) nextSources.interviewDate = "imported";
+          return {
+            ...item,
+            ...patch,
+            customMaterials: prevCustom,
+            fieldSources: Object.keys(nextSources).length > 0 ? nextSources : item.fieldSources,
+            importedSnapshot: {
+              ...(item.importedSnapshot ?? {}),
+              ...snapshotPatch,
+            },
+            updatedAt: nowIso,
+          };
+        }),
+      );
+    },
+    [],
+  );
 
   const addCustomMaterial = useCallback(
     (id: string, label: string): { added: boolean; reason?: string } => {
@@ -428,11 +539,13 @@ export function useFollowedColleges() {
   );
 
   const toggleCustomMaterial = useCallback((id: string, customId: string) => {
+    const nowIso = new Date().toISOString();
     writeItems(
       readSnapshot().map((item) => {
         if (item.id !== id) return item;
         return {
           ...item,
+          updatedAt: nowIso,
           customMaterials: (item.customMaterials ?? []).map((m) =>
             m.id === customId ? { ...m, done: !m.done } : m,
           ),
@@ -442,11 +555,13 @@ export function useFollowedColleges() {
   }, []);
 
   const removeCustomMaterial = useCallback((id: string, customId: string) => {
+    const nowIso = new Date().toISOString();
     writeItems(
       readSnapshot().map((item) => {
         if (item.id !== id) return item;
         return {
           ...item,
+          updatedAt: nowIso,
           customMaterials: (item.customMaterials ?? []).filter((m) => m.id !== customId),
         };
       }),
@@ -454,6 +569,7 @@ export function useFollowedColleges() {
   }, []);
 
   const applyMaterialTemplate = useCallback((id: string, labels: string[]) => {
+    const nowIso = new Date().toISOString();
     writeItems(
       readSnapshot().map((item) => {
         if (item.id !== id) return item;
@@ -465,9 +581,10 @@ export function useFollowedColleges() {
             id: `cm-${Date.now().toString(36)}-${idx}`,
             label: l.trim(),
             done: false,
+            source: "manual",
           }));
         if (additions.length === 0) return item;
-        return { ...item, customMaterials: [...prev, ...additions] };
+        return { ...item, updatedAt: nowIso, customMaterials: [...prev, ...additions] };
       }),
     );
   }, []);
@@ -514,6 +631,10 @@ export function useFollowedColleges() {
     batchUpdateStatus,
     toggleMaterial,
     toggleMaterialSkipped,
+    enableGeneralTemplate,
+    toggleCustomMaterialApplicable,
+    toggleCustomMaterialSkipped,
+    applyCatalogFieldUpdates,
     addCustomMaterial,
     toggleCustomMaterial,
     removeCustomMaterial,
@@ -562,6 +683,31 @@ export function writeStoredSyncVersion(version: number | null): void {
       window.localStorage.setItem(SYNC_VERSION_STORAGE_KEY, String(version));
     } else {
       window.localStorage.removeItem(SYNC_VERSION_STORAGE_KEY);
+    }
+  } catch {
+    // 忽略隐私模式配额限制
+  }
+}
+
+export function readStoredSyncBase(): FollowedCollegeItem[] | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(SYNC_BASE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as FollowedCollegeItem[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeStoredSyncBase(items: FollowedCollegeItem[] | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (items === null) {
+      window.localStorage.removeItem(SYNC_BASE_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(SYNC_BASE_STORAGE_KEY, JSON.stringify(items));
     }
   } catch {
     // 忽略隐私模式配额限制

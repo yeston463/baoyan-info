@@ -55,7 +55,7 @@ export function generateApplicationsCsv(items: FollowedCollegeItem[]): string {
       item.examDate ?? "",
       item.interviewDate ?? "",
       item.interviewTime ?? "",
-      `${mat.done}/${mat.total}`,
+      mat.displayText,
       mat.missingLabels.join("、"),
       item.lastCheckedDate ?? "",
       item.portalNote ?? "",
