@@ -54,6 +54,12 @@ export type CustomMaterialItem = {
 
 export type FollowTierTag = "" | "冲刺" | "稳妥" | "保底";
 
+export type RelatedAnnouncementRef = {
+  title: string;
+  url: string;
+  addedAt: string;
+};
+
 export type FollowedCollegeItem = {
   id: string;
   institutionId: string;
@@ -68,11 +74,17 @@ export type FollowedCollegeItem = {
   isTuimianColumn: boolean;
   isCustom?: boolean;
   batchLabel?: string;
+  /** 稳定来源标识（例如 update:088:https://...），用于跨端防重复建申请 */
+  sourceKey?: string;
+  /** 关联到同一项目的补充/更正/名单公告 */
+  relatedLinks?: RelatedAnnouncementRef[];
   url: string;
   note: string;
   tierTag?: FollowTierTag;
   appStatus?: AppStatus;
   personalDeadline?: string;
+  /** 截止具体时刻（可选，如 17:00，留空表示全天） */
+  personalDeadlineTime?: string;
   examDate?: string;
   interviewDate?: string;
   interviewTime?: string;
@@ -198,11 +210,37 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
       isCustom: Boolean(c.isCustom),
       batchLabel:
         typeof c.batchLabel === "string" ? c.batchLabel.trim().slice(0, 32) : "",
+      sourceKey:
+        typeof c.sourceKey === "string" ? c.sourceKey.trim().slice(0, 1024) || undefined : undefined,
+      relatedLinks: Array.isArray(c.relatedLinks)
+        ? c.relatedLinks
+            .slice(0, 20)
+            .filter(
+              (rl): rl is Record<string, unknown> =>
+                Boolean(rl) &&
+                typeof rl === "object" &&
+                typeof (rl as Record<string, unknown>).url === "string" &&
+                isValidHttpUrl(String((rl as Record<string, unknown>).url)),
+            )
+            .map((rl) => ({
+              title: typeof rl.title === "string" ? rl.title.trim().slice(0, 200) : "相关公告",
+              url: String(rl.url).trim(),
+              addedAt:
+                typeof rl.addedAt === "string"
+                  ? rl.addedAt.slice(0, 64)
+                  : new Date().toISOString(),
+            }))
+        : undefined,
       url,
       note: typeof c.note === "string" ? c.note.slice(0, 500) : "",
       tierTag,
       appStatus,
       personalDeadline: sanitizeDateInput(c.personalDeadline),
+      personalDeadlineTime:
+        typeof c.personalDeadlineTime === "string" &&
+        /^([01]\d|2[0-3]):[0-5]\d$/.test(c.personalDeadlineTime.trim())
+          ? c.personalDeadlineTime.trim()
+          : undefined,
       examDate: sanitizeDateInput(c.examDate),
       interviewDate: sanitizeDateInput(c.interviewDate),
       interviewTime: sanitizeTimeRangeInput(c.interviewTime),

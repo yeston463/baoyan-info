@@ -12,7 +12,7 @@ import os
 import re
 import ssl
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -39,7 +39,25 @@ KEYWORD_RE = re.compile(
     r"(推免|推荐免试|夏令营|暑期学校|暑期营|预报名|接收.*硕士|直博|硕博连读|开放日|选拔|营员|复试|研招|招生简章|专业目录)"
 )
 DATE_RE = re.compile(r"(20\d{2}[-/.年]\d{1,2}[-/.月]\d{1,2})")
+FULL_DATE_RE = re.compile(
+    r"^\s*(20\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?:\s*日)?(?:\s|$|T)"
+)
 SKIP_TITLE_RE = re.compile(r"(登录|注册|更多|首页|下一页|上一页|下载|返回|English|关于我们)")
+
+
+def parse_official_date_key(raw: str | None) -> str | None:
+    """严格解析完整公历日期为 YYYY-MM-DD；缺少年份/日或非法日期返回 None，绝不补猜。"""
+    if not raw:
+        return None
+    m = FULL_DATE_RE.match(raw.strip())
+    if not m:
+        return None
+    year, month, day = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    try:
+        parsed = date(year, month, day)
+    except ValueError:
+        return None
+    return parsed.isoformat()
 
 
 class _LinkExtractor(HTMLParser):
@@ -122,6 +140,7 @@ def _extract_from_source(item: tuple[str, str]) -> list[dict[str, str | None]]:
             continue
         seen_urls.add(abs_url)
         dm = DATE_RE.search(text)
+        raw_date = dm.group(1) if dm else None
         clean_title = DATE_RE.sub("", text).strip(" -|[]()（）")
         if len(clean_title) < 6:
             clean_title = text
@@ -131,12 +150,69 @@ def _extract_from_source(item: tuple[str, str]) -> list[dict[str, str | None]]:
                 "source_url": source_url,
                 "title": clean_title[:240],
                 "article_url": abs_url[:1000],
-                "published_at_raw": dm.group(1) if dm else None,
+                "published_at_raw": raw_date,
+                "published_date": parse_official_date_key(raw_date),
             }
         )
         if len(found) >= 6:
             break
     return found
+
+
+def upsert_feed_updates(session, rows: list[dict[str, str | None]], now: datetime) -> int:
+    """幂等写入官网动态：重复巡检仅更新 last_checked_at，绝不覆盖 first_seen_at。"""
+    if not rows:
+        return 0
+    before = int(session.scalar(select(func.count()).select_from(SourceFeedUpdate)) or 0)
+    payload = [
+        {
+            "id": _stable_id(str(r["institution_id"]), str(r["article_url"])),
+            "institution_id": str(r["institution_id"]),
+            "source_url": str(r["source_url"]),
+            "title": str(r["title"]),
+            "article_url": str(r["article_url"]),
+            "title_hash": hashlib.sha256(str(r["title"]).encode()).hexdigest(),
+            "published_at_raw": r["published_at_raw"],
+            "published_date": r.get("published_date")
+            or parse_official_date_key(r["published_at_raw"]),
+            "first_seen_at": now,
+            "last_checked_at": now,
+        }
+        for r in rows
+    ]
+    if session.bind.dialect.name == "postgresql":
+        from sqlalchemy.dialects.postgresql import insert as pg_insert
+
+        stmt = pg_insert(SourceFeedUpdate).values(payload)
+        stmt = stmt.on_conflict_do_update(
+            index_elements=["institution_id", "article_url"],
+            set_={
+                "last_checked_at": stmt.excluded.last_checked_at,
+                "published_date": func.coalesce(
+                    SourceFeedUpdate.published_date,
+                    stmt.excluded.published_date,
+                ),
+            },
+        )
+        session.execute(stmt)
+    else:
+        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+
+        stmt = sqlite_insert(SourceFeedUpdate).values(payload)
+        stmt = stmt.on_conflict_do_update(
+            index_elements=["institution_id", "article_url"],
+            set_={
+                "last_checked_at": stmt.excluded.last_checked_at,
+                "published_date": func.coalesce(
+                    SourceFeedUpdate.published_date,
+                    stmt.excluded.published_date,
+                ),
+            },
+        )
+        session.execute(stmt)
+    session.commit()
+    total = int(session.scalar(select(func.count()).select_from(SourceFeedUpdate)) or 0)
+    return total - before
 
 
 def main() -> None:
@@ -187,39 +263,10 @@ def main() -> None:
         return
 
     configure_database(db_url)
-    now = datetime.now(UTC)
-    payload = [
-        {
-            "id": _stable_id(str(r["institution_id"]), str(r["article_url"])),
-            "institution_id": str(r["institution_id"]),
-            "source_url": str(r["source_url"]),
-            "title": str(r["title"]),
-            "article_url": str(r["article_url"]),
-            "title_hash": hashlib.sha256(str(r["title"]).encode()).hexdigest(),
-            "published_at_raw": r["published_at_raw"],
-            "first_seen_at": now,
-        }
-        for r in rows
-    ]
     with get_session_factory()() as session:
-        before = int(session.scalar(select(func.count()).select_from(SourceFeedUpdate)) or 0)
-        if session.bind.dialect.name == "postgresql":
-            from sqlalchemy.dialects.postgresql import insert as pg_insert
-
-            stmt = pg_insert(SourceFeedUpdate).values(payload).on_conflict_do_nothing(
-                index_elements=["institution_id", "article_url"]
-            )
-            session.execute(stmt)
-        else:
-            from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-
-            stmt = sqlite_insert(SourceFeedUpdate).values(payload).on_conflict_do_nothing(
-                index_elements=["institution_id", "article_url"]
-            )
-            session.execute(stmt)
-        session.commit()
+        inserted = upsert_feed_updates(session, rows, datetime.now(UTC))
         total = int(session.scalar(select(func.count()).select_from(SourceFeedUpdate)) or 0)
-    print(f"DONE: inserted={total - before}, total_feed_updates={total}")
+    print(f"DONE: inserted={inserted}, total_feed_updates={total}")
 
 
 if __name__ == "__main__":

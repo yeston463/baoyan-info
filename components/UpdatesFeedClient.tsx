@@ -1,9 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toBeijingDateKey } from "@/lib/domain";
-import { useFollowedColleges } from "@/lib/followed-store";
+import {
+  buildAnnouncementSourceKey,
+  useFollowedColleges,
+} from "@/lib/followed-store";
+import {
+  classifyUpdateDates,
+  sortUpdates,
+  type UpdateFilterTab,
+  type UpdateSortMode,
+} from "@/lib/updates-date";
 import { useReadUpdates } from "@/lib/updates-read-store";
 import { useUserStore } from "@/lib/user-store";
 import { FeedbackModal } from "./FeedbackModal";
@@ -20,7 +30,14 @@ type UpdateItem = {
   title: string;
   articleUrl: string;
   publishedAtRaw: string | null;
+  publishedDateKey?: string | null;
   firstSeenAt: string;
+  lastCheckedAt?: string;
+  isPublishedToday?: boolean;
+  isPublished7d?: boolean;
+  isCollectedToday?: boolean;
+  isHistorical?: boolean;
+  isDateUnknown?: boolean;
 };
 
 type ChannelSummary = {
@@ -39,8 +56,6 @@ type ChannelSummary = {
   }>;
 };
 
-type FeedTab = "all" | "followed" | "today" | "7d" | "unread" | "tuimian" | "camp";
-
 const TUIMIAN_RE = /推免|推荐免试|接收.*免试|预推免/;
 const CAMP_RE = /夏令营|暑期学校|暑期研学|开放日/;
 
@@ -53,13 +68,21 @@ function inferBatchLabelFromTitle(title: string): string {
 }
 
 export function UpdatesFeedClient() {
-  const { items: followedItems, addApplication } = useFollowedColleges();
+  const router = useRouter();
+  const {
+    items: followedItems,
+    addApplication,
+    attachRelatedAnnouncement,
+    findBySource,
+  } = useFollowedColleges();
   const { readIds, markRead, markAllRead } = useReadUpdates();
   const { notify } = useUserStore();
 
   const [rows, setRows] = useState<UpdateItem[]>([]);
+  const [totalInDb, setTotalInDb] = useState<number>(0);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<FeedTab>("all");
+  const [activeTab, setActiveTab] = useState<UpdateFilterTab>("all");
+  const [sortMode, setSortMode] = useState<UpdateSortMode>("official");
   const [keyword, setKeyword] = useState("");
   const [channelSummary, setChannelSummary] = useState<ChannelSummary | null>(null);
   const [showPendingSchools, setShowPendingSchools] = useState(false);
@@ -69,21 +92,19 @@ export function UpdatesFeedClient() {
   } | null>(null);
 
   const todayKey = useMemo(() => toBeijingDateKey(new Date()), []);
-  const sevenDaysAgoMs = useMemo(() => {
-    const startOfToday = Date.parse(`${todayKey}T00:00:00+08:00`);
-    return Number.isNaN(startOfToday) ? 0 : startOfToday - 6 * 86_400_000;
-  }, [todayKey]);
 
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      fetch("/api/updates?limit=120").then((res) => (res.ok ? res.json() : null)),
+      fetch("/api/updates?limit=200").then((res) => (res.ok ? res.json() : null)),
       fetch("/api/channels/summary").then((res) => (res.ok ? res.json() : null)),
     ])
       .then(([updPayload, chPayload]) => {
         if (cancelled) return;
-        const list = (updPayload as { data?: UpdateItem[] } | null)?.data ?? [];
+        const p = updPayload as { data?: UpdateItem[]; totalInDb?: number } | null;
+        const list = p?.data ?? [];
         setRows(list);
+        setTotalInDb(p?.totalInDb ?? list.length);
         if (chPayload && typeof chPayload === "object") {
           setChannelSummary(chPayload as ChannelSummary);
         }
@@ -102,61 +123,94 @@ export function UpdatesFeedClient() {
     [followedItems],
   );
 
+  // 统一基于「官网发布日期」与「本站首次发现」两套独立维度计算标志
+  const normalizedRows = useMemo(() => {
+    return rows.map((r) => {
+      const flags = classifyUpdateDates(
+        {
+          publishedAtRaw: r.publishedAtRaw,
+          publishedDateKey: r.publishedDateKey,
+          firstSeenAt: r.firstSeenAt,
+        },
+        todayKey,
+      );
+      return {
+        ...r,
+        publishedDateKey: flags.publishedDateKey,
+        collectedDateKey: flags.collectedDateKey,
+        isPublishedToday: flags.isPublishedToday,
+        isPublished7d: flags.isPublished7d,
+        isCollectedToday: flags.isCollectedToday,
+        isHistorical: flags.isHistorical,
+        isDateUnknown: flags.isDateUnknown,
+      };
+    });
+  }, [rows, todayKey]);
+
   const counts = useMemo(() => {
     let followed = 0;
-    let today = 0;
-    let week = 0;
+    let publishedToday = 0;
+    let published7d = 0;
+    let collectedToday = 0;
     let unread = 0;
     let tuimian = 0;
     let camp = 0;
-    for (const r of rows) {
+    let unknownDate = 0;
+    for (const r of normalizedRows) {
       if (followedSchoolIds.has(r.institutionId)) followed += 1;
-      const seenDate = toBeijingDateKey(new Date(r.firstSeenAt));
-      if (seenDate === todayKey || r.publishedAtRaw === todayKey) today += 1;
-      const ts = Date.parse(r.firstSeenAt);
-      if (!Number.isNaN(ts) && ts >= sevenDaysAgoMs) week += 1;
+      if (r.isPublishedToday) publishedToday += 1;
+      if (r.isPublished7d) published7d += 1;
+      if (r.isCollectedToday) collectedToday += 1;
       if (!readIds.has(r.id)) unread += 1;
       if (TUIMIAN_RE.test(r.title)) tuimian += 1;
       if (CAMP_RE.test(r.title)) camp += 1;
+      if (r.isDateUnknown) unknownDate += 1;
     }
-    return { followed, today, week, unread, tuimian, camp };
-  }, [rows, followedSchoolIds, todayKey, sevenDaysAgoMs, readIds]);
+    return {
+      followed,
+      publishedToday,
+      published7d,
+      collectedToday,
+      unread,
+      tuimian,
+      camp,
+      unknownDate,
+    };
+  }, [normalizedRows, followedSchoolIds, readIds]);
 
   const visible = useMemo(() => {
     const tokens = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return rows.filter((r) => {
+    const filtered = normalizedRows.filter((r) => {
       if (activeTab === "followed" && !followedSchoolIds.has(r.institutionId)) {
         return false;
       }
-      if (activeTab === "today") {
-        const seenDate = toBeijingDateKey(new Date(r.firstSeenAt));
-        if (seenDate !== todayKey && r.publishedAtRaw !== todayKey) return false;
-      }
-      if (activeTab === "7d") {
-        const ts = Date.parse(r.firstSeenAt);
-        if (Number.isNaN(ts) || ts < sevenDaysAgoMs) return false;
-      }
-      if (activeTab === "unread" && readIds.has(r.id)) {
-        return false;
-      }
-      if (activeTab === "tuimian" && !TUIMIAN_RE.test(r.title)) {
-        return false;
-      }
-      if (activeTab === "camp" && !CAMP_RE.test(r.title)) {
-        return false;
-      }
+      if (activeTab === "publishedToday" && !r.isPublishedToday) return false;
+      if (activeTab === "published7d" && !r.isPublished7d) return false;
+      if (activeTab === "collectedToday" && !r.isCollectedToday) return false;
+      if (activeTab === "unread" && readIds.has(r.id)) return false;
+      if (activeTab === "tuimian" && !TUIMIAN_RE.test(r.title)) return false;
+      if (activeTab === "camp" && !CAMP_RE.test(r.title)) return false;
+      if (activeTab === "unknownDate" && !r.isDateUnknown) return false;
       if (tokens.length > 0) {
         const hay = `${r.institutionId} ${r.schoolName} ${r.title}`.toLowerCase();
         if (!tokens.every((t) => hay.includes(t))) return false;
       }
       return true;
     });
-  }, [rows, activeTab, followedSchoolIds, todayKey, sevenDaysAgoMs, readIds, keyword]);
+    return sortUpdates(filtered, sortMode);
+  }, [normalizedRows, activeTab, followedSchoolIds, readIds, keyword, sortMode]);
 
-  const handleAddFromUpdate = (item: UpdateItem) => {
+  const handleAddOrView = (item: (typeof normalizedRows)[number]) => {
+    const sourceKey = buildAnnouncementSourceKey(item.institutionId, item.articleUrl);
+    const existing = findBySource(item.institutionId, item.articleUrl, sourceKey);
+    if (existing) {
+      markRead(item.id);
+      router.push(`/saved?focus=${encodeURIComponent(existing.id)}`);
+      return;
+    }
     const batch = inferBatchLabelFromTitle(item.title);
-    addApplication({
-      id: `upd-${item.institutionId}-${item.id.slice(0, 10)}`,
+    const res = addApplication({
+      id: `upd-${item.institutionId}-${item.id.slice(0, 12)}`,
       institutionId: item.institutionId,
       schoolName: item.schoolName,
       moe211: item.moe211,
@@ -167,6 +221,7 @@ export function UpdatesFeedClient() {
       unitType: "tuimian_column",
       isTuimianColumn: true,
       batchLabel: batch || undefined,
+      sourceKey,
       url: item.articleUrl,
       tierTag: "",
       appStatus: "待关注",
@@ -174,9 +229,11 @@ export function UpdatesFeedClient() {
       materials: {},
     });
     markRead(item.id);
-    notify(
-      `已加入「我的申请工作台」：${item.schoolName}（截止日期请以原文为准后自行填写）`,
-    );
+    if (res.created) {
+      notify(`已加入意向关注：${item.schoolName}（截止日期请以原文为准后自填）`);
+    } else {
+      router.push(`/saved?focus=${encodeURIComponent(res.id)}`);
+    }
   };
 
   const channelPct =
@@ -188,10 +245,10 @@ export function UpdatesFeedClient() {
     <section className="page-section">
       <div className="page-intro-row">
         <div>
-          <p className="eyebrow">合规版官网更新监测 · 与我的关注实时联动</p>
+          <p className="eyebrow">合规版官网动态 · 分清「官网发布日」与「本站收录日」</p>
           <h1>近期官网推免 / 研招公告动态</h1>
           <p className="section-lead">
-            定时巡检允许公开访问的高校官方研招页面，只记录新增公告标题与原文链接，<strong>绝不提取或猜测截止日期</strong>；发现匹配项目后可一键加入「申请工作台」并自行填报时间节点。
+            定时检查允许公开访问的高校研招页面，只记录公告标题、原文链接与官网自带日期，<strong>绝不提取或猜测截止日期</strong>；旧公告仅作历史参考，不据此标注“正在报名”。
           </p>
         </div>
         <div className="school-detail-actions">
@@ -200,8 +257,8 @@ export function UpdatesFeedClient() {
               type="button"
               className="secondary-button"
               onClick={() => {
-                markAllRead(rows.map((r) => r.id));
-                notify(`已将全部 ${counts.unread} 条动态标为已读`);
+                markAllRead(normalizedRows.map((r) => r.id));
+                notify(`已将当前 ${counts.unread} 条动态标为已读`);
               }}
             >
               全部标为已读 ({counts.unread})
@@ -274,25 +331,20 @@ export function UpdatesFeedClient() {
         </section>
       )}
 
-      <div className="callout-warning">
-        <strong>诚实边界说明</strong>
-        <p>
-          部分高校官网启用 WAF（403/412）或仅通过微信公众号发布通知，未纳入自动监测（绝不绕过限制）；所有公告均链接至官方原文，不自动推断截止日期。
-        </p>
-      </div>
-
-      {/* 多维筛选标签 + 搜索 */}
+      {/* 多维筛选标签 + 排序 + 搜索 */}
       <div className="toolbar-card coverage-toolbar">
         <div className="pill-filter-row" role="tablist" aria-label="官网动态分类">
           {(
             [
-              ["all", `全部动态 (${rows.length})`],
+              ["all", `全部动态 (${normalizedRows.length})`],
               ["followed", `我的关注 (${counts.followed})`],
               ["unread", `未读动态 (${counts.unread})`],
-              ["today", `今日更新 (${counts.today})`],
-              ["7d", `最近 7 天 (${counts.week})`],
+              ["publishedToday", `今日发布 (${counts.publishedToday})`],
+              ["published7d", `近7天发布 (${counts.published7d})`],
+              ["collectedToday", `本站今日收录 (${counts.collectedToday})`],
               ["tuimian", `推免相关 (${counts.tuimian})`],
               ["camp", `夏令营相关 (${counts.camp})`],
+              ["unknownDate", `日期未明确 (${counts.unknownDate})`],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -317,7 +369,19 @@ export function UpdatesFeedClient() {
             onChange={(event) => setKeyword(event.target.value)}
             aria-label="筛选官网更新动态"
           />
+          <select
+            className="tier-select"
+            value={sortMode}
+            onChange={(e) => setSortMode(e.target.value as UpdateSortMode)}
+            aria-label="公告排序方式"
+          >
+            <option value="official">排序：按官网发布日期（未知置后）</option>
+            <option value="collected">排序：按本站新收录</option>
+          </select>
         </div>
+        <p className="subtle-meta" style={{ margin: "8px 0 0" }}>
+          统计范围：全库已收录 {totalInDb} 条公开公告（当前加载 {normalizedRows.length} 条 · 北京时间 {todayKey}）。未收录不代表高校未发布。
+        </p>
       </div>
 
       {loading ? (
@@ -330,14 +394,18 @@ export function UpdatesFeedClient() {
         <div className="empty-state">
           <div className="empty-mark">—</div>
           <h3>
-            {activeTab === "followed"
-              ? "你关注的学校近期暂未监测到新公开公告"
-              : activeTab === "unread"
-                ? "所有动态均已阅读"
-                : "暂无匹配的官网动态"}
+            {activeTab === "publishedToday"
+              ? "今日暂无可确认官网当天发布的新公告"
+              : activeTab === "published7d"
+                ? "近 7 天内暂无可确认官网发布的公开公告"
+                : activeTab === "followed"
+                  ? "你关注的学校近期暂未监测到新公开公告"
+                  : activeTab === "unread"
+                    ? "当前列表均已阅读"
+                    : "暂无匹配的官网动态"}
           </h3>
           <p>
-            可切换回「全部动态」浏览已监测高校，或直接前往院校导航与目标校公众号查看最新公告。
+            可切换至「全部动态」或「本站今日收录」查看已收录历史公告，或直接访问目标校官网核对。
           </p>
           <div className="empty-actions">
             {activeTab !== "all" && (
@@ -359,6 +427,11 @@ export function UpdatesFeedClient() {
           {visible.map((item) => {
             const isUnread = !readIds.has(item.id);
             const isFollowedSchool = followedSchoolIds.has(item.institutionId);
+            const sourceKey = buildAnnouncementSourceKey(item.institutionId, item.articleUrl);
+            const existing = findBySource(item.institutionId, item.articleUrl, sourceKey);
+            const sameSchoolApps = followedItems.filter(
+              (f) => f.institutionId === item.institutionId && f.id !== existing?.id,
+            );
             return (
               <li
                 key={item.id}
@@ -387,13 +460,23 @@ export function UpdatesFeedClient() {
                     {isFollowedSchool && (
                       <span className="tag tag-status-open">已关注学校</span>
                     )}
+                    {item.isHistorical && (
+                      <span className="tag">历史通知</span>
+                    )}
+                    {item.isDateUnknown && (
+                      <span className="tag">日期未明确</span>
+                    )}
                     {isUnread && <span className="tag tag-status-warn">未读</span>}
                   </div>
-                  <span className="subtle-meta">
-                    {item.publishedAtRaw
-                      ? `原文标注 ${item.publishedAtRaw}`
-                      : `首次发现 ${item.firstSeenAt.slice(0, 10)}`}
-                  </span>
+                  <div className="update-date-stack subtle-meta">
+                    <span>
+                      官网发布：
+                      <strong>{item.publishedDateKey ?? item.publishedAtRaw ?? "未明确"}</strong>
+                    </span>
+                    <span>
+                      · 本站收录：{item.collectedDateKey ?? item.firstSeenAt.slice(0, 10)}
+                    </span>
+                  </div>
                 </div>
                 <a
                   href={item.articleUrl}
@@ -407,11 +490,32 @@ export function UpdatesFeedClient() {
                 <div className="update-feed-meta">
                   <button
                     type="button"
-                    className="follow-btn"
-                    onClick={() => handleAddFromUpdate(item)}
+                    className={`follow-btn ${existing ? "active" : ""}`}
+                    onClick={() => handleAddOrView(item)}
                   >
-                    + 加入申请工作台
+                    {existing ? "✓ 已加入 · 查看申请" : "+ 加入申请"}
                   </button>
+                  {sameSchoolApps.length > 0 && !existing && (
+                    <button
+                      type="button"
+                      className="subtle-link"
+                      onClick={() => {
+                        const target = sameSchoolApps[0];
+                        const ok = attachRelatedAnnouncement(target.id, {
+                          title: item.title,
+                          url: item.articleUrl,
+                        });
+                        markRead(item.id);
+                        notify(
+                          ok
+                            ? `已作为补充公告关联至「${target.schoolName}·${target.unitName}」`
+                            : "该公告已关联",
+                        );
+                      }}
+                    >
+                      关联到「{sameSchoolApps[0].unitName}」
+                    </button>
+                  )}
                   {isUnread && (
                     <button
                       type="button"

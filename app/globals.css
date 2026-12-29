@@ -4861,3 +4861,39 @@ main {
 .update-feed-read {
   opacity: 0.86;
 }
+
+
+/* ===== Batch 5: Search disambiguation & updates dual date meta ===== */
+.search-results-anchor {
+  scroll-margin-top: 76px;
+}
+
+.ambiguity-hint-row {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-soft);
+  font-size: 13px;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inline-disambig-btn {
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  color: var(--accent-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.update-date-stack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}

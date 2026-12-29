@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { normalizeSearchText } from "@/lib/directory-search";
 import { useFollowedColleges } from "@/lib/followed-store";
 import type { CoverageDetailResponse } from "@/lib/types";
 import { useUserStore } from "@/lib/user-store";
@@ -48,27 +49,28 @@ export function SchoolDetailClient({
   const portalUrl =
     institution.officialPortalUrl ?? detail.schoolPortals[0]?.sources[0]?.url;
 
-  const kw = keyword.trim().toLowerCase();
+  const kw = normalizeSearchText(keyword);
 
   const filteredTuimian = useMemo(() => {
     const list = detail.tuimianColumns ?? [];
     if (!kw) return list;
-    return list.filter(
-      (s) =>
-        (s.scopeNote ?? "").toLowerCase().includes(kw) ||
-        s.url.toLowerCase().includes(kw),
-    );
+    const tokens = kw.split(" ").filter(Boolean);
+    return list.filter((s) => {
+      const hay = normalizeSearchText(`${s.scopeNote ?? ""} ${s.url}`);
+      return tokens.every((t) => hay.includes(t));
+    });
   }, [detail.tuimianColumns, kw]);
 
   const filteredColleges = useMemo(() => {
     const list = detail.colleges ?? [];
+    const tokens = kw ? kw.split(" ").filter(Boolean) : [];
     return list.filter((u) => {
       if (unitFilter !== "all" && u.unitType !== unitFilter) return false;
-      if (!kw) return true;
-      const hay = [u.name, u.code ?? "", u.campusName, ...u.sources.map((s) => s.url)]
-        .join(" ")
-        .toLowerCase();
-      return hay.includes(kw);
+      if (tokens.length === 0) return true;
+      const hay = normalizeSearchText(
+        [u.name, u.code ?? "", u.campusName, ...u.sources.map((s) => s.url)].join(" "),
+      );
+      return tokens.every((t) => hay.includes(t));
     });
   }, [detail.colleges, unitFilter, kw]);
 

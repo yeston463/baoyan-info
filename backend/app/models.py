@@ -655,4 +655,6 @@ class SourceFeedUpdate(Base):
     article_url: Mapped[str] = mapped_column(String(1024), nullable=False)
     title_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     published_at_raw: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    published_date: Mapped[str | None] = mapped_column(String(10), nullable=True)
     first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

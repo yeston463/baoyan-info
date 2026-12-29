@@ -45,6 +45,86 @@ export function getKanbanStage(status?: AppStatus): KanbanStageKey {
   return "intent";
 }
 
+/** 是否为「意向关注」（尚未显式开始正式申请） */
+export function isIntentStatus(status?: AppStatus): boolean {
+  return !status || status === "待关注";
+}
+
+/** 是否为正式申请（排除仅关注意向项） */
+export function isFormalApplication(status?: AppStatus): boolean {
+  return !isIntentStatus(status);
+}
+
+/** 是否处于正式申请进行中（准备材料 / 已投递 / 候补，不含意向与考核/已结束） */
+export function isInProgressStatus(status?: AppStatus): boolean {
+  return status === "准备材料" || status === "已投递" || status === "候补";
+}
+
+export function computeWorkbenchCounts(
+  items: FollowedCollegeItem[],
+  todayKey: string,
+): {
+  total: number;
+  intent: number;
+  formal: number;
+  inProgress: number;
+  assessment: number;
+  admitted: number;
+  closed: number;
+  urgent: number;
+  undated: number;
+  schools: number;
+} {
+  let intent = 0;
+  let formal = 0;
+  let inProgress = 0;
+  let assessment = 0;
+  let admitted = 0;
+  let closed = 0;
+  let urgent = 0;
+  let undated = 0;
+
+  for (const item of items) {
+    const stage = getKanbanStage(item.appStatus);
+    if (stage === "intent") {
+      intent += 1;
+    } else {
+      formal += 1;
+    }
+    if (isInProgressStatus(item.appStatus)) {
+      inProgress += 1;
+    } else if (stage === "assessment") {
+      assessment += 1;
+    } else if (stage === "closed") {
+      closed += 1;
+    }
+    if (item.appStatus === "优营" || item.appStatus === "拟录取") {
+      admitted += 1;
+    }
+    if (!isEndedStatus(item.appStatus)) {
+      if (item.personalDeadline) {
+        const d = diffDaysBeijing(item.personalDeadline, todayKey);
+        if (d !== null && d >= 0 && d <= 7) urgent += 1;
+      } else if (!item.examDate && !item.interviewDate) {
+        undated += 1;
+      }
+    }
+  }
+
+  return {
+    total: items.length,
+    intent,
+    formal,
+    inProgress,
+    assessment,
+    admitted,
+    closed,
+    urgent,
+    undated,
+    schools: new Set(items.map((i) => i.institutionId)).size,
+  };
+}
+
 export function isEndedStatus(status?: AppStatus): boolean {
   return status === "拟录取" || status === "未通过" || status === "已放弃";
 }

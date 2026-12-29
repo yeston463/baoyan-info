@@ -13,6 +13,27 @@ import {
 
 export type { FollowTierTag, FollowedCollegeItem };
 
+export function normalizeSourceUrl(raw: string): string {
+  const s = raw.trim();
+  if (!s) return "";
+  try {
+    const u = new URL(s);
+    u.hash = "";
+    const cleanedPath = u.pathname.replace(/\/+$/, "");
+    u.pathname = cleanedPath || "/";
+    return u.toString();
+  } catch {
+    return s.replace(/#.*$/, "").replace(/\/+$/, "");
+  }
+}
+
+export function buildAnnouncementSourceKey(
+  institutionId: string,
+  articleUrl: string,
+): string {
+  return `update:${institutionId.trim()}:${normalizeSourceUrl(articleUrl)}`;
+}
+
 const STORAGE_KEY = "baoyan-info.followed-colleges.v1";
 const SYNC_CODE_STORAGE_KEY = "baoyan-info.sync-code.v1";
 const SYNC_VERSION_STORAGE_KEY = "baoyan-info.sync-version.v1";
@@ -96,6 +117,7 @@ export function useFollowedColleges() {
       writeItems([
         {
           ...entry,
+          appStatus: entry.appStatus ?? "待关注",
           note: "",
           lastCheckedDate: null,
           savedAt: new Date().toISOString(),
@@ -107,50 +129,142 @@ export function useFollowedColleges() {
     [],
   );
 
+  const findBySource = useCallback(
+    (
+      institutionId: string,
+      url: string,
+      sourceKey?: string,
+    ): FollowedCollegeItem | undefined => {
+      const normUrl = normalizeSourceUrl(url);
+      const key = sourceKey || (normUrl ? buildAnnouncementSourceKey(institutionId, normUrl) : "");
+      return items.find((item) => {
+        if (key && item.sourceKey && item.sourceKey === key) return true;
+        if (
+          normUrl &&
+          item.institutionId === institutionId &&
+          normalizeSourceUrl(item.url) === normUrl &&
+          !item.id.includes("::b-")
+        ) {
+          return true;
+        }
+        return false;
+      });
+    },
+    [items],
+  );
+
   const addApplication = useCallback(
-    (entry: Omit<FollowedCollegeItem, "lastCheckedDate" | "savedAt">): string => {
+    (
+      entry: Omit<FollowedCollegeItem, "lastCheckedDate" | "savedAt">,
+    ): { id: string; created: boolean } => {
       const current = readSnapshot();
-      const uniqueId = current.some((i) => i.id === entry.id)
-        ? `${entry.id}-${Date.now().toString(36)}`
-        : entry.id;
+      const normUrl = normalizeSourceUrl(entry.url);
+
+      // 优先按稳定 ID 或 sourceKey（或旧数据中同校同规范 URL）去重，绝不靠时间戳自动生成重复项
+      const existing = current.find((i) => {
+        if (i.id === entry.id) return true;
+        if (entry.sourceKey && i.sourceKey === entry.sourceKey) return true;
+        if (
+          entry.sourceKey &&
+          normUrl &&
+          i.institutionId === entry.institutionId &&
+          normalizeSourceUrl(i.url) === normUrl &&
+          !i.id.includes("::b-")
+        ) {
+          return true;
+        }
+        return false;
+      });
+
+      if (existing) {
+        return { id: existing.id, created: false };
+      }
+
       writeItems([
         {
           ...entry,
-          id: uniqueId,
+          appStatus: entry.appStatus ?? "待关注",
           lastCheckedDate: null,
           savedAt: new Date().toISOString(),
         },
         ...current,
       ]);
-      return uniqueId;
+      return { id: entry.id, created: true };
     },
     [],
   );
 
-  const duplicateAsBatch = useCallback((sourceId: string, batchLabel: string): boolean => {
+  const attachRelatedAnnouncement = useCallback(
+    (targetId: string, ref: { title: string; url: string }): boolean => {
+      const normUrl = normalizeSourceUrl(ref.url);
+      if (!normUrl) return false;
+      let attached = false;
+      writeItems(
+        readSnapshot().map((item) => {
+          if (item.id !== targetId) return item;
+          const prev = item.relatedLinks ?? [];
+          if (prev.some((l) => normalizeSourceUrl(l.url) === normUrl)) {
+            return item;
+          }
+          attached = true;
+          return {
+            ...item,
+            relatedLinks: [
+              ...prev,
+              {
+                title: ref.title.trim().slice(0, 200) || "相关公告",
+                url: ref.url.trim(),
+                addedAt: new Date().toISOString(),
+              },
+            ],
+          };
+        }),
+      );
+      return attached;
+    },
+    [],
+  );
+
+  const startApplication = useCallback((id: string) => {
+    writeItems(
+      readSnapshot().map((item) =>
+        item.id === id && (!item.appStatus || item.appStatus === "待关注")
+          ? { ...item, appStatus: "准备材料" }
+          : item,
+      ),
+    );
+  }, []);
+
+  const duplicateAsBatch = useCallback((sourceId: string, batchLabel: string): string | null => {
     const current = readSnapshot();
     const src = current.find((i) => i.id === sourceId);
-    if (!src) return false;
-    const newId = `${src.id}::b-${Date.now().toString(36)}`;
+    if (!src) return null;
+    const baseId = src.id.split("::b-")[0];
+    const newId = `${baseId}::b-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
     const clone: FollowedCollegeItem = {
       ...src,
       id: newId,
+      sourceKey: undefined,
+      relatedLinks: undefined,
       batchLabel: batchLabel.trim() || "新批次",
       appStatus: "待关注",
       personalDeadline: undefined,
+      personalDeadlineTime: undefined,
       examDate: undefined,
       interviewDate: undefined,
       interviewTime: undefined,
       materials: {},
+      skippedMaterials: [],
       customMaterials: (src.customMaterials ?? []).map((cm) => ({
         ...cm,
         done: false,
+        skipped: false,
       })),
       lastCheckedDate: null,
       savedAt: new Date().toISOString(),
     };
     writeItems([clone, ...current]);
-    return true;
+    return newId;
   }, []);
 
   const removeFollow = useCallback((id: string) => {
@@ -188,7 +302,7 @@ export function useFollowedColleges() {
     );
   }, []);
 
-  const updateTracker = useCallback(
+    const updateTracker = useCallback(
     (
       id: string,
       patch: Partial<
@@ -197,6 +311,7 @@ export function useFollowedColleges() {
           | "appStatus"
           | "batchLabel"
           | "personalDeadline"
+          | "personalDeadlineTime"
           | "examDate"
           | "interviewDate"
           | "interviewTime"
@@ -332,8 +447,11 @@ export function useFollowedColleges() {
     items,
     count: items.length,
     isFollowed,
+    findBySource,
     toggleFollow,
     addApplication,
+    attachRelatedAnnouncement,
+    startApplication,
     duplicateAsBatch,
     removeFollow,
     removeMany,

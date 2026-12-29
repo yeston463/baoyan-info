@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { type ChangeEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  type ChangeEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { generateApplicationsCsv } from "@/lib/csv-export";
 import { toBeijingDateKey } from "@/lib/domain";
 import {
@@ -26,10 +34,11 @@ import {
   SYNC_CODE_REGEX,
 } from "@/lib/validation";
 import {
+  computeWorkbenchCounts,
   detectInterviewConflicts,
   diffDaysBeijing,
   getEffectiveMaterials,
-  getKanbanStage,
+  isIntentStatus,
   MATERIAL_TEMPLATES,
 } from "@/lib/workbench";
 import { SchoolEmblem } from "./SchoolEmblem";
@@ -103,9 +112,12 @@ function downloadBlob(content: string, mime: string, filename: string) {
 }
 
 export function SavedCollegesWorkspace() {
+  const searchParams = useSearchParams();
+  const focusParam = searchParams.get("focus") ?? "";
   const {
     items,
     addApplication,
+    startApplication,
     duplicateAsBatch,
     toggleCheckedToday,
     updateNote,
@@ -198,43 +210,38 @@ export function SavedCollegesWorkspace() {
   // 面试冲突检测（区分同日与精确时段重叠）
   const conflicts = useMemo(() => detectInterviewConflicts(items), [items]);
 
-  // 阶段与统计 KPI
+  // 阶段与统计 KPI（严格区分「意向关注」与「正式申请/进行中」，不再把关注直接计为进行中）
   const stats = useMemo(() => {
+    const base = computeWorkbenchCounts(items, todayKey);
     let checked = 0;
     let stale = 0;
-    let urgent = 0;
-    let inProgress = 0;
-    let assessment = 0;
-    let admitted = 0;
     for (const item of items) {
       if (item.lastCheckedDate === todayKey) checked += 1;
       const diff = daysSinceDateKey(item.lastCheckedDate, todayKey);
       if (diff === null || diff >= 3) stale += 1;
-      if (item.personalDeadline) {
-        const d = diffDaysBeijing(item.personalDeadline, todayKey);
-        if (d !== null && d >= 0 && d <= 7) urgent += 1;
-      }
-      const stage = getKanbanStage(item.appStatus);
-      if (stage === "intent" || stage === "preparing" || stage === "submitted") {
-        inProgress += 1;
-      } else if (stage === "assessment") {
-        assessment += 1;
-      }
-      if (item.appStatus === "优营" || item.appStatus === "拟录取") {
-        admitted += 1;
-      }
     }
     return {
+      ...base,
       checked,
       stale,
-      urgent,
-      inProgress,
-      assessment,
-      admitted,
-      schools: new Set(items.map((i) => i.institutionId)).size,
       conflicts: conflicts.size,
     };
   }, [items, todayKey, conflicts]);
+
+  // 支持从 /updates 「已加入 · 查看申请」直达并高亮指定申请记录
+  useEffect(() => {
+    if (!focusParam) return;
+    if (!items.some((i) => i.id === focusParam)) return;
+    window.setTimeout(() => {
+      setViewMode("cards");
+      setExpandedIds((prev) => ({ ...prev, [focusParam]: true }));
+      window.setTimeout(() => {
+        document
+          .getElementById(`app-card-${focusParam}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+    }, 0);
+  }, [focusParam, items]);
 
   const visible = useMemo(() => {
     const tokens = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -805,15 +812,27 @@ export function SavedCollegesWorkspace() {
                 setExpandedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
               }
             >
-              {expanded ? "收起台账 ▲" : "申请台账 / 材料 ▼"}
+              {expanded ? "收起详情 ▲" : "申请详情 / 材料 ▼"}
             </button>
+            {isIntentStatus(item.appStatus) && (
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => {
+                  startApplication(item.id);
+                  notify(`已开始申请：${item.schoolName} · ${item.unitName}`);
+                }}
+              >
+                开始申请
+              </button>
+            )}
             <button
               type="button"
               className="subtle-link"
               onClick={() => handleDuplicateBatch(item.id)}
               title="为同一学院再建一条不同批次记录（如夏令营+预推免）"
             >
-              +新批次
+              +新增批次
             </button>
             <button
               type="button"
@@ -1096,17 +1115,19 @@ export function SavedCollegesWorkspace() {
         </div>
       </div>
 
-      {/* 阶段统计 KPI */}
+      {/* 阶段统计 KPI（区分「全部记录」「意向关注」与「正式进行中」） */}
       <div className="workbench-kpi-grid" aria-label="申请阶段统计">
         <div className="kpi-card">
-          <span>全部申请</span>
+          <span>全部记录</span>
           <strong>{items.length}</strong>
-          <small>覆盖 {stats.schools} 所高校/机构</small>
+          <small>
+            意向 {stats.intent} · 正式申请 {stats.formal}
+          </small>
         </div>
         <div className="kpi-card">
-          <span>申请进行中</span>
+          <span>正式进行中</span>
           <strong>{stats.inProgress}</strong>
-          <small>今日已巡检 {stats.checked} · 7天内截止 {stats.urgent}</small>
+          <small>准备材料 / 已投递 / 候补</small>
         </div>
         <div className="kpi-card">
           <span>考核 / 入营</span>
@@ -1116,7 +1137,7 @@ export function SavedCollegesWorkspace() {
         <div className="kpi-card">
           <span>优营 / 拟录取</span>
           <strong>{stats.admitted}</strong>
-          <small>已收获积极结果</small>
+          <small>7天内自填截止 {stats.urgent}</small>
         </div>
         <div className="kpi-card">
           <span>面试撞车提醒</span>
@@ -1646,9 +1667,13 @@ export function SavedCollegesWorkspace() {
       {showCustomModal && (
         <CustomAppModal
           onSubmit={(entry) => {
-            const newId = addApplication(entry);
-            setExpandedIds((prev) => ({ ...prev, [newId]: true }));
-            notify(`已添加自定义申请：${entry.schoolName} · ${entry.unitName}`);
+            const res = addApplication(entry);
+            setExpandedIds((prev) => ({ ...prev, [res.id]: true }));
+            notify(
+              res.created
+                ? `已添加申请：${entry.schoolName} · ${entry.unitName}`
+                : `已存在相同记录，已为你展开：${entry.schoolName}`,
+            );
           }}
           onClose={() => setShowCustomModal(false)}
         />
