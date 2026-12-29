@@ -2,14 +2,20 @@
 
 import Link from "next/link";
 import { type ChangeEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { generateApplicationsCsv } from "@/lib/csv-export";
 import { toBeijingDateKey } from "@/lib/domain";
 import {
   type FollowTierTag,
   type FollowedCollegeItem,
   readStoredSyncCode,
+  readStoredSyncVersion,
+  readStoredViewMode,
   useFollowedColleges,
   writeStoredSyncCode,
+  writeStoredSyncVersion,
+  writeStoredViewMode,
 } from "@/lib/followed-store";
+import { generateIcsCalendar } from "@/lib/ics-export";
 import { useUserStore } from "@/lib/user-store";
 import {
   ALLOWED_APP_STATUSES,
@@ -19,7 +25,37 @@ import {
   normalizeSyncCode,
   SYNC_CODE_REGEX,
 } from "@/lib/validation";
+import {
+  detectInterviewConflicts,
+  diffDaysBeijing,
+  getEffectiveMaterials,
+  getKanbanStage,
+  MATERIAL_TEMPLATES,
+} from "@/lib/workbench";
 import { SchoolEmblem } from "./SchoolEmblem";
+import { CalendarPanel } from "./workbench/CalendarPanel";
+import { CompareModal } from "./workbench/CompareModal";
+import { CustomAppModal } from "./workbench/CustomAppModal";
+import { KanbanPanel } from "./workbench/KanbanPanel";
+import { OverviewPanel } from "./workbench/OverviewPanel";
+import { TablePanel } from "./workbench/TablePanel";
+
+type WorkbenchView = "overview" | "table" | "kanban" | "calendar" | "cards";
+const VALID_VIEWS: WorkbenchView[] = [
+  "overview",
+  "table",
+  "kanban",
+  "calendar",
+  "cards",
+];
+
+const VIEW_TABS: Array<{ key: WorkbenchView; label: string }> = [
+  { key: "overview", label: "总览" },
+  { key: "table", label: "表格" },
+  { key: "kanban", label: "看板" },
+  { key: "calendar", label: "月历" },
+  { key: "cards", label: "卡片详情" },
+];
 
 const TIER_TAGS: Array<{ value: FollowTierTag; label: string }> = [
   { value: "", label: "未分级" },
@@ -28,13 +64,7 @@ const TIER_TAGS: Array<{ value: FollowTierTag; label: string }> = [
   { value: "保底", label: "保底" },
 ];
 
-function daysSinceDateKey(dateKey: string | null, todayKey: string): number | null {
-  if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;
-  const a = Date.parse(`${dateKey}T00:00:00+08:00`);
-  const b = Date.parse(`${todayKey}T00:00:00+08:00`);
-  if (Number.isNaN(a) || Number.isNaN(b)) return null;
-  return Math.max(0, Math.round((b - a) / 86_400_000));
-}
+const BATCH_QUICK_OPTIONS = ["", "夏令营", "预推免", "九推", "直博", "补录", "导师联系"];
 
 const UNIT_TYPE_LABELS: Record<string, string> = {
   tuimian_column: "推免专栏",
@@ -47,90 +77,164 @@ const UNIT_TYPE_LABELS: Record<string, string> = {
   campus_graduate_office: "分校区研办",
 };
 
+type SyncConflictState = {
+  remoteVersion: number;
+  remoteUpdatedAt: string;
+  remoteItems: FollowedCollegeItem[];
+  message: string;
+};
+
+function daysSinceDateKey(dateKey: string | null, todayKey: string): number | null {
+  if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;
+  const a = Date.parse(`${dateKey}T00:00:00+08:00`);
+  const b = Date.parse(`${todayKey}T00:00:00+08:00`);
+  if (Number.isNaN(a) || Number.isNaN(b)) return null;
+  return Math.max(0, Math.round((b - a) / 86_400_000));
+}
+
+function downloadBlob(content: string, mime: string, filename: string) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export function SavedCollegesWorkspace() {
   const {
     items,
+    addApplication,
+    duplicateAsBatch,
     toggleCheckedToday,
     updateNote,
     updateTierTag,
     updateTracker,
+    batchUpdateStatus,
     toggleMaterial,
+    toggleMaterialSkipped,
+    addCustomMaterial,
+    toggleCustomMaterial,
+    removeCustomMaterial,
+    applyMaterialTemplate,
     replaceItems,
     importItems,
     removeFollow,
+    removeMany,
     clearAll,
   } = useFollowedColleges();
   const { notify } = useUserStore();
 
-  const [filterMode, setFilterMode] = useState<"all" | "unchecked" | "stale">("all");
+  // 记住用户上次使用的视图（useSyncExternalStore 防止水合不一致）
+  const storedViewRaw = useSyncExternalStore(
+    () => () => undefined,
+    () => readStoredViewMode(),
+    () => "overview",
+  );
+  const [viewOverride, setViewOverride] = useState<WorkbenchView | null>(null);
+  const viewMode: WorkbenchView =
+    viewOverride ??
+    (VALID_VIEWS.includes(storedViewRaw as WorkbenchView)
+      ? (storedViewRaw as WorkbenchView)
+      : "overview");
+  const setViewMode = (next: WorkbenchView) => {
+    setViewOverride(next);
+    writeStoredViewMode(next);
+  };
+
+  // 免注册跨端同步码与版本号状态
+  const storedCode = useSyncExternalStore(
+    () => () => undefined,
+    () => readStoredSyncCode(),
+    () => "",
+  );
+  const storedVersion = useSyncExternalStore(
+    () => () => undefined,
+    () => readStoredSyncVersion(),
+    () => null,
+  );
+  const [localSyncOverride, setLocalSyncOverride] = useState<string | null>(null);
+  const [localVersionOverride, setLocalVersionOverride] = useState<number | null | undefined>(
+    undefined,
+  );
+  const syncCode = localSyncOverride !== null ? localSyncOverride : storedCode;
+  const syncVersion =
+    localVersionOverride !== undefined ? localVersionOverride : storedVersion;
+
+  const setSyncCode = (next: string) => {
+    setLocalSyncOverride(next);
+    writeStoredSyncCode(next);
+  };
+  const setSyncVersion = (next: number | null) => {
+    setLocalVersionOverride(next);
+    writeStoredSyncVersion(next);
+  };
+
+  const [syncInput, setSyncInput] = useState("");
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncUpdatedAt, setSyncUpdatedAt] = useState<string | null>(null);
+  const [syncConflict, setSyncConflict] = useState<SyncConflictState | null>(null);
+  const [confirmDeleteCloud, setConfirmDeleteCloud] = useState(false);
+
+  // 筛选、多选、弹窗状态
+  const [filterMode, setFilterMode] = useState<"all" | "unchecked" | "stale" | "urgent">(
+    "all",
+  );
   const [tierFilter, setTierFilter] = useState<"all" | FollowTierTag>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | AppStatus>("all");
   const [groupBySchool, setGroupBySchool] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [customMatDrafts, setCustomMatDrafts] = useState<Record<string, string>>({});
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [showCustomModal, setShowCustomModal] = useState(false);
+  const [showCompareModal, setShowCompareModal] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // 免注册跨端同步码状态（使用 useSyncExternalStore 避免水合冲突）
-  const storedCode = useSyncExternalStore(
-    () => () => undefined,
-    () => readStoredSyncCode(),
-    () => "",
-  );
-  const [localSyncOverride, setLocalSyncOverride] = useState<string | null>(null);
-  const syncCode = localSyncOverride !== null ? localSyncOverride : storedCode;
-  const setSyncCode = (next: string) => {
-    setLocalSyncOverride(next);
-    writeStoredSyncCode(next);
-  };
-  const [syncInput, setSyncInput] = useState("");
-  const [syncBusy, setSyncBusy] = useState(false);
-  const [syncUpdatedAt, setSyncUpdatedAt] = useState<string | null>(null);
 
   const todayKey = useMemo(() => toBeijingDateKey(new Date()), []);
 
-  const checkedCount = useMemo(
-    () => items.filter((item) => item.lastCheckedDate === todayKey).length,
-    [items, todayKey],
-  );
-  const staleCount = useMemo(
-    () =>
-      items.filter((item) => {
-        const diff = daysSinceDateKey(item.lastCheckedDate, todayKey);
-        return diff === null || diff >= 3;
-      }).length,
-    [items, todayKey],
-  );
-  const schoolCount = useMemo(
-    () => new Set(items.map((item) => item.institutionId)).size,
-    [items],
-  );
+  // 面试冲突检测（区分同日与精确时段重叠）
+  const conflicts = useMemo(() => detectInterviewConflicts(items), [items]);
 
-  // 自动检测同日面试冲突
-  const interviewConflicts = useMemo(() => {
-    const byDate = new Map<string, FollowedCollegeItem[]>();
+  // 阶段与统计 KPI
+  const stats = useMemo(() => {
+    let checked = 0;
+    let stale = 0;
+    let urgent = 0;
+    let inProgress = 0;
+    let assessment = 0;
+    let admitted = 0;
     for (const item of items) {
-      if (!item.interviewDate) continue;
-      const list = byDate.get(item.interviewDate) ?? [];
-      list.push(item);
-      byDate.set(item.interviewDate, list);
-    }
-    const conflicts = new Map<string, string[]>();
-    for (const [, list] of byDate) {
-      if (list.length < 2) continue;
-      for (const item of list) {
-        conflicts.set(
-          item.id,
-          list
-            .filter((other) => other.id !== item.id)
-            .map((other) => `${other.schoolName}·${other.unitName}`),
-        );
+      if (item.lastCheckedDate === todayKey) checked += 1;
+      const diff = daysSinceDateKey(item.lastCheckedDate, todayKey);
+      if (diff === null || diff >= 3) stale += 1;
+      if (item.personalDeadline) {
+        const d = diffDaysBeijing(item.personalDeadline, todayKey);
+        if (d !== null && d >= 0 && d <= 7) urgent += 1;
+      }
+      const stage = getKanbanStage(item.appStatus);
+      if (stage === "intent" || stage === "preparing" || stage === "submitted") {
+        inProgress += 1;
+      } else if (stage === "assessment") {
+        assessment += 1;
+      }
+      if (item.appStatus === "优营" || item.appStatus === "拟录取") {
+        admitted += 1;
       }
     }
-    return conflicts;
-  }, [items]);
-
-  const conflictItemCount = interviewConflicts.size;
+    return {
+      checked,
+      stale,
+      urgent,
+      inProgress,
+      assessment,
+      admitted,
+      schools: new Set(items.map((i) => i.institutionId)).size,
+      conflicts: conflicts.size,
+    };
+  }, [items, todayKey, conflicts]);
 
   const visible = useMemo(() => {
     const tokens = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -141,6 +245,12 @@ export function SavedCollegesWorkspace() {
       if (filterMode === "stale") {
         const diff = daysSinceDateKey(item.lastCheckedDate, todayKey);
         if (diff !== null && diff < 3) return false;
+      }
+      if (filterMode === "urgent") {
+        const d = item.personalDeadline
+          ? diffDaysBeijing(item.personalDeadline, todayKey)
+          : null;
+        if (d === null || d < 0 || d > 7) return false;
       }
       if (tierFilter !== "all" && (item.tierTag ?? "") !== tierFilter) {
         return false;
@@ -154,6 +264,7 @@ export function SavedCollegesWorkspace() {
           item.schoolName,
           item.unitName,
           item.campusName,
+          item.batchLabel ?? "",
           item.url,
           item.note,
           item.portalNote ?? "",
@@ -189,8 +300,76 @@ export function SavedCollegesWorkspace() {
     );
   }, [groupBySchool, visible]);
 
+  // 有效多选集合（自动过滤已删除项）
+  const activeSelectedIds = useMemo(() => {
+    const existing = new Set(items.map((i) => i.id));
+    const next = new Set<string>();
+    for (const id of selectedIds) {
+      if (existing.has(id)) next.add(id);
+    }
+    return next;
+  }, [items, selectedIds]);
+
+  const compareItems = useMemo(() => {
+    if (activeSelectedIds.size >= 2 && activeSelectedIds.size <= 5) {
+      return items.filter((i) => activeSelectedIds.has(i.id));
+    }
+    return visible.slice(0, 4);
+  }, [activeSelectedIds, items, visible]);
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = (ids: string[]) => {
+    setSelectedIds((prev) => {
+      const allIn = ids.length > 0 && ids.every((id) => prev.has(id));
+      const next = new Set(prev);
+      if (allIn) {
+        for (const id of ids) next.delete(id);
+      } else {
+        for (const id of ids) next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const jumpToCardEdit = (id: string) => {
+    setViewMode("cards");
+    setFilterMode("all");
+    setTierFilter("all");
+    setStatusFilter("all");
+    setKeyword("");
+    setExpandedIds((prev) => ({ ...prev, [id]: true }));
+    window.setTimeout(() => {
+      document
+        .getElementById(`app-card-${id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 60);
+  };
+
+  const handleDuplicateBatch = (sourceId: string) => {
+    const src = items.find((i) => i.id === sourceId);
+    if (!src) return;
+    const nextLabel =
+      src.batchLabel === "夏令营"
+        ? "预推免"
+        : src.batchLabel === "预推免"
+          ? "九推"
+          : "预推免";
+    duplicateAsBatch(sourceId, nextLabel);
+    notify(`已为「${src.schoolName}·${src.unitName}」新增「${nextLabel}」批次`);
+  };
+
+  // --- 云同步操作（含乐观锁冲突检测、轮换码与彻底删除） ---
   const createCloudSync = async () => {
     setSyncBusy(true);
+    setSyncConflict(null);
     try {
       const res = await fetch("/api/sync", {
         method: "POST",
@@ -199,6 +378,7 @@ export function SavedCollegesWorkspace() {
       });
       const payload = (await res.json()) as {
         code?: string;
+        version?: number;
         updatedAt?: string;
         message?: string;
       };
@@ -207,9 +387,9 @@ export function SavedCollegesWorkspace() {
         return;
       }
       setSyncCode(payload.code);
+      setSyncVersion(payload.version ?? 1);
       setSyncUpdatedAt(payload.updatedAt ?? new Date().toISOString());
-      writeStoredSyncCode(payload.code);
-      notify(`已生成同步码 ${payload.code}，请妥善保存用于另一端同步`);
+      notify(`已生成同步码 ${payload.code}（v${payload.version ?? 1}），请妥善保存`);
     } catch {
       notify("网络异常，无法连接云同步服务");
     } finally {
@@ -217,26 +397,49 @@ export function SavedCollegesWorkspace() {
     }
   };
 
-  const pushToCloud = async (targetCode = syncCode) => {
-    if (!targetCode) return;
+  const pushToCloud = async (opts: { force?: boolean } = {}) => {
+    if (!syncCode) return;
     setSyncBusy(true);
     try {
-      const res = await fetch(`/api/sync/${encodeURIComponent(targetCode)}`, {
+      const res = await fetch(`/api/sync/${encodeURIComponent(syncCode)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items }),
+        body: JSON.stringify({
+          items,
+          expectedVersion: opts.force ? undefined : syncVersion ?? undefined,
+          force: Boolean(opts.force),
+        }),
       });
       const payload = (await res.json()) as {
+        error?: string;
+        version?: number;
         itemCount?: number;
         updatedAt?: string;
         message?: string;
+        remoteVersion?: number;
+        remoteUpdatedAt?: string;
+        remoteItems?: FollowedCollegeItem[];
       };
+      if (res.status === 409 && payload.error === "VERSION_CONFLICT") {
+        setSyncConflict({
+          remoteVersion: payload.remoteVersion ?? 1,
+          remoteUpdatedAt: payload.remoteUpdatedAt ?? "",
+          remoteItems: Array.isArray(payload.remoteItems) ? payload.remoteItems : [],
+          message: payload.message ?? "云端存在更新版本，请选择拉取、合并或强制覆盖。",
+        });
+        notify("检测到多端同步版本冲突，请在上方选择处理方式");
+        return;
+      }
       if (!res.ok) {
         notify(payload.message ?? "上传同步失败");
         return;
       }
+      setSyncConflict(null);
+      if (payload.version) setSyncVersion(payload.version);
       setSyncUpdatedAt(payload.updatedAt ?? new Date().toISOString());
-      notify(`已上传 ${payload.itemCount ?? items.length} 项到云端`);
+      notify(
+        `已上传 ${payload.itemCount ?? items.length} 项到云端（v${payload.version ?? "?"}）`,
+      );
     } catch {
       notify("网络异常，上传失败");
     } finally {
@@ -257,6 +460,7 @@ export function SavedCollegesWorkspace() {
       });
       const payload = (await res.json()) as {
         items?: FollowedCollegeItem[];
+        version?: number;
         updatedAt?: string;
         message?: string;
       };
@@ -267,13 +471,70 @@ export function SavedCollegesWorkspace() {
       replaceItems(payload.items);
       if (bind) {
         setSyncCode(code);
-        writeStoredSyncCode(code);
         setSyncInput("");
       }
+      setSyncVersion(payload.version ?? 1);
+      setSyncConflict(null);
       setSyncUpdatedAt(payload.updatedAt ?? new Date().toISOString());
-      notify(`已从云端拉取 ${payload.items.length} 项（同步码 ${code}）`);
+      notify(
+        `已从云端拉取 ${payload.items.length} 项（${code} · v${payload.version ?? 1}）`,
+      );
     } catch {
       notify("网络异常，拉取失败");
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const rotateCloudCode = async () => {
+    if (!syncCode) return;
+    setSyncBusy(true);
+    try {
+      const res = await fetch(`/api/sync/${encodeURIComponent(syncCode)}`, {
+        method: "POST",
+      });
+      const payload = (await res.json()) as {
+        code?: string;
+        version?: number;
+        updatedAt?: string;
+        message?: string;
+      };
+      if (!res.ok || !payload.code) {
+        notify(payload.message ?? "轮换同步码失败");
+        return;
+      }
+      setSyncCode(payload.code);
+      if (payload.version) setSyncVersion(payload.version);
+      setSyncUpdatedAt(payload.updatedAt ?? new Date().toISOString());
+      setSyncConflict(null);
+      notify(`已生成新同步码 ${payload.code}，旧同步码已立即吊销`);
+    } catch {
+      notify("网络异常，轮换失败");
+    } finally {
+      setSyncBusy(false);
+    }
+  };
+
+  const deleteCloudSpace = async () => {
+    if (!syncCode) return;
+    setSyncBusy(true);
+    try {
+      const res = await fetch(`/api/sync/${encodeURIComponent(syncCode)}`, {
+        method: "DELETE",
+      });
+      const payload = (await res.json()) as { deleted?: boolean; message?: string };
+      if (!res.ok) {
+        notify(payload.message ?? "删除云端数据失败");
+        return;
+      }
+      setSyncCode("");
+      setSyncVersion(null);
+      setSyncUpdatedAt(null);
+      setSyncConflict(null);
+      setConfirmDeleteCloud(false);
+      notify("已彻底删除云端同步数据（本机本地数据仍保留）");
+    } catch {
+      notify("网络异常，删除失败");
     } finally {
       setSyncBusy(false);
     }
@@ -289,22 +550,68 @@ export function SavedCollegesWorkspace() {
     }
   };
 
+  // --- 导出工具（ICS / CSV / Markdown / JSON） ---
+  const handleExportIcs = (opts: {
+    onlySelected: boolean;
+    hideEnded: boolean;
+    reminderDays: number[];
+  }) => {
+    const source = opts.onlySelected
+      ? items.filter((i) => activeSelectedIds.has(i.id))
+      : items;
+    const { content, eventCount } = generateIcsCalendar(source, todayKey, {
+      hideEnded: opts.hideEnded,
+      reminderDaysBefore: opts.reminderDays,
+    });
+    if (eventCount === 0) {
+      notify("当前范围暂无已填日期的日程可导出（请先填写截止/笔试/面试日期）");
+      return;
+    }
+    downloadBlob(
+      content,
+      "text/calendar;charset=utf-8",
+      `baoyan-calendar-${todayKey}.ics`,
+    );
+    notify(
+      `已导出静态日历文件（含 ${eventCount} 条日程，Asia/Shanghai 时区）；修改日期后请重新导出`,
+    );
+  };
+
+  const handleExportCsv = (onlyFiltered: boolean) => {
+    const source = onlyFiltered ? visible : items;
+    if (source.length === 0) {
+      notify("当前没有可导出的记录");
+      return;
+    }
+    const csv = generateApplicationsCsv(source);
+    downloadBlob(
+      csv,
+      "text/csv;charset=utf-8",
+      `baoyan-applications-${onlyFiltered ? "filtered-" : ""}${todayKey}.csv`,
+    );
+    notify(`已导出 ${source.length} 条记录为 UTF-8 BOM CSV（可直接用 Excel/WPS 打开）`);
+  };
+
   const exportMarkdown = async () => {
     const lines = [
-      `# 我的关注院系与申请台账（导出日期：${todayKey}）`,
+      `# 我的保研申请台账（导出日期：${todayKey}）`,
       "",
       ...items.map((item) => {
-        const matDone = MATERIAL_KEYS.filter((k) => item.materials?.[k]).length;
+        const mat = getEffectiveMaterials(item);
         const extras = [
           item.tierTag ? `[${item.tierTag}]` : "",
+          item.batchLabel ? `[${item.batchLabel}]` : "",
           item.appStatus ? `[${item.appStatus}]` : "",
           item.personalDeadline ? `自填截止:${item.personalDeadline}` : "",
-          item.interviewDate ? `面试:${item.interviewDate}` : "",
-          matDone > 0 ? `材料:${matDone}/${MATERIAL_KEYS.length}` : "",
+          item.examDate ? `笔试:${item.examDate}` : "",
+          item.interviewDate
+            ? `面试:${item.interviewDate}${item.interviewTime ? ` ${item.interviewTime}` : ""}`
+            : "",
+          mat.total > 0 ? `材料:${mat.done}/${mat.total}` : "",
         ]
           .filter(Boolean)
           .join(" ");
-        return `- [${item.lastCheckedDate === todayKey ? "x" : " "}] ${extras ? `${extras} ` : ""}**${item.institutionId} ${item.schoolName} · ${item.unitName}**（${item.campusName}） — ${item.url}${item.note ? `\n  - 备注：${item.note}` : ""}`;
+        return `- [${item.lastCheckedDate === todayKey ? "x" : " "}] ${extras ? `${extras} ` : ""}**${item.institutionId === "custom" ? "自定义" : item.institutionId} ${item.schoolName} · ${item.unitName}**（${item.campusName}） — ${item.url}${item.note ? `\n  - 备注：${item.note}` : ""}`;
       }),
       "",
     ];
@@ -334,19 +641,15 @@ export function SavedCollegesWorkspace() {
 
   const exportJsonBackup = () => {
     const payload = {
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       items,
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: "application/json;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `baoyan-followed-${todayKey}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(
+      JSON.stringify(payload, null, 2),
+      "application/json;charset=utf-8",
+      `baoyan-followed-${todayKey}.json`,
+    );
     notify(`已导出 JSON 备份（${items.length} 项）`);
   };
 
@@ -371,29 +674,50 @@ export function SavedCollegesWorkspace() {
     const checkedToday = item.lastCheckedDate === todayKey;
     const diff = daysSinceDateKey(item.lastCheckedDate, todayKey);
     const isStale = diff === null || diff >= 3;
-    const conflicts = interviewConflicts.get(item.id) ?? [];
+    const cf = conflicts.get(item.id);
     const expanded = Boolean(expandedIds[item.id]);
-    const matDone = MATERIAL_KEYS.filter((k) => item.materials?.[k]).length;
+    const mat = getEffectiveMaterials(item);
+    const skippedSet = new Set(item.skippedMaterials ?? []);
+    const customDraft = customMatDrafts[item.id] ?? "";
 
     return (
       <article
         key={item.id}
-        className={`app-card followed-card ${!checkedToday && isStale ? "followed-card-stale" : ""} ${conflicts.length > 0 ? "followed-card-conflict" : ""}`}
+        id={`app-card-${item.id}`}
+        className={`app-card followed-card ${!checkedToday && isStale ? "followed-card-stale" : ""} ${cf ? "followed-card-conflict" : ""}`}
       >
         <div className="app-card-head">
           <div>
             <div className="detail-tags">
-              <span className="tag">{item.institutionId}</span>
+              <label className="card-select-check" title="勾选以参与横向对比或定向导出">
+                <input
+                  type="checkbox"
+                  checked={activeSelectedIds.has(item.id)}
+                  onChange={() => toggleSelect(item.id)}
+                  aria-label={`勾选 ${item.schoolName} ${item.unitName}`}
+                />
+                <span>选</span>
+              </label>
+              <span className="tag">
+                {item.institutionId === "custom" ? "自定义" : item.institutionId}
+              </span>
               {item.moe985 && <span className="tag tag-accent">985</span>}
               {item.moe211 === false ? (
                 <>
-                  {item.doubleFirstClass && <span className="tag tag-accent">双一流</span>}
-                  {item.added2025 && <span className="tag tag-status-open">2025新增</span>}
+                  {item.doubleFirstClass && (
+                    <span className="tag tag-accent">双一流</span>
+                  )}
+                  {item.added2025 && (
+                    <span className="tag tag-status-open">2025新增</span>
+                  )}
                 </>
               ) : null}
               <span className={`tag ${item.isTuimianColumn ? "tag-accent" : ""}`}>
                 {UNIT_TYPE_LABELS[item.unitType] ?? item.unitType}
               </span>
+              {item.batchLabel && (
+                <span className="tag tag-accent">{item.batchLabel}</span>
+              )}
               <span className="tag">{item.campusName}</span>
               {item.tierTag && (
                 <span className={`tag tier-badge tier-badge-${item.tierTag}`}>
@@ -403,14 +727,12 @@ export function SavedCollegesWorkspace() {
               {item.appStatus && (
                 <span className="tag tag-status-upcoming">{item.appStatus}</span>
               )}
-              {matDone > 0 && (
-                <span className="tag">
-                  材料 {matDone}/{MATERIAL_KEYS.length}
-                </span>
-              )}
-              {conflicts.length > 0 && (
+              <span className="tag">
+                材料 {mat.done}/{mat.total}
+              </span>
+              {cf && (
                 <span className="tag conflict-badge">
-                  ⚠ {item.interviewDate} 面试撞车
+                  ⚠ {cf.date} {cf.exactTimeOverlap ? "时段重叠" : "面试撞车"}
                 </span>
               )}
               {checkedToday ? (
@@ -431,9 +753,13 @@ export function SavedCollegesWorkspace() {
                 priority
               />
               <h3>
-                <Link href={`/schools/${item.institutionId}`}>
-                  {item.schoolName}
-                </Link>{" "}
+                {item.institutionId !== "custom" ? (
+                  <Link href={`/schools/${item.institutionId}`}>
+                    {item.schoolName}
+                  </Link>
+                ) : (
+                  item.schoolName
+                )}{" "}
                 · {item.unitName}
               </h3>
             </div>
@@ -484,6 +810,14 @@ export function SavedCollegesWorkspace() {
             <button
               type="button"
               className="subtle-link"
+              onClick={() => handleDuplicateBatch(item.id)}
+              title="为同一学院再建一条不同批次记录（如夏令营+预推免）"
+            >
+              +新批次
+            </button>
+            <button
+              type="button"
+              className="subtle-link"
               onClick={() => {
                 removeFollow(item.id);
                 notify(`已取消关注：${item.schoolName} · ${item.unitName}`);
@@ -494,15 +828,16 @@ export function SavedCollegesWorkspace() {
           </div>
         </div>
 
-        {conflicts.length > 0 && (
+        {cf && (
           <p className="conflict-note">
-            同日面试冲突：{conflicts.join("、")}（均填报为 {item.interviewDate}）
+            {cf.exactTimeOverlap ? "面试时段重叠" : "同日面试冲突"}（{cf.date}）：与{" "}
+            {cf.peers.join("、")}
           </p>
         )}
 
         {expanded && (
           <div className="tracker-panel">
-            <div className="tracker-grid">
+            <div className="tracker-grid tracker-grid-5">
               <label className="field-block">
                 <span>申请进度</span>
                 <select
@@ -522,6 +857,24 @@ export function SavedCollegesWorkspace() {
               </label>
 
               <label className="field-block">
+                <span>申请批次</span>
+                <select
+                  value={item.batchLabel ?? ""}
+                  onChange={(event) =>
+                    updateTracker(item.id, {
+                      batchLabel: event.target.value || undefined,
+                    })
+                  }
+                >
+                  {BATCH_QUICK_OPTIONS.map((b) => (
+                    <option key={b || "none"} value={b}>
+                      {b || "未指定"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="field-block">
                 <span>报名截止（个人填写）</span>
                 <input
                   type="date"
@@ -535,7 +888,20 @@ export function SavedCollegesWorkspace() {
               </label>
 
               <label className="field-block">
-                <span>考核 / 面试日期（用于撞车提醒）</span>
+                <span>笔试日期（个人填写）</span>
+                <input
+                  type="date"
+                  value={item.examDate ?? ""}
+                  onChange={(event) =>
+                    updateTracker(item.id, {
+                      examDate: event.target.value || undefined,
+                    })
+                  }
+                />
+              </label>
+
+              <label className="field-block">
+                <span>面试日期（用于撞车检测）</span>
                 <input
                   type="date"
                   value={item.interviewDate ?? ""}
@@ -548,37 +914,143 @@ export function SavedCollegesWorkspace() {
               </label>
             </div>
 
-            <label className="field-block">
-              <span>报名系统链接或账号提示（请勿填写真实密码）</span>
-              <input
-                type="text"
-                placeholder="例如：用学校邮箱注册的预报名系统，需双面打印推荐信"
-                value={item.portalNote ?? ""}
-                onChange={(event) =>
-                  updateTracker(item.id, { portalNote: event.target.value })
-                }
-              />
-            </label>
+            <div className="tracker-grid" style={{ gridTemplateColumns: "1fr 2fr" }}>
+              <label className="field-block">
+                <span>面试时段（如 09:00-11:00，留空为全天）</span>
+                <input
+                  type="text"
+                  placeholder="09:00-11:00"
+                  value={item.interviewTime ?? ""}
+                  onChange={(event) =>
+                    updateTracker(item.id, {
+                      interviewTime: event.target.value.trim() || undefined,
+                    })
+                  }
+                />
+              </label>
 
+              <label className="field-block">
+                <span>报名系统链接或账号提示（请勿填写真实密码）</span>
+                <input
+                  type="text"
+                  placeholder="例如：用学校邮箱注册的预报名系统，需双面打印推荐信"
+                  value={item.portalNote ?? ""}
+                  onChange={(event) =>
+                    updateTracker(item.id, { portalNote: event.target.value })
+                  }
+                />
+              </label>
+            </div>
+
+            {/* 可自定义材料清单 */}
             <div className="material-section">
-              <span className="quick-search-label">通用材料核对清单：</span>
+              <div className="material-head-row">
+                <span className="quick-search-label">
+                  材料核对清单（{mat.done}/{mat.total}，可标记“不需要”或追加自定义项）：
+                </span>
+                <div className="material-template-pills">
+                  {MATERIAL_TEMPLATES.map((tpl) => (
+                    <button
+                      key={tpl.label}
+                      type="button"
+                      className="toggle-chip"
+                      onClick={() => {
+                        applyMaterialTemplate(item.id, tpl.items);
+                        notify(`已套用「${tpl.label}」材料模板`);
+                      }}
+                    >
+                      +{tpl.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="material-grid">
                 {MATERIAL_KEYS.map((key) => {
+                  const skipped = skippedSet.has(key);
                   const checked = Boolean(item.materials?.[key]);
                   return (
-                    <label
+                    <span
                       key={key}
-                      className={`material-chip ${checked ? "done" : ""}`}
+                      className={`material-chip ${checked && !skipped ? "done" : ""} ${skipped ? "skipped" : ""}`}
                     >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleMaterial(item.id, key)}
-                      />
-                      <span>{MATERIAL_LABELS[key]}</span>
-                    </label>
+                      <label className="material-check-inner">
+                        <input
+                          type="checkbox"
+                          disabled={skipped}
+                          checked={!skipped && checked}
+                          onChange={() => toggleMaterial(item.id, key)}
+                        />
+                        <span>{MATERIAL_LABELS[key]}</span>
+                      </label>
+                      <button
+                        type="button"
+                        className="material-mini-btn"
+                        title={skipped ? "恢复此项材料" : "该院校不需要此项"}
+                        onClick={() => toggleMaterialSkipped(item.id, key)}
+                      >
+                        {skipped ? "恢复" : "免"}
+                      </button>
+                    </span>
                   );
                 })}
+
+                {(item.customMaterials ?? []).map((cm) => (
+                  <span
+                    key={cm.id}
+                    className={`material-chip ${cm.done ? "done" : ""}`}
+                  >
+                    <label className="material-check-inner">
+                      <input
+                        type="checkbox"
+                        checked={cm.done}
+                        onChange={() => toggleCustomMaterial(item.id, cm.id)}
+                      />
+                      <span>{cm.label}</span>
+                    </label>
+                    <button
+                      type="button"
+                      className="material-mini-btn"
+                      title="删除自定义材料"
+                      onClick={() => removeCustomMaterial(item.id, cm.id)}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+
+              <div className="custom-material-add-row">
+                <input
+                  type="text"
+                  className="sync-input"
+                  placeholder="新增自定义材料（如：导师套磁邮件、研究计划书）"
+                  value={customDraft}
+                  onChange={(e) =>
+                    setCustomMatDrafts((prev) => ({
+                      ...prev,
+                      [item.id]: e.target.value,
+                    }))
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && customDraft.trim()) {
+                      e.preventDefault();
+                      addCustomMaterial(item.id, customDraft);
+                      setCustomMatDrafts((prev) => ({ ...prev, [item.id]: "" }));
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={!customDraft.trim()}
+                  onClick={() => {
+                    addCustomMaterial(item.id, customDraft);
+                    setCustomMatDrafts((prev) => ({ ...prev, [item.id]: "" }));
+                  }}
+                >
+                  添加材料
+                </button>
               </div>
             </div>
           </div>
@@ -601,56 +1073,70 @@ export function SavedCollegesWorkspace() {
     <section className="page-section">
       <div className="page-intro-row">
         <div>
-          <p className="eyebrow">关注院系与申请台账 · 支持免注册云同步</p>
-          <h1>我的目标学院与申请进度</h1>
+          <p className="eyebrow">保研申请工作台 · 五视图联动 · 免注册云同步</p>
+          <h1>我的申请工作台</h1>
           <p className="section-lead">
-            收藏推免专栏与目标学院后，可在每张卡片内记录投递状态、个人填写的截止/面试日期（自动检测撞车）与 6 项通用材料清单。日期均为个人填写，不冒充官方抓取。
+            支持总览、表格、看板、月历与卡片详情五种视图共享同一份数据，可自定义添加项目、管理多批次与材料清单、并排对比 2–5 个院系，并一键导出静态 .ics 日历与 Excel CSV。所有日期均为本人填写，不冒充官方抓取。
           </p>
         </div>
         <div className="school-detail-actions">
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => setShowCustomModal(true)}
+          >
+            + 添加申请
+          </button>
           <Link href="/updates" className="secondary-button">
             官网动态 →
           </Link>
           <Link href="/" className="secondary-button">
-            ← 返回院校导航
+            ← 院校导航
           </Link>
         </div>
       </div>
 
-      <div className="coverage-kpi-grid" aria-label="关注统计">
+      {/* 阶段统计 KPI */}
+      <div className="workbench-kpi-grid" aria-label="申请阶段统计">
         <div className="kpi-card">
-          <span>已关注院系 / 专栏</span>
+          <span>全部申请</span>
           <strong>{items.length}</strong>
-          <small>覆盖 {schoolCount} 所高校</small>
+          <small>覆盖 {stats.schools} 所高校/机构</small>
         </div>
         <div className="kpi-card">
-          <span>今日已巡检</span>
-          <strong>{checkedCount}</strong>
-          <small>北京时间 {todayKey}</small>
+          <span>申请进行中</span>
+          <strong>{stats.inProgress}</strong>
+          <small>今日已巡检 {stats.checked} · 7天内截止 {stats.urgent}</small>
         </div>
         <div className="kpi-card">
-          <span>超过 3 天 / 未巡检</span>
-          <strong className={staleCount > 0 ? "kpi-pending" : undefined}>
-            {staleCount}
-          </strong>
-          <small>支持 JSON 导出与导入备份</small>
+          <span>考核 / 入营</span>
+          <strong>{stats.assessment}</strong>
+          <small>入营与待面试阶段</small>
+        </div>
+        <div className="kpi-card">
+          <span>优营 / 拟录取</span>
+          <strong>{stats.admitted}</strong>
+          <small>已收获积极结果</small>
         </div>
         <div className="kpi-card">
           <span>面试撞车提醒</span>
-          <strong className={conflictItemCount > 0 ? "kpi-pending" : undefined}>
-            {conflictItemCount}
+          <strong className={stats.conflicts > 0 ? "kpi-pending" : undefined}>
+            {stats.conflicts}
           </strong>
-          <small>展开「申请台账」填写面试日期自动检测</small>
+          <small>自动检测同日与时段重叠</small>
         </div>
       </div>
 
-      {/* P0-3: 免注册跨端同步码 */}
+      {/* 免注册跨端同步码（含乐观锁冲突处理、轮换与彻底删除） */}
       <section className="sync-bar-card" aria-label="跨端云同步">
         <div className="sync-bar-head">
           <div>
-            <strong>免注册跨端云同步</strong>
+            <strong>
+              免注册跨端云同步
+              {syncCode && syncVersion ? `（云端基准 v${syncVersion}）` : ""}
+            </strong>
             <p className="subtle-meta">
-              同步码即读写凭证（保存在 Neon 云端），手机与电脑输入同一同步码即可同步。请勿在备注中填写真实密码或身份证号。
+              同步码采用密码学随机数生成并仅在云端存哈希；支持版本冲突保护、轮换吊销旧码及彻底清除云端数据。请勿填写密码或证件号。
             </p>
           </div>
           {syncCode ? (
@@ -681,10 +1167,39 @@ export function SavedCollegesWorkspace() {
               </button>
               <button
                 type="button"
+                className="secondary-button"
+                disabled={syncBusy}
+                onClick={() => void rotateCloudCode()}
+                title="生成新同步码并立即吊销旧码"
+              >
+                轮换新码
+              </button>
+              {confirmDeleteCloud ? (
+                <button
+                  type="button"
+                  className="danger-btn outline"
+                  disabled={syncBusy}
+                  onClick={() => void deleteCloudSpace()}
+                >
+                  确认彻底删云端
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="subtle-link"
+                  onClick={() => setConfirmDeleteCloud(true)}
+                >
+                  删云端数据
+                </button>
+              )}
+              <button
+                type="button"
                 className="subtle-link"
                 onClick={() => {
                   setSyncCode("");
-                  writeStoredSyncCode("");
+                  setSyncVersion(null);
+                  setSyncConflict(null);
+                  setConfirmDeleteCloud(false);
                   notify("已解绑本机同步码（本地数据保留）");
                 }}
               >
@@ -720,10 +1235,58 @@ export function SavedCollegesWorkspace() {
             </div>
           )}
         </div>
+
         {syncUpdatedAt && (
           <p className="subtle-meta" style={{ margin: "6px 0 0" }}>
             最近云同步时间：{syncUpdatedAt.slice(0, 19).replace("T", " ")} UTC
           </p>
+        )}
+
+        {syncConflict && (
+          <div className="sync-conflict-box" role="alert">
+            <div>
+              <strong>⚠ 检测到多端版本冲突</strong>
+              <p>{syncConflict.message}</p>
+            </div>
+            <div className="sync-bar-controls">
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => {
+                  replaceItems(syncConflict.remoteItems);
+                  setSyncVersion(syncConflict.remoteVersion);
+                  setSyncConflict(null);
+                  notify(
+                    `已拉取云端 v${syncConflict.remoteVersion} 覆盖本地（${syncConflict.remoteItems.length} 项）`,
+                  );
+                }}
+              >
+                拉取云端覆盖本地
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => {
+                  const res = importItems(syncConflict.remoteItems);
+                  setSyncVersion(syncConflict.remoteVersion);
+                  setSyncConflict(null);
+                  notify(
+                    `已合并云端新增 ${res.added} 项，版本对齐至 v${syncConflict.remoteVersion}，可再次上传`,
+                  );
+                }}
+              >
+                合并双方不重复项
+              </button>
+              <button
+                type="button"
+                className="danger-btn outline"
+                disabled={syncBusy}
+                onClick={() => void pushToCloud({ force: true })}
+              >
+                强制上传覆盖云端
+              </button>
+            </div>
+          </div>
         )}
       </section>
 
@@ -738,12 +1301,19 @@ export function SavedCollegesWorkspace() {
       {items.length === 0 ? (
         <div className="empty-state">
           <div className="empty-mark">☆</div>
-          <h3>还没有关注任何院系或推免专栏</h3>
+          <h3>还没有关注任何院系或申请项目</h3>
           <p>
-            前往首页「院校导航」搜索学校或学院（如“国科大 计算所”“清华 计算机”），点「☆ 关注」即可加入这里。也可输入上方同步码拉取或导入 JSON 备份。
+            前往首页「院校导航」收藏目标学院，或点击「+ 添加申请」录入自定义院校/课题组。也可以输入上方同步码拉取或导入 JSON 备份。
           </p>
           <div className="empty-actions">
-            <Link href="/" className="primary-button">
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => setShowCustomModal(true)}
+            >
+              + 自定义添加申请
+            </button>
+            <Link href="/" className="secondary-button">
               去院校导航收藏院系 →
             </Link>
             <button
@@ -757,97 +1327,62 @@ export function SavedCollegesWorkspace() {
         </div>
       ) : (
         <>
-          <div className="toolbar-card coverage-toolbar">
-            <div className="navigator-filter-bar">
-              <div className="pill-filter-row" role="tablist" aria-label="关注筛选">
+          {/* 视图切换 + 统一导出操作条 */}
+          <div className="workbench-view-bar">
+            <div className="pill-filter-row" role="tablist" aria-label="工作台视图切换">
+              {VIEW_TABS.map((tab) => (
                 <button
+                  key={tab.key}
                   type="button"
                   role="tab"
-                  aria-selected={filterMode === "all"}
-                  className={`pill-btn ${filterMode === "all" ? "active" : ""}`}
-                  onClick={() => setFilterMode("all")}
+                  aria-selected={viewMode === tab.key}
+                  className={`pill-btn ${viewMode === tab.key ? "active" : ""}`}
+                  onClick={() => setViewMode(tab.key)}
                 >
-                  全部 ({items.length})
+                  {tab.label}
                 </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={filterMode === "unchecked"}
-                  className={`pill-btn ${filterMode === "unchecked" ? "active" : ""}`}
-                  onClick={() => setFilterMode("unchecked")}
-                >
-                  今日待巡检 ({Math.max(0, items.length - checkedCount)})
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={filterMode === "stale"}
-                  className={`pill-btn ${filterMode === "stale" ? "active" : ""}`}
-                  onClick={() => setFilterMode("stale")}
-                >
-                  需重点巡检 ({staleCount})
-                </button>
-              </div>
-
-              <div className="pill-filter-row" aria-label="梯队与进度筛选">
-                <button
-                  type="button"
-                  className={`toggle-chip ${tierFilter === "all" ? "active" : ""}`}
-                  onClick={() => setTierFilter("all")}
-                >
-                  全部梯队
-                </button>
-                {TIER_TAGS.map((t) => (
-                  <button
-                    key={t.value || "none"}
-                    type="button"
-                    className={`toggle-chip ${tierFilter === t.value ? "active" : ""}`}
-                    onClick={() => setTierFilter(t.value)}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-                <select
-                  className="tier-select"
-                  value={statusFilter}
-                  onChange={(event) =>
-                    setStatusFilter(event.target.value as "all" | AppStatus)
-                  }
-                  aria-label="按申请进度筛选"
-                >
-                  <option value="all">进度：全部</option>
-                  {ALLOWED_APP_STATUSES.map((st) => (
-                    <option key={st || "empty"} value={st}>
-                      进度：{st || "未设置"}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  className={`toggle-chip ${groupBySchool ? "active" : ""}`}
-                  onClick={() => setGroupBySchool((v) => !v)}
-                >
-                  按学校分组
-                </button>
-              </div>
+              ))}
             </div>
 
-            <div className="toolbar-filters saved-actions-row">
-              <input
-                type="search"
-                className="toolbar-search"
-                placeholder="筛选已关注学校、学院、梯队、进度或备注"
-                value={keyword}
-                onChange={(event) => setKeyword(event.target.value)}
-                aria-label="筛选已关注院系"
-              />
+            <div className="workbench-export-actions">
               <button
                 type="button"
                 className="secondary-button"
-                onClick={() => void copyUncheckedUrls()}
+                disabled={compareItems.length < 2}
+                onClick={() => setShowCompareModal(true)}
+                title="可先勾选 2–5 项，未勾选时默认对比当前前 4 项"
               >
-                复制待巡检链接
+                横向对比 ({activeSelectedIds.size >= 2 ? activeSelectedIds.size : compareItems.length})
               </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() =>
+                  handleExportIcs({
+                    onlySelected: activeSelectedIds.size > 0,
+                    hideEnded: true,
+                    reminderDays: [1, 3],
+                  })
+                }
+              >
+                导出静态 .ics{activeSelectedIds.size > 0 ? ` (${activeSelectedIds.size})` : ""}
+              </button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => handleExportCsv(false)}
+              >
+                导出 CSV (全部)
+              </button>
+              {visible.length !== items.length && (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => handleExportCsv(true)}
+                >
+                  导出 CSV (筛选 {visible.length})
+                </button>
+              )}
               <button
                 type="button"
                 className="secondary-button"
@@ -869,38 +1404,165 @@ export function SavedCollegesWorkspace() {
               >
                 导入 JSON
               </button>
-              {confirmClear ? (
-                <button
-                  type="button"
-                  className="danger-btn outline"
-                  onClick={() => {
-                    clearAll();
-                    setConfirmClear(false);
-                    notify("已清空全部关注院系");
-                  }}
-                >
-                  确认清空
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="subtle-link"
-                  onClick={() => setConfirmClear(true)}
-                >
-                  清空清单
-                </button>
-              )}
             </div>
           </div>
 
-          {visible.length === 0 ? (
+          {/* 共享筛选条（表格 / 看板 / 卡片视图展示；总览与月历基于全量数据） */}
+          {(viewMode === "table" || viewMode === "kanban" || viewMode === "cards") && (
+            <div className="toolbar-card coverage-toolbar">
+              <div className="navigator-filter-bar">
+                <div className="pill-filter-row" role="tablist" aria-label="状态筛选">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={filterMode === "all"}
+                    className={`pill-btn ${filterMode === "all" ? "active" : ""}`}
+                    onClick={() => setFilterMode("all")}
+                  >
+                    全部 ({items.length})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={filterMode === "urgent"}
+                    className={`pill-btn ${filterMode === "urgent" ? "active" : ""}`}
+                    onClick={() => setFilterMode("urgent")}
+                  >
+                    7天内截止 ({stats.urgent})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={filterMode === "unchecked"}
+                    className={`pill-btn ${filterMode === "unchecked" ? "active" : ""}`}
+                    onClick={() => setFilterMode("unchecked")}
+                  >
+                    今日待巡检 ({Math.max(0, items.length - stats.checked)})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={filterMode === "stale"}
+                    className={`pill-btn ${filterMode === "stale" ? "active" : ""}`}
+                    onClick={() => setFilterMode("stale")}
+                  >
+                    超3天未巡检 ({stats.stale})
+                  </button>
+                </div>
+
+                <div className="pill-filter-row" aria-label="梯队与进度筛选">
+                  <button
+                    type="button"
+                    className={`toggle-chip ${tierFilter === "all" ? "active" : ""}`}
+                    onClick={() => setTierFilter("all")}
+                  >
+                    全部梯队
+                  </button>
+                  {TIER_TAGS.map((t) => (
+                    <button
+                      key={t.value || "none"}
+                      type="button"
+                      className={`toggle-chip ${tierFilter === t.value ? "active" : ""}`}
+                      onClick={() => setTierFilter(t.value)}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                  <select
+                    className="tier-select"
+                    value={statusFilter}
+                    onChange={(event) =>
+                      setStatusFilter(event.target.value as "all" | AppStatus)
+                    }
+                    aria-label="按申请进度筛选"
+                  >
+                    <option value="all">进度：全部</option>
+                    {ALLOWED_APP_STATUSES.map((st) => (
+                      <option key={st || "empty"} value={st}>
+                        进度：{st || "未设置"}
+                      </option>
+                    ))}
+                  </select>
+                  {viewMode === "cards" && (
+                    <button
+                      type="button"
+                      className={`toggle-chip ${groupBySchool ? "active" : ""}`}
+                      onClick={() => setGroupBySchool((v) => !v)}
+                    >
+                      按学校分组
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="toolbar-filters saved-actions-row">
+                <input
+                  type="search"
+                  className="toolbar-search"
+                  placeholder="筛选已关注学校、学院、批次、梯队、进度或备注"
+                  value={keyword}
+                  onChange={(event) => setKeyword(event.target.value)}
+                  aria-label="筛选已关注院系"
+                />
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => void copyUncheckedUrls()}
+                >
+                  复制待巡检链接
+                </button>
+                {confirmClear ? (
+                  <button
+                    type="button"
+                    className="danger-btn outline"
+                    onClick={() => {
+                      clearAll();
+                      setConfirmClear(false);
+                      setSelectedIds(new Set());
+                      notify("已清空全部关注院系");
+                    }}
+                  >
+                    确认清空
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="subtle-link"
+                    onClick={() => setConfirmClear(true)}
+                  >
+                    清空清单
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* 五视图主体 */}
+          {viewMode === "overview" ? (
+            <OverviewPanel
+              items={items}
+              todayKey={todayKey}
+              conflicts={conflicts}
+              onJumpEdit={jumpToCardEdit}
+              onSwitchView={(v) => setViewMode(v)}
+            />
+          ) : viewMode === "calendar" ? (
+            <CalendarPanel
+              items={items}
+              todayKey={todayKey}
+              conflicts={conflicts}
+              selectedIds={activeSelectedIds}
+              onUpdateDate={(id, patch) => {
+                updateTracker(id, patch);
+                notify("已更新日程日期");
+              }}
+              onExportIcs={handleExportIcs}
+              onJumpEdit={jumpToCardEdit}
+            />
+          ) : visible.length === 0 ? (
             <div className="empty-state">
               <div className="empty-mark">✓</div>
-              <h3>
-                {filterMode === "unchecked"
-                  ? "今日待巡检已全部完成"
-                  : "没有匹配的关注项"}
-              </h3>
+              <h3>没有符合当前筛选条件的申请项</h3>
               <button
                 type="button"
                 className="secondary-button"
@@ -911,9 +1573,47 @@ export function SavedCollegesWorkspace() {
                   setKeyword("");
                 }}
               >
-                查看全部关注项
+                查看全部申请
               </button>
             </div>
+          ) : viewMode === "table" ? (
+            <TablePanel
+              items={visible}
+              todayKey={todayKey}
+              conflicts={conflicts}
+              selectedIds={activeSelectedIds}
+              onToggleSelect={toggleSelect}
+              onToggleSelectAll={toggleSelectAll}
+              onUpdateTier={updateTierTag}
+              onUpdateTracker={updateTracker}
+              onDuplicateBatch={handleDuplicateBatch}
+              onOpenDetail={jumpToCardEdit}
+              onRemove={(id) => {
+                removeFollow(id);
+                notify("已移除该申请项");
+              }}
+              onBatchStatus={(ids, st) => {
+                batchUpdateStatus(ids, st);
+                notify(`已将 ${ids.length} 项批量更新为「${st}」`);
+              }}
+              onBatchRemove={(ids) => {
+                removeMany(ids);
+                setSelectedIds(new Set());
+                notify(`已批量移除 ${ids.length} 项`);
+              }}
+              onOpenCompare={() => setShowCompareModal(true)}
+            />
+          ) : viewMode === "kanban" ? (
+            <KanbanPanel
+              items={visible}
+              todayKey={todayKey}
+              conflicts={conflicts}
+              onChangeStatus={(id, st) => {
+                updateTracker(id, { appStatus: st });
+                notify(`状态已更新为「${st || "待关注"}」`);
+              }}
+              onJumpEdit={jumpToCardEdit}
+            />
           ) : groupedVisible ? (
             <div className="grouped-schools-wrap">
               {groupedVisible.map((grp) => (
@@ -926,7 +1626,10 @@ export function SavedCollegesWorkspace() {
                       priority
                     />
                     <strong>
-                      {grp.institutionId} {grp.schoolName}
+                      {grp.institutionId === "custom"
+                        ? "自定义"
+                        : grp.institutionId}{" "}
+                      {grp.schoolName}
                     </strong>
                     <span className="subtle-meta">{grp.rows.length} 项</span>
                   </div>
@@ -938,6 +1641,26 @@ export function SavedCollegesWorkspace() {
             <div className="app-cards-list">{visible.map(renderCard)}</div>
           )}
         </>
+      )}
+
+      {showCustomModal && (
+        <CustomAppModal
+          onSubmit={(entry) => {
+            const newId = addApplication(entry);
+            setExpandedIds((prev) => ({ ...prev, [newId]: true }));
+            notify(`已添加自定义申请：${entry.schoolName} · ${entry.unitName}`);
+          }}
+          onClose={() => setShowCustomModal(false)}
+        />
+      )}
+
+      {showCompareModal && compareItems.length >= 2 && (
+        <CompareModal
+          items={compareItems}
+          todayKey={todayKey}
+          conflicts={conflicts}
+          onClose={() => setShowCompareModal(false)}
+        />
       )}
     </section>
   );
