@@ -16,6 +16,7 @@ import {
   getProvinceOptions,
   institutions as staticInstitutions,
 } from "@/lib/institutions";
+import { useRecentSchools } from "@/lib/recent-schools-store";
 import type { CoverageStats, Institution } from "@/lib/types";
 import { useUserStore } from "@/lib/user-store";
 import { CoverageDrawer } from "./CoverageDrawer";
@@ -146,7 +147,8 @@ export function CoverageWorkspace() {
   const router = useRouter();
   const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
-  const { count: followedCount, isFollowed, toggleFollow } = useFollowedColleges();
+  const { items: followedItems, isFollowed, toggleFollow } = useFollowedColleges();
+  const { recent: recentSchools, addRecent, clearRecent } = useRecentSchools();
   const { notify } = useUserStore();
 
   const [allInstitutions, setAllInstitutions] = useState<Institution[]>(staticInstitutions);
@@ -158,6 +160,18 @@ export function CoverageWorkspace() {
   const [activeSubjectKey, setActiveSubjectKey] = useState<string>("");
   const [onlyTuimianHits, setOnlyTuimianHits] = useState(false);
   const [onlyDirectLinks, setOnlyDirectLinks] = useState(false);
+  const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
+  const [recentUpdates, setRecentUpdates] = useState<
+    Array<{
+      id: string;
+      institutionId: string;
+      schoolName: string;
+      title: string;
+      articleUrl: string;
+      publishedDateKey?: string | null;
+      publishedAtRaw?: string | null;
+    }>
+  >([]);
 
   const flatCacheRef = useRef<FlatUnitRow[] | null>(null);
   const flatLoadPromiseRef = useRef<Promise<FlatUnitRow[]> | null>(null);
@@ -264,6 +278,30 @@ export function CoverageWorkspace() {
         }
         setChannelPortalMap(map);
       })
+      .catch(() => undefined);
+
+    // 轻量读取近期 3 条官网公告（首页预览）
+    fetch("/api/updates?limit=3&sort=official")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          payload: {
+            data?: Array<{
+              id: string;
+              institutionId: string;
+              schoolName: string;
+              title: string;
+              articleUrl: string;
+              publishedDateKey?: string | null;
+              publishedAtRaw?: string | null;
+            }>;
+          } | null,
+        ) => {
+          if (!cancelled && Array.isArray(payload?.data)) {
+            setRecentUpdates(payload.data);
+          }
+        },
+      )
       .catch(() => undefined);
 
     return () => {
@@ -718,83 +756,58 @@ export function CoverageWorkspace() {
     router.replace(qs ? `${basePath}?${qs}` : basePath, { scroll: false });
   };
 
+  const PRIMARY_TIERS: Array<{ key: TierKey; label: string }> = [
+    { key: "all", label: "全部类型" },
+    { key: "985", label: `985 (${liveStats?.total985 ?? BASELINE_STATS.total985})` },
+    { key: "only211", label: `仅 211 (${liveStats?.only211 ?? BASELINE_STATS.only211})` },
+    {
+      key: "doubleFirstClass",
+      label: `双一流 (${liveStats?.totalDoubleFirstClass ?? 0})`,
+    },
+    {
+      key: "non211",
+      label: `非 211 推免/院所 (${liveStats?.totalExpandedNon211 ?? 0})`,
+    },
+  ];
+  const ADVANCED_TIER_KEYS: TierKey[] = [
+    "added2025",
+    "withTuimian",
+    "schoolPortalOnly",
+    "noTuimian",
+    "multiCampus",
+    "renamed",
+    "manualReview",
+  ];
+  const isAdvancedTier = ADVANCED_TIER_KEYS.includes(tier);
+  const activeAdvancedCount =
+    (isAdvancedTier ? 1 : 0) +
+    (onlyTuimianHits ? 1 : 0) +
+    (onlyDirectLinks ? 1 : 0);
+  const activeFilterCount =
+    (tier !== "all" ? 1 : 0) +
+    (province !== "全部" ? 1 : 0) +
+    (activeSubjectKey ? 1 : 0) +
+    (onlyTuimianHits ? 1 : 0) +
+    (onlyDirectLinks ? 1 : 0);
+
+  const isReturningUser = followedItems.length > 0 || recentSchools.length > 0;
+  const resetAllFilters = () => {
+    setActiveSubjectKey("");
+    setOnlyTuimianHits(false);
+    setOnlyDirectLinks(false);
+    updateParams({ q: null, tier: "all", province: "全部" });
+  };
+
   return (
-    <section className="page-section navigator-page">
-      <div className="nav-hero-compact">
-        <div>
-          <p className="eyebrow">全国推免资格高校与科研院所官方入口导航</p>
-          <h1>找准学校和学院，直接进官网看。</h1>
-          <p className="section-lead">
-            覆盖教育部 <strong>112</strong> 所 211（含 <strong>39</strong> 所 985）基线及全部推免资格高校（含 <strong>国科大及中科院院属研究所</strong>、<strong>2025 新增 67 所</strong>），
-            共 <strong>{totalCatalogCount}</strong> 个高校与科研院所、{" "}
-            <strong>
-              {liveStats ? (liveStats.totalCandidateColleges ?? 0).toLocaleString("zh-CN") : "—"}
-            </strong>{" "}
-            个二级学术单元/研究所与{" "}
-            <strong>{liveStats?.totalTuimianColumns ?? 0}</strong> 条推免/夏令营专栏直链。
-            不自动抓取截止日期，具体公告与时间以各校官网为准。
-          </p>
-        </div>
-        <Link href="/saved" className="secondary-button">
-          我的关注院系{followedCount > 0 ? ` (${followedCount})` : ""} →
-        </Link>
+    <section className="page-section navigator-page home-compact-page">
+      {/* 1. 简短主标题（360px 第一屏直接露出搜索框） */}
+      <div className="home-head-compact">
+        <h1>找准学校和学院，直接进官网看。</h1>
       </div>
 
-      <div className="coverage-kpi-grid" aria-label="收录统计">
-        <div className="kpi-card">
-          <span>收录高校与科研院所</span>
-          <strong>{totalCatalogCount}</strong>
-          <small>
-            {liveStats?.totalExpandedNon211
-              ? `含 112 所 211（39 所 985）+ ${liveStats.totalExpandedNon211} 所非 211 推免/院所`
-              : `含 ${liveStats?.total985 ?? BASELINE_STATS.total985} 所 985（去重）`}
-          </small>
-        </div>
-        <div className="kpi-card">
-          <span>二级学院 / 研究院 / 医院</span>
-          <strong>
-            {liveStats ? (liveStats.totalCandidateColleges ?? 0).toLocaleString("zh-CN") : "加载中"}
-          </strong>
-          <small>
-            {liveStats
-              ? `${liveStats.institutionsWithDirectColleges ?? liveStats.institutionsWithGe1Unit ?? 0} 所直采 · ${liveStats.institutionsWithTuimian ?? 0} 所含推免专栏`
-              : "官方 .edu.cn 入口"}
-          </small>
-        </div>
-        <div className="kpi-card">
-          <span>我的关注院系</span>
-          <strong>{followedCount}</strong>
-          <small>
-            <Link href="/saved" className="text-button inline-kpi-btn">
-              打开关注与巡检清单 →
-            </Link>
-          </small>
-        </div>
-        <div className="kpi-card">
-          <span>待补直链（仅校级入口）</span>
-          <strong className={liveStats ? "kpi-pending" : undefined}>
-            {liveStats ? liveStats.institutionsSearchIndexOnly ?? 0 : "—"}
-          </strong>
-          <small>
-            <button
-              type="button"
-              className="text-button inline-kpi-btn"
-              onClick={() => updateParams({ tier: "schoolPortalOnly" })}
-            >
-              筛选查看待补直链 →
-            </button>
-            {liveStats && (
-              <span className="kpi-sub-meta">
-                {liveStats.institutionsWithoutTuimian ?? 0} 所无推免专栏 ·{" "}
-                {liveStats.institutionsNeedingManualReview ?? 0} 所 &lt;8 单元
-              </span>
-            )}
-          </small>
-        </div>
-      </div>
-
-      <section className="baseline-section">
-        <div className="toolbar-card coverage-toolbar">
+      {/* 2. 主搜索框 + 常用搜索 + 单行覆盖摘要 */}
+      <section className="baseline-section home-search-section">
+        <div className="toolbar-card coverage-toolbar home-search-card">
           <form
             className="search-box navigator-search-box"
             role="search"
@@ -820,7 +833,7 @@ export function CoverageWorkspace() {
               ref={inputRef}
               type="search"
               enterKeyHint="search"
-              placeholder="搜学校、简称、学院或中科院院所（如：国科大 计算所、清华 计算机、西湖）"
+              placeholder="搜学校或学院，支持连写（如：浙大计算机、国科大计算所）"
               value={inputValue}
               onCompositionStart={() => {
                 isComposingRef.current = true;
@@ -840,7 +853,7 @@ export function CoverageWorkspace() {
                   scheduleUrlSync(nextValue);
                 }
               }}
-              aria-label="搜索全部推免高校、科研院所与二级学院"
+              aria-label="搜索全部推免高校、科研院所与学院或研究所"
             />
             {inputValue && (
               <button
@@ -857,8 +870,9 @@ export function CoverageWorkspace() {
             </button>
           </form>
 
-          <div className="quick-search-row" aria-label="快捷搜索">
-            <span className="quick-search-label">快捷搜索：</span>
+          {/* 3. 常用搜索 */}
+          <div className="quick-search-row home-common-chips" aria-label="常用搜索">
+            <span className="quick-search-label">常用搜索：</span>
             {QUICK_SEARCH_CHIPS.map((chip) => (
               <button
                 key={chip.label}
@@ -877,79 +891,217 @@ export function CoverageWorkspace() {
             ))}
           </div>
 
-          <div className="subject-bar">
-            <div className="subject-chip-row" aria-label="按学科或单位类型直达">
-              <span className="quick-search-label">学科直达：</span>
-              {SUBJECT_FILTERS.map((subj) => {
-                const active = activeSubjectKey === subj.key;
-                return (
-                  <button
-                    key={subj.key}
-                    type="button"
-                    className={`toggle-chip ${active ? "active" : ""}`}
-                    aria-pressed={active}
-                    onClick={() => setActiveSubjectKey(active ? "" : subj.key)}
-                  >
-                    {subj.label}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="quality-toggle-row" aria-label="链接质量筛选">
-              <span className="quick-search-label mobile-only-label">筛选：</span>
-              <button
-                type="button"
-                className={`toggle-chip ${onlyTuimianHits ? "active" : ""}`}
-                aria-pressed={onlyTuimianHits}
-                onClick={() => setOnlyTuimianHits((v) => !v)}
-              >
-                仅看推免专栏
-              </button>
-              <button
-                type="button"
-                className={`toggle-chip ${onlyDirectLinks ? "active" : ""}`}
-                aria-pressed={onlyDirectLinks}
-                onClick={() => setOnlyDirectLinks((v) => !v)}
-              >
-                仅看院系直链
-              </button>
-            </div>
-          </div>
+          {/* 4. 单行覆盖摘要（全部来自真实数据） */}
+          <p className="home-coverage-inline">
+            已收录 <strong>{totalCatalogCount}</strong> 所院校与院所（含{" "}
+            {liveStats?.total985 ?? BASELINE_STATS.total985} 所 985 /{" "}
+            {liveStats?.total211 ?? BASELINE_STATS.total211} 所 211）·{" "}
+            <strong>
+              {liveStats ? (liveStats.totalCandidateColleges ?? 0).toLocaleString("zh-CN") : "—"}
+            </strong>{" "}
+            个学院或研究所 · <strong>{liveStats?.totalTuimianColumns ?? 0}</strong> 条推免专栏
+          </p>
 
-          <div className="navigator-filter-bar">
-            <div className="pill-filter-row" role="tablist" aria-label="名单筛选">
-              {tierFilters.map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={tier === opt.key}
-                  className={`pill-btn ${tier === opt.key ? "active" : ""}`}
-                  onClick={() => updateParams({ tier: opt.key })}
-                >
-                  {opt.label}
-                </button>
+          {/* 5. 常驻精简筛选（地区 / 学科 / 院校类型 / 更多筛选） */}
+          <div className="home-filter-row">
+            <select
+              className="compact-filter-select"
+              value={province}
+              onChange={(event) => updateParams({ province: event.target.value })}
+              aria-label="按地区筛选"
+            >
+              {provinces.map((p) => (
+                <option key={p} value={p}>
+                  {p === "全部" ? "地区：全部" : `地区：${p}`}
+                </option>
               ))}
-            </div>
+            </select>
 
-            <label className="filter-select">
-              <span>地区</span>
-              <select
-                value={province}
-                onChange={(event) => updateParams({ province: event.target.value })}
+            <select
+              className="compact-filter-select"
+              value={activeSubjectKey}
+              onChange={(event) => setActiveSubjectKey(event.target.value)}
+              aria-label="按学科筛选"
+            >
+              <option value="">学科：全部</option>
+              {SUBJECT_FILTERS.map((subj) => (
+                <option key={subj.key} value={subj.key}>
+                  学科：{subj.label}
+                </option>
+              ))}
+            </select>
+
+            <select
+              className="compact-filter-select"
+              value={isAdvancedTier ? "all" : tier}
+              onChange={(event) => updateParams({ tier: event.target.value })}
+              aria-label="按院校类型筛选"
+            >
+              {PRIMARY_TIERS.map((opt) => (
+                <option key={opt.key} value={opt.key}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              className={`toggle-chip ${moreFiltersOpen || activeAdvancedCount > 0 ? "active" : ""}`}
+              aria-expanded={moreFiltersOpen}
+              onClick={() => setMoreFiltersOpen((v) => !v)}
+            >
+              更多筛选{activeAdvancedCount > 0 ? ` (${activeAdvancedCount})` : ""}{" "}
+              {moreFiltersOpen ? "▲" : "▾"}
+            </button>
+
+            {activeFilterCount > 0 && (
+              <button
+                type="button"
+                className="subtle-link"
+                onClick={resetAllFilters}
               >
-                {provinces.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-              <span className="select-arrow" aria-hidden>
-                ⌄
-              </span>
-            </label>
+                重置 ({activeFilterCount})
+              </button>
+            )}
           </div>
+
+          {/* 更多筛选抽屉（低频标签收拢在此） */}
+          {moreFiltersOpen && (
+            <div className="more-filters-drawer" role="region" aria-label="更多筛选条件">
+              <div className="more-filters-group">
+                <span className="quick-search-label">专项与收录状态：</span>
+                <div className="pill-filter-row">
+                  {tierFilters
+                    .filter((opt) => ADVANCED_TIER_KEYS.includes(opt.key))
+                    .map((opt) => (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        className={`pill-btn ${tier === opt.key ? "active" : ""}`}
+                        onClick={() =>
+                          updateParams({ tier: tier === opt.key ? "all" : opt.key })
+                        }
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                </div>
+              </div>
+              <div className="more-filters-group">
+                <span className="quick-search-label">链接质量：</span>
+                <div className="pill-filter-row">
+                  <button
+                    type="button"
+                    className={`toggle-chip ${onlyTuimianHits ? "active" : ""}`}
+                    aria-pressed={onlyTuimianHits}
+                    onClick={() => setOnlyTuimianHits((v) => !v)}
+                  >
+                    仅看推免专栏
+                  </button>
+                  <button
+                    type="button"
+                    className={`toggle-chip ${onlyDirectLinks ? "active" : ""}`}
+                    aria-pressed={onlyDirectLinks}
+                    onClick={() => setOnlyDirectLinks((v) => !v)}
+                  >
+                    仅看院系直链
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
+
+        {/* 6. 非搜索态：个人快捷区 + 近期动态（搜索时被结果取代，不挡首屏） */}
+        {!hasHitFilter && tier === "all" && province === "全部" && (
+          <div className="home-context-grid">
+            <section className="home-context-card" aria-label="快速开始与最近浏览">
+              {!isReturningUser ? (
+                <>
+                  <h2>三步用好保研信息网</h2>
+                  <ol className="home-steps-list">
+                    <li>
+                      <strong>搜学院</strong>：支持连写，如“浙大计算机”
+                    </li>
+                    <li>
+                      <strong>点关注</strong>：进入「我的申请」意向清单
+                    </li>
+                    <li>
+                      <strong>填日期</strong>：自动检测面试冲突并导出日历
+                    </li>
+                  </ol>
+                </>
+              ) : (
+                <>
+                  <div className="overview-card-head">
+                    <h2>我的快捷入口</h2>
+                    <Link href="/saved" className="subtle-link">
+                      打开我的申请 ({followedItems.length}) →
+                    </Link>
+                  </div>
+                  {recentSchools.length > 0 && (
+                    <div className="home-recent-row">
+                      <span className="subtle-meta">最近浏览：</span>
+                      <div className="home-recent-pills">
+                        {recentSchools.slice(0, 5).map((rs) => (
+                          <Link
+                            key={rs.id}
+                            href={`/schools/${rs.id}`}
+                            className="quick-chip"
+                          >
+                            {rs.name}
+                          </Link>
+                        ))}
+                        <button
+                          type="button"
+                          className="subtle-link"
+                          onClick={() => {
+                            clearRecent();
+                            notify("已清除最近浏览记录");
+                          }}
+                        >
+                          清除
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  <p className="subtle-meta" style={{ margin: 0 }}>
+                    当前收藏 <strong>{followedItems.length}</strong> 个学院或项目，可前往「我的申请」补充截止日期与材料。
+                  </p>
+                </>
+              )}
+            </section>
+
+            {recentUpdates.length > 0 && (
+              <section className="home-context-card" aria-label="近期官网动态">
+                <div className="overview-card-head">
+                  <h2>近期官网动态</h2>
+                  <Link href="/updates" className="subtle-link">
+                    查看全部 →
+                  </Link>
+                </div>
+                <ul className="home-updates-mini">
+                  {recentUpdates.map((u) => (
+                    <li key={u.id}>
+                      <a
+                        href={u.articleUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="home-update-link"
+                      >
+                        <span className="home-update-school">{u.schoolName}</span>
+                        <span className="home-update-title">{u.title}</span>
+                      </a>
+                      <span className="subtle-meta">
+                        {u.publishedDateKey ?? u.publishedAtRaw ?? "日期未明"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        )}
 
         <div ref={resultsAnchorRef} className="search-results-anchor" />
 
@@ -1284,13 +1436,22 @@ export function CoverageWorkspace() {
                       <button
                         type="button"
                         className="text-button inst-open-btn"
-                        onClick={() => setActiveInst(inst)}
+                        onClick={() => {
+                          addRecent(inst.id, inst.currentDisplayName ?? inst.canonicalName);
+                          setActiveInst(inst);
+                        }}
                       >
-                        浏览院系与直链 →
+                        查看学院与入口 →
                       </button>
                       <div className="inst-card-footer-links">
-                        <Link href={`/schools/${inst.id}`} className="subtle-link">
-                          独立页
+                        <Link
+                          href={`/schools/${inst.id}`}
+                          className="subtle-link"
+                          onClick={() =>
+                            addRecent(inst.id, inst.currentDisplayName ?? inst.canonicalName)
+                          }
+                        >
+                          详情页
                         </Link>
                         {inst.officialPortalUrl && (
                           <a
@@ -1331,48 +1492,11 @@ export function CoverageWorkspace() {
         ) : null}
       </section>
 
-      {hasDirectoryData && !hasHitFilter && manualReviewList.length > 0 && tier !== "manualReview" && (
+      {hasDirectoryData && !hasHitFilter && tier === "manualReview" && manualReviewList.length > 0 && (
         <section className="detail-block">
-          <h2>少量单元 / 待人工核查高校（{manualReviewList.length} 所）</h2>
+          <h2>学院数量较少的特色院校（{manualReviewList.length} 所）</h2>
           <p className="section-note">
-            包含海军军医、西湖、宁诺、北电科等小规模特色院校，以及清理新闻噪声行后有效学术单元暂不足 8 个的高校；完整待补直链清单请查看顶部「待补直链（
-            {liveStats?.institutionsSearchIndexOnly ?? 0} 所）」。
-          </p>
-          <div className="expansion-summary-grid">
-            {manualReviewList.slice(0, 24).map((inst) => (
-              <button
-                key={inst.id}
-                type="button"
-                className="expansion-card expansion-btn"
-                onClick={() => setActiveInst(inst)}
-              >
-                <div className="inst-title-row compact">
-                  <SchoolEmblem
-                    institutionId={inst.id}
-                    name={inst.currentDisplayName ?? inst.canonicalName}
-                    size={28}
-                  />
-                  <strong>
-                    {inst.id} {inst.currentDisplayName ?? inst.canonicalName}
-                  </strong>
-                </div>
-                <p>
-                  院系 {inst.candidateCollegeCount ?? 0} · 推免专栏 {inst.tuimianCount ?? 0}
-                  {inst.auditErrors?.[0]
-                    ? ` · ${inst.auditErrors[0].split(":").pop()}`
-                    : " · 特色架构"}
-                </p>
-              </button>
-            ))}
-          </div>
-          <p className="section-note" style={{ marginTop: "12px" }}>
-            <button
-              type="button"
-              className="text-button"
-              onClick={() => updateParams({ tier: "schoolPortalOnly" })}
-            >
-              筛选查看全部 {liveStats?.institutionsSearchIndexOnly ?? 0} 所待补直链高校 →
-            </button>
+            含小规模特色院校及官网暂仅收录部分学院的高校；如需查看全部待补直链清单，请前往<Link href="/coverage" className="text-button">数据说明页</Link>。
           </p>
         </section>
       )}

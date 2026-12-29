@@ -10,32 +10,41 @@ import { useUserStore } from "@/lib/user-store";
 function NavContent() {
   const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
-  const { count } = useFollowedColleges();
-  const { readIds } = useReadUpdates();
-  const [recentIds, setRecentIds] = useState<string[]>([]);
+  const { items: followedItems, count } = useFollowedColleges();
+  const { baselineInitialized, initBaselineIfNeeded, isPostBaseline } = useReadUpdates();
+  const [feedRows, setFeedRows] = useState<Array<{ id: string; institutionId: string }>>([]);
   const isPortalGap = searchParams.get("tier") === "schoolPortalOnly";
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/updates?limit=20")
+    fetch("/api/updates?limit=120")
       .then((res) => (res.ok ? res.json() : null))
-      .then((payload: { hasRecent?: boolean; data?: Array<{ id: string }> } | null) => {
-        if (!cancelled && payload?.hasRecent && Array.isArray(payload.data)) {
-          setRecentIds(payload.data.map((d) => d.id));
-        }
+      .then((payload: { data?: Array<{ id: string; institutionId: string }> } | null) => {
+        if (cancelled || !payload || !Array.isArray(payload.data)) return;
+        setFeedRows(payload.data);
+        // 首次访问自动建立历史基线，新用户不会被 115 条历史公告点亮红点
+        initBaselineIfNeeded(payload.data.map((d) => d.id));
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initBaselineIfNeeded]);
 
-  const hasUnreadUpdates = recentIds.some((id) => !readIds.has(id));
+  // 仅当存在「基线之后新增 + 已关注学校」且尚未阅读的公告时才显示红点
+  const followedSchoolIds = new Set(followedItems.map((i) => i.institutionId));
+  const hasFollowedNewUpdate =
+    baselineInitialized &&
+    followedSchoolIds.size > 0 &&
+    feedRows.some((r) => followedSchoolIds.has(r.institutionId) && isPostBaseline(r.id));
 
   const isNavHome =
-    (pathname === "/" || pathname.startsWith("/coverage")) && !isPortalGap;
-  const isSaved = pathname.startsWith("/saved");
+    (pathname === "/" || pathname.startsWith("/schools")) && !isPortalGap;
   const isUpdates = pathname.startsWith("/updates");
+  const isSaved = pathname.startsWith("/saved") && searchParams.get("view") !== "calendar";
+  const isCalendar =
+    pathname.startsWith("/calendar") ||
+    (pathname.startsWith("/saved") && searchParams.get("view") === "calendar");
 
   return (
     <nav className="main-nav" aria-label="主导航">
@@ -52,26 +61,28 @@ function NavContent() {
         aria-current={isUpdates ? "page" : undefined}
       >
         <span>官网动态</span>
-        {hasUnreadUpdates && <span className="nav-dot" aria-label="有未读官网动态" />}
+        {hasFollowedNewUpdate && (
+          <span className="nav-dot" aria-label="关注的学校有新公告" />
+        )}
       </Link>
       <Link
         href="/saved"
         className={isSaved ? "active" : undefined}
         aria-current={isSaved ? "page" : undefined}
       >
-        <span>申请工作台</span>
+        <span>我的申请</span>
         {count > 0 && (
-          <span className="nav-badge" aria-label={`申请工作台共 ${count} 项`}>
+          <span className="nav-badge" aria-label={`我的申请共 ${count} 条`}>
             {count}
           </span>
         )}
       </Link>
       <Link
-        href="/?tier=schoolPortalOnly"
-        className={isPortalGap ? "active" : undefined}
-        aria-current={isPortalGap ? "page" : undefined}
+        href="/saved?view=calendar"
+        className={isCalendar ? "active" : undefined}
+        aria-current={isCalendar ? "page" : undefined}
       >
-        <span>待补直链</span>
+        <span>日历</span>
       </Link>
     </nav>
   );
@@ -107,24 +118,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <nav className="main-nav" aria-label="主导航">
                 <Link href="/">院校导航</Link>
                 <Link href="/updates">官网动态</Link>
-                <Link href="/saved">申请工作台</Link>
-                <Link href="/?tier=schoolPortalOnly">待补直链</Link>
+                <Link href="/saved">我的申请</Link>
+                <Link href="/saved?view=calendar">日历</Link>
               </nav>
             }
           >
             <NavContent />
           </Suspense>
-
-          <div className="header-action">
-            <a
-              href="https://github.com/yeston463/baoyan-info"
-              target="_blank"
-              rel="noreferrer"
-              className="login-link"
-            >
-              GitHub <span aria-hidden>↗</span>
-            </a>
-          </div>
         </div>
       </header>
 
@@ -139,20 +139,21 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <span>保研信息网</span>
           </Link>
           <p>
-            收录全国 431 所推免资格高校与科研院所（含 112 所 211 / 39 所 985 基线、2025 新增备案 67 所及国科大与中科院院属研究所）官方入口；不自动抓取截止日期，具体公告与时间请以各校官网为准。
+            收录全国 431 所推免资格高校与科研院所官方入口。不自动抓取或猜测截止日期，具体公告与时间请以各校官网为准。
           </p>
         </div>
         <div className="footer-links">
           <Link href="/">院校导航</Link>
           <Link href="/updates">官网动态</Link>
-          <Link href="/saved">申请工作台</Link>
+          <Link href="/saved">我的申请</Link>
+          <Link href="/saved?view=calendar">日历</Link>
           <Link href="/?tier=schoolPortalOnly">待补直链</Link>
-          <Link href="/coverage">覆盖明细</Link>
+          <Link href="/coverage">数据说明</Link>
           <a href="https://github.com/yeston463/baoyan-info" target="_blank" rel="noreferrer">
-            GitHub
+            GitHub ↗
           </a>
         </div>
-        <span className="footer-meta">431 所高校与院所 · 官方入口导航</span>
+        <span className="footer-meta">免注册 · 本地优先 · 官方入口导航</span>
       </footer>
 
       {toast && (

@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { normalizeSearchText } from "@/lib/directory-search";
 import { useFollowedColleges } from "@/lib/followed-store";
+import { recordRecentSchool } from "@/lib/recent-schools-store";
 import type { CoverageDetailResponse } from "@/lib/types";
 import { useUserStore } from "@/lib/user-store";
 import { FeedbackModal } from "./FeedbackModal";
@@ -45,6 +46,10 @@ export function SchoolDetailClient({
 
   const { institution } = detail;
   const displayName = institution.currentDisplayName ?? institution.canonicalName;
+
+  useEffect(() => {
+    recordRecentSchool(institution.id, displayName);
+  }, [institution.id, displayName]);
   const auditErrors = institution.auditErrors ?? [];
   const portalUrl =
     institution.officialPortalUrl ?? detail.schoolPortals[0]?.sources[0]?.url;

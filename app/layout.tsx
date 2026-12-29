@@ -4,20 +4,24 @@ import { UserStoreProvider } from "@/lib/user-store";
 import "./globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#146a59",
+  themeColor: "#087F6B",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://baoyan-info.vercel.app"),
   title: "保研信息网｜全国推免高校、国科大院所与二级学院官方入口导航",
   description:
-    "收录全国 431 所推免资格高校与科研院所（含 112 所 211/39 所 985 基线、2025 新增备案 67 所及国科大与中科院院属研究所）的 10,124 个候选二级学术单元与 382 条推免/夏令营官方专栏直链，支持本地关注院系与巡检备注。",
+    "收录全国 431 所推免资格高校与科研院所（含 112 所 211/39 所 985 基线、2025 新增备案 67 所及国科大与中科院院属研究所）的学院或研究所与推免专栏直链，支持免注册申请管理、日程冲突检测与官网动态提醒。",
   appleWebApp: {
     capable: true,
     title: "保研信息网",
     statusBarStyle: "default",
   },
   icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
     apple: "/icons/apple-touch-icon.png",
   },
 };
