@@ -3,12 +3,15 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import {
   buildAnnouncementSourceKey,
+  findApplicationsByProgramId,
   matchApplicationBySource,
   normalizeSourceUrl,
 } from "./application-match";
 import { toBeijingDateKey } from "./domain";
 import {
   type AppStatus,
+  CUSTOM_MATERIAL_LABEL_MAX,
+  CUSTOM_MATERIALS_MAX,
   type CustomMaterialItem,
   type FollowTierTag,
   type FollowedCollegeItem,
@@ -130,6 +133,28 @@ export function useFollowedColleges() {
     [items],
   );
 
+  const findAllByProgramId = useCallback(
+    (programId: string): FollowedCollegeItem[] =>
+      findApplicationsByProgramId(items, programId),
+    [items],
+  );
+
+  const upsertImportedApplication = useCallback(
+    (nextItem: FollowedCollegeItem): { id: string; created: boolean } => {
+      const current = readSnapshot();
+      const idx = current.findIndex((i) => i.id === nextItem.id);
+      if (idx >= 0) {
+        const updated = [...current];
+        updated[idx] = nextItem;
+        writeItems(updated);
+        return { id: nextItem.id, created: false };
+      }
+      writeItems([nextItem, ...current]);
+      return { id: nextItem.id, created: true };
+    },
+    [],
+  );
+
   const addApplication = useCallback(
     (
       entry: Omit<FollowedCollegeItem, "lastCheckedDate" | "savedAt">,
@@ -207,15 +232,24 @@ export function useFollowedColleges() {
     if (!src) return null;
     const baseId = src.id.split("::b-")[0];
     const newId = `${baseId}::b-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
+    const nowIso = new Date().toISOString();
     const clone: FollowedCollegeItem = {
       ...src,
       id: newId,
-      sourceKey: undefined,
+      sourceKey: src.sourceProgramId ? src.sourceKey : undefined,
+      sourceBatchId: undefined,
+      sourceBatchLabel: undefined,
+      importedAt: undefined,
+      importedFields: undefined,
+      isReferenceOnly: undefined,
+      isTemplate: undefined,
+      fieldSources: undefined,
       relatedLinks: undefined,
       batchLabel: batchLabel.trim() || "新批次",
       appStatus: "待关注",
       personalDeadline: undefined,
       personalDeadlineTime: undefined,
+      materialDeadlineDate: undefined,
       examDate: undefined,
       interviewDate: undefined,
       interviewTime: undefined,
@@ -227,7 +261,8 @@ export function useFollowedColleges() {
         skipped: false,
       })),
       lastCheckedDate: null,
-      savedAt: new Date().toISOString(),
+      savedAt: nowIso,
+      updatedAt: nowIso,
     };
     writeItems([clone, ...current]);
     return newId;
@@ -257,18 +292,24 @@ export function useFollowedColleges() {
   }, []);
 
   const updateNote = useCallback((id: string, note: string) => {
+    const nowIso = new Date().toISOString();
     writeItems(
-      readSnapshot().map((item) => (item.id === id ? { ...item, note } : item)),
+      readSnapshot().map((item) =>
+        item.id === id ? { ...item, note, updatedAt: nowIso } : item,
+      ),
     );
   }, []);
 
   const updateTierTag = useCallback((id: string, tierTag: FollowTierTag) => {
+    const nowIso = new Date().toISOString();
     writeItems(
-      readSnapshot().map((item) => (item.id === id ? { ...item, tierTag } : item)),
+      readSnapshot().map((item) =>
+        item.id === id ? { ...item, tierTag, updatedAt: nowIso } : item,
+      ),
     );
   }, []);
 
-    const updateTracker = useCallback(
+  const updateTracker = useCallback(
     (
       id: string,
       patch: Partial<
@@ -278,6 +319,7 @@ export function useFollowedColleges() {
           | "batchLabel"
           | "personalDeadline"
           | "personalDeadlineTime"
+          | "materialDeadlineDate"
           | "announcementYear"
           | "activityYear"
           | "admissionYear"
@@ -286,11 +328,26 @@ export function useFollowedColleges() {
           | "interviewDate"
           | "interviewTime"
           | "portalNote"
+          | "isReferenceOnly"
         >
       >,
     ) => {
+      const nowIso = new Date().toISOString();
       writeItems(
-        readSnapshot().map((item) => (item.id === id ? { ...item, ...patch } : item)),
+        readSnapshot().map((item) => {
+          if (item.id !== id) return item;
+          const nextSources = { ...(item.fieldSources ?? {}) };
+          if ("personalDeadline" in patch) nextSources.personalDeadline = "manual";
+          if ("materialDeadlineDate" in patch) nextSources.materialDeadlineDate = "manual";
+          if ("examDate" in patch) nextSources.examDate = "manual";
+          if ("interviewDate" in patch) nextSources.interviewDate = "manual";
+          return {
+            ...item,
+            ...patch,
+            fieldSources: Object.keys(nextSources).length > 0 ? nextSources : item.fieldSources,
+            updatedAt: nowIso,
+          };
+        }),
       );
     },
     [],
@@ -328,24 +385,47 @@ export function useFollowedColleges() {
     );
   }, []);
 
-  const addCustomMaterial = useCallback((id: string, label: string) => {
-    const clean = label.trim().slice(0, 60);
-    if (!clean) return;
-    writeItems(
-      readSnapshot().map((item) => {
-        if (item.id !== id) return item;
-        const prev = item.customMaterials ?? [];
-        if (prev.some((m) => m.label === clean)) return item;
-        return {
-          ...item,
-          customMaterials: [
-            ...prev,
-            { id: `cm-${Date.now().toString(36)}-${prev.length}`, label: clean, done: false },
-          ],
-        };
-      }),
-    );
-  }, []);
+  const addCustomMaterial = useCallback(
+    (id: string, label: string): { added: boolean; reason?: string } => {
+      const clean = label.trim();
+      if (!clean) return { added: false, reason: "材料名称不能为空" };
+      if (clean.length > CUSTOM_MATERIAL_LABEL_MAX) {
+        return { added: false, reason: `材料名称不能超过 ${CUSTOM_MATERIAL_LABEL_MAX} 字` };
+      }
+      let result: { added: boolean; reason?: string } = { added: false };
+      const nowIso = new Date().toISOString();
+      writeItems(
+        readSnapshot().map((item) => {
+          if (item.id !== id) return item;
+          const prev = item.customMaterials ?? [];
+          if (prev.length >= CUSTOM_MATERIALS_MAX) {
+            result = { added: false, reason: `已达 ${CUSTOM_MATERIALS_MAX} 项上限` };
+            return item;
+          }
+          if (prev.some((m) => m.label === clean)) {
+            result = { added: false, reason: "已存在同名材料" };
+            return item;
+          }
+          result = { added: true };
+          return {
+            ...item,
+            updatedAt: nowIso,
+            customMaterials: [
+              ...prev,
+              {
+                id: `cm-${Date.now().toString(36)}-${prev.length}`,
+                label: clean,
+                done: false,
+                source: "manual",
+              },
+            ],
+          };
+        }),
+      );
+      return result;
+    },
+    [],
+  );
 
   const toggleCustomMaterial = useCallback((id: string, customId: string) => {
     writeItems(
@@ -418,6 +498,8 @@ export function useFollowedColleges() {
     count: items.length,
     isFollowed,
     findBySource,
+    findAllByProgramId,
+    upsertImportedApplication,
     toggleFollow,
     addApplication,
     attachRelatedAnnouncement,

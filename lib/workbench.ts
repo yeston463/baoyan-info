@@ -310,7 +310,7 @@ export function detectInterviewConflicts(
   return result;
 }
 
-export type CalendarEventKind = "deadline" | "exam" | "interview";
+export type CalendarEventKind = "deadline" | "material_deadline" | "exam" | "interview";
 
 export type WorkbenchCalendarEvent = {
   uid: string;
@@ -337,6 +337,8 @@ export function buildCalendarEvents(
   const events: WorkbenchCalendarEvent[] = [];
 
   for (const item of items) {
+    // 历史参考收藏：不产生任何过期提醒、日历事件或 ICS 节点
+    if (item.isReferenceOnly) continue;
     const ended = isEndedStatus(item.appStatus);
     if (hideEnded && ended) continue;
 
@@ -357,6 +359,22 @@ export function buildCalendarEvents(
         timeRange: cleanDlTime,
         allDay: !cleanDlTime,
         daysLeft: diffDaysBeijing(item.personalDeadline, todayKey),
+        ended,
+        url: item.url,
+      });
+    }
+    if (item.materialDeadlineDate) {
+      events.push({
+        uid: `${item.id}:material_deadline`,
+        itemId: item.id,
+        institutionId: item.institutionId,
+        schoolName: item.schoolName,
+        unitName: item.unitName,
+        batchLabel: item.batchLabel,
+        kind: "material_deadline",
+        date: item.materialDeadlineDate,
+        allDay: true,
+        daysLeft: diffDaysBeijing(item.materialDeadlineDate, todayKey),
         ended,
         url: item.url,
       });

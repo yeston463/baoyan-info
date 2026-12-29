@@ -11,7 +11,12 @@ import {
 } from "@/lib/workbench";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
-const KIND_LABEL = { deadline: "截止", exam: "笔试", interview: "面试" } as const;
+const KIND_LABEL = {
+  deadline: "截止",
+  material_deadline: "材料",
+  exam: "笔试",
+  interview: "面试",
+} as const;
 
 export function CalendarPanel({
   items,

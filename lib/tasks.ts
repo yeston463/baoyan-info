@@ -8,7 +8,14 @@ import {
 } from "./workbench";
 
 export type TaskBucket = "expired" | "today" | "upcoming7";
-export type TaskKind = "deadline" | "exam" | "interview" | "material" | "conflict" | "update";
+export type TaskKind =
+  | "deadline"
+  | "material_deadline"
+  | "exam"
+  | "interview"
+  | "material"
+  | "conflict"
+  | "update";
 
 export type TodayTask = {
   key: string;
@@ -53,8 +60,8 @@ export function buildTodayTasks(
     buckets[task.bucket].push(task);
   };
 
-  // 1. 排除已结束项目（拟录取 / 未通过 / 已放弃）
-  const activeItems = items.filter((i) => !isEndedStatus(i.appStatus));
+  // 1. 排除已结束项目（拟录取 / 未通过 / 已放弃）与仅作参考的历史收藏
+  const activeItems = items.filter((i) => !isEndedStatus(i.appStatus) && !i.isReferenceOnly);
 
   // 2. 冲突提醒（归入今日待办）
   const conflicts = detectInterviewConflicts(activeItems);
@@ -80,10 +87,17 @@ export function buildTodayTasks(
   for (const ev of events) {
     if (ev.daysLeft === null) continue;
     const item = activeItems.find((i) => i.id === ev.itemId);
-    const kindCn = ev.kind === "deadline" ? "报名截止" : ev.kind === "exam" ? "笔试" : "面试";
+    const kindCn =
+      ev.kind === "deadline"
+        ? "报名截止"
+        : ev.kind === "material_deadline"
+          ? "材料截止"
+          : ev.kind === "exam"
+            ? "笔试"
+            : "面试";
     // 已提交的截止日期不再作为过期/今日截止警告
     if (
-      ev.kind === "deadline" &&
+      (ev.kind === "deadline" || ev.kind === "material_deadline") &&
       (item?.appStatus === "已投递" || item?.appStatus === "候补" || item?.appStatus === "优营")
     ) {
       continue;
@@ -130,8 +144,8 @@ export function buildTodayTasks(
     });
   }
 
-  // 5. 关注学校的官网公开动态（最多带入 3 条）
-  const followedInstIds = new Set(activeItems.map((i) => i.institutionId));
+  // 5. 关注学校的官网公开动态（含参考收藏的学校，最多带入 3 条）
+  const followedInstIds = new Set(items.filter((i) => !isEndedStatus(i.appStatus)).map((i) => i.institutionId));
   let updateAdded = 0;
   for (const u of options?.followedUpdates ?? []) {
     if (updateAdded >= 3) break;

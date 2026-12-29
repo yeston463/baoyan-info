@@ -24,6 +24,7 @@ export function generateApplicationsCsv(items: FollowedCollegeItem[]): string {
     "梯队",
     "申请状态",
     "报名截止(自填)",
+    "材料截止(自填)",
     "笔试日期(自填)",
     "面试日期(自填)",
     "面试时段",
@@ -31,7 +32,10 @@ export function generateApplicationsCsv(items: FollowedCollegeItem[]): string {
     "缺失材料",
     "最近巡检日期",
     "报名系统/备注",
-    "个人备注",
+    "导入备注",
+    "私人备注",
+    "来源项目ID",
+    "来源批次",
     "官方链接",
   ];
 
@@ -47,6 +51,7 @@ export function generateApplicationsCsv(items: FollowedCollegeItem[]): string {
       item.tierTag ?? "",
       item.appStatus ?? "",
       item.personalDeadline ?? "",
+      item.materialDeadlineDate ?? "",
       item.examDate ?? "",
       item.interviewDate ?? "",
       item.interviewTime ?? "",
@@ -54,7 +59,10 @@ export function generateApplicationsCsv(items: FollowedCollegeItem[]): string {
       mat.missingLabels.join("、"),
       item.lastCheckedDate ?? "",
       item.portalNote ?? "",
+      item.importedNote ?? "",
       item.note ?? "",
+      item.sourceProgramId ?? "",
+      item.sourceBatchLabel ?? "",
       item.url,
     ];
     rows.push(cells.map(escapeCsvCell).join(","));

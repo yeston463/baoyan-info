@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { buildProgramSourceKey } from "@/lib/application-match";
 import type { CuratedProgram } from "@/lib/curated-programs";
 import { toBeijingDateKey } from "@/lib/domain";
 import { useFollowedColleges } from "@/lib/followed-store";
+import type { ImportMode } from "@/lib/program-import";
 import { resolveProgramMaterials, REQUIREMENT_LEVEL_META } from "@/lib/program-materials";
 import { computeProgramStatus, formatDeadlineDisplay } from "@/lib/program-status";
 import { useUserStore } from "@/lib/user-store";
 import { FeedbackModal } from "./FeedbackModal";
+import { ProgramImportModal } from "./ProgramImportModal";
 import { SchoolEmblem } from "./SchoolEmblem";
 
 export function ProgramDetailClient({
@@ -24,6 +26,8 @@ export function ProgramDetailClient({
   const { addApplication, findBySource } = useFollowedColleges();
   const { notify } = useUserStore();
   const [showFeedback, setShowFeedback] = useState(false);
+  const [importMode, setImportMode] = useState<ImportMode | null>(null);
+  const importTriggerRef = useRef<HTMLElement | null>(null);
 
   const todayKey = useMemo(() => toBeijingDateKey(new Date()), []);
   const status = useMemo(() => computeProgramStatus(program, todayKey), [program, todayKey]);
@@ -34,7 +38,12 @@ export function ProgramDetailClient({
   const targetUrl = program.announcementUrl || program.portalUrl || program.officialUrl;
   const existing = findBySource(program.institutionId, targetUrl, sourceKey, entryId);
 
-  const handleAddOrView = () => {
+  const openImport = (triggerEl: HTMLElement | null, mode: ImportMode) => {
+    importTriggerRef.current = triggerEl;
+    setImportMode(mode);
+  };
+
+  const handleQuickReference = () => {
     if (existing) {
       router.push(`/saved?focus=${encodeURIComponent(existing.id)}`);
       return;
@@ -52,6 +61,11 @@ export function ProgramDetailClient({
       isTuimianColumn: true,
       batchLabel: program.programType || "预推免",
       sourceKey,
+      sourceProgramId: program.id,
+      sourceProgramTitle: program.announcementTitle || program.title,
+      sourceAnnouncementUrl: program.announcementUrl ?? undefined,
+      sourceVerifiedAt: program.verifiedAt,
+      isReferenceOnly: status.isHistorical ? true : undefined,
       url: targetUrl,
       tierTag: "",
       appStatus: "待关注",
@@ -59,11 +73,16 @@ export function ProgramDetailClient({
       activityYear: program.activityYear,
       admissionYear: program.admissionYear,
       graduationCohort: program.cohort,
-      note: `${program.announcementTitle || program.title}；官方窗口参考：${program.applyWindowText}`,
+      importedNote: `来源：${program.announcementTitle || program.title}；官方窗口参考：${program.applyWindowText}；核验日期：${program.verifiedAt}`,
+      note: "",
       materials: {},
     });
     if (res.created) {
-      notify(`已加入意向关注：${program.schoolName}（具体截止请核对当年学院通知）`);
+      notify(
+        status.isHistorical
+          ? `已收藏作参考：${program.schoolName}（不产生过期任务或日历事件）`
+          : `已仅收藏为意向：${program.schoolName}`,
+      );
     } else {
       router.push(`/saved?focus=${encodeURIComponent(res.id)}`);
     }
@@ -165,10 +184,37 @@ export function ProgramDetailClient({
           <button
             type="button"
             className={`follow-btn ${existing ? "active" : ""}`}
-            onClick={handleAddOrView}
+            onClick={(e) =>
+              status.isHistorical && !existing
+                ? handleQuickReference()
+                : openImport(e.currentTarget, existing ? "supplement" : "apply")
+            }
           >
-            {existing ? "✓ 已在工作台 · 查看" : "+ 加入申请"}
+            {existing
+              ? "✓ 已在工作台 · 补充"
+              : status.isHistorical
+                ? "收藏作参考"
+                : "+ 导入申请"}
           </button>
+          {!existing && (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={(e) =>
+                openImport(e.currentTarget, status.isHistorical ? "template" : "apply")
+              }
+            >
+              {status.isHistorical ? "用作新申请模板" : "预览导入"}
+            </button>
+          )}
+          {existing && (
+            <Link
+              href={`/saved?focus=${encodeURIComponent(existing.id)}`}
+              className="secondary-button"
+            >
+              查看申请 →
+            </Link>
+          )}
         </div>
       </header>
 
@@ -405,6 +451,14 @@ export function ProgramDetailClient({
           defaultUrl={program.announcementUrl ?? program.officialUrl}
           defaultKind="better_url"
           onClose={() => setShowFeedback(false)}
+        />
+      )}
+      {importMode && (
+        <ProgramImportModal
+          program={program}
+          initialMode={importMode}
+          triggerRef={importTriggerRef}
+          onClose={() => setImportMode(null)}
         />
       )}
     </section>

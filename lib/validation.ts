@@ -45,12 +45,32 @@ export const MATERIAL_LABELS: Record<MaterialKey, string> = {
   submitted: "系统提交/邮寄",
 };
 
+export const CUSTOM_MATERIALS_MAX = 100;
+export const CUSTOM_MATERIAL_ID_MAX = 80;
+export const CUSTOM_MATERIAL_LABEL_MAX = 200;
+export const NOTE_MAX_LEN = 1000;
+export const IMPORTED_NOTE_MAX_LEN = 1200;
+export const RELATED_LINKS_MAX = 40;
+
+export type CustomMaterialRequirement = "required" | "optional" | "conditional" | "verify";
+
 export type CustomMaterialItem = {
   id: string;
   label: string;
   done: boolean;
   skipped?: boolean;
+  requirement?: CustomMaterialRequirement;
+  condition?: string;
+  originalText?: string;
+  source?: "imported" | "manual";
 };
+
+export type FieldSourceKind = "manual" | "imported";
+export type TrackedDateField =
+  | "personalDeadline"
+  | "materialDeadlineDate"
+  | "examDate"
+  | "interviewDate";
 
 export type FollowTierTag = "" | "冲刺" | "稳妥" | "保底";
 
@@ -74,8 +94,28 @@ export type FollowedCollegeItem = {
   isTuimianColumn: boolean;
   isCustom?: boolean;
   batchLabel?: string;
-  /** 稳定来源标识（例如 update:088:https://...），用于跨端防重复建申请 */
+  /** 稳定来源标识（例如 update:088:https://... 或 program:prog-003-2027-tm），用于防重复建申请 */
   sourceKey?: string;
+  /** 结构化来源项目 ID（独立于申请实例 id） */
+  sourceProgramId?: string;
+  sourceProgramTitle?: string;
+  sourceAnnouncementUrl?: string;
+  sourceBatchId?: string;
+  sourceBatchLabel?: string;
+  sourceVerifiedAt?: string;
+  importedAt?: string;
+  importedFields?: string[];
+  /** 从官方项目导入的参考备注，与用户私人 note 严格分离 */
+  importedNote?: string;
+  /** 历史项目作为新届模板时保留出处与原年份 */
+  isTemplate?: boolean;
+  templateSourceYear?: string;
+  /** 仅收藏作参考的历史项目：不生成过期任务、日历事件或提醒 */
+  isReferenceOnly?: boolean;
+  /** 最近本地修改时间，用于双端冲突识别 */
+  updatedAt?: string;
+  /** 各日期字段来源标记（手填 vs 导入） */
+  fieldSources?: Partial<Record<TrackedDateField, FieldSourceKind>>;
   /** 关联到同一项目的补充/更正/名单公告 */
   relatedLinks?: RelatedAnnouncementRef[];
   url: string;
@@ -83,8 +123,10 @@ export type FollowedCollegeItem = {
   tierTag?: FollowTierTag;
   appStatus?: AppStatus;
   personalDeadline?: string;
-  /** 截止具体时刻（可选，如 17:00，留空表示全天） */
+  /** 截止具体时刻（可选，如 17:00，留空表示全天，绝不默填 23:59） */
   personalDeadlineTime?: string;
+  /** 材料提交截止日期（与报名截止 personalDeadline、面试日期分开） */
+  materialDeadlineDate?: string;
   /** 四个独立年份/届别维度（可分别填写，互不混淆） */
   announcementYear?: string;
   activityYear?: string;
@@ -140,6 +182,56 @@ function sanitizeYearInput(raw: unknown): string | undefined {
   return /^20\d{2}$/.test(s) ? s : undefined;
 }
 
+const ALLOWED_MAT_REQUIREMENTS = new Set<CustomMaterialRequirement>([
+  "required",
+  "optional",
+  "conditional",
+  "verify",
+]);
+
+const TRACKED_DATE_FIELDS: TrackedDateField[] = [
+  "personalDeadline",
+  "materialDeadlineDate",
+  "examDate",
+  "interviewDate",
+];
+
+/**
+ * 保存前检测是否超出存储上限（严禁静默截断）。
+ */
+export function detectFollowedItemLimitIssues(input: {
+  customMaterials?: ReadonlyArray<{ id?: string; label?: string }>;
+  note?: string;
+  importedNote?: string;
+  relatedLinks?: ReadonlyArray<unknown>;
+}): string[] {
+  const issues: string[] = [];
+  const cms = input.customMaterials ?? [];
+  if (cms.length > CUSTOM_MATERIALS_MAX) {
+    issues.push(
+      `自定义材料数量为 ${cms.length} 项，超过当前上限 ${CUSTOM_MATERIALS_MAX} 项，请精简后再保存。`,
+    );
+  }
+  const overLabel = cms.filter(
+    (cm) => (cm.label ?? "").trim().length > CUSTOM_MATERIAL_LABEL_MAX,
+  );
+  if (overLabel.length > 0) {
+    issues.push(
+      `有 ${overLabel.length} 项材料名称超过 ${CUSTOM_MATERIAL_LABEL_MAX} 字，保存前请精简。`,
+    );
+  }
+  if ((input.note ?? "").length > NOTE_MAX_LEN) {
+    issues.push(`私人备注超过 ${NOTE_MAX_LEN} 字上限，请适当精简。`);
+  }
+  if ((input.importedNote ?? "").length > IMPORTED_NOTE_MAX_LEN) {
+    issues.push(`导入备注超过 ${IMPORTED_NOTE_MAX_LEN} 字上限。`);
+  }
+  if ((input.relatedLinks ?? []).length > RELATED_LINKS_MAX) {
+    issues.push(`关联公告超过 ${RELATED_LINKS_MAX} 条上限。`);
+  }
+  return issues;
+}
+
 export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unknown>> {
   if (!Array.isArray(rawList)) return [];
   const out: Array<Record<string, unknown>> = [];
@@ -188,20 +280,67 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
 
     const customMaterials: CustomMaterialItem[] = [];
     if (Array.isArray(c.customMaterials)) {
-      for (const cm of c.customMaterials.slice(0, 20)) {
+      for (const cm of c.customMaterials.slice(0, CUSTOM_MATERIALS_MAX)) {
         if (!cm || typeof cm !== "object") continue;
         const rec = cm as Record<string, unknown>;
-        const cid = typeof rec.id === "string" ? rec.id.trim().slice(0, 48) : "";
-        const label = typeof rec.label === "string" ? rec.label.trim().slice(0, 60) : "";
+        const cid =
+          typeof rec.id === "string"
+            ? rec.id.trim().slice(0, CUSTOM_MATERIAL_ID_MAX)
+            : "";
+        const label =
+          typeof rec.label === "string"
+            ? rec.label.trim().slice(0, CUSTOM_MATERIAL_LABEL_MAX)
+            : "";
         if (!cid || !label) continue;
-        customMaterials.push({
+        const requirement = ALLOWED_MAT_REQUIREMENTS.has(
+          rec.requirement as CustomMaterialRequirement,
+        )
+          ? (rec.requirement as CustomMaterialRequirement)
+          : undefined;
+        const condition =
+          typeof rec.condition === "string"
+            ? rec.condition.trim().slice(0, 200) || undefined
+            : undefined;
+        const originalText =
+          typeof rec.originalText === "string"
+            ? rec.originalText.trim().slice(0, 300) || undefined
+            : undefined;
+        const source =
+          rec.source === "imported" || rec.source === "manual"
+            ? rec.source
+            : undefined;
+        const itemObj: CustomMaterialItem = {
           id: cid,
           label,
           done: Boolean(rec.done),
           skipped: Boolean(rec.skipped),
-        });
+        };
+        if (requirement) itemObj.requirement = requirement;
+        if (condition) itemObj.condition = condition;
+        if (originalText) itemObj.originalText = originalText;
+        if (source) itemObj.source = source;
+        customMaterials.push(itemObj);
       }
     }
+
+    const fieldSourcesRaw =
+      c.fieldSources && typeof c.fieldSources === "object"
+        ? (c.fieldSources as Record<string, unknown>)
+        : null;
+    const fieldSources: Partial<Record<TrackedDateField, FieldSourceKind>> = {};
+    if (fieldSourcesRaw) {
+      for (const f of TRACKED_DATE_FIELDS) {
+        const v = fieldSourcesRaw[f];
+        if (v === "manual" || v === "imported") fieldSources[f] = v;
+      }
+    }
+
+    const importedFields = Array.isArray(c.importedFields)
+      ? c.importedFields
+          .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+          .map((x) => x.trim().slice(0, 48))
+          .slice(0, 40)
+      : undefined;
 
     out.push({
       id,
@@ -223,9 +362,44 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
         typeof c.batchLabel === "string" ? c.batchLabel.trim().slice(0, 32) : "",
       sourceKey:
         typeof c.sourceKey === "string" ? c.sourceKey.trim().slice(0, 1024) || undefined : undefined,
+      sourceProgramId:
+        typeof c.sourceProgramId === "string"
+          ? c.sourceProgramId.trim().slice(0, 100) || undefined
+          : undefined,
+      sourceProgramTitle:
+        typeof c.sourceProgramTitle === "string"
+          ? c.sourceProgramTitle.trim().slice(0, 200) || undefined
+          : undefined,
+      sourceAnnouncementUrl:
+        typeof c.sourceAnnouncementUrl === "string" && isValidHttpUrl(c.sourceAnnouncementUrl)
+          ? c.sourceAnnouncementUrl.trim()
+          : undefined,
+      sourceBatchId:
+        typeof c.sourceBatchId === "string"
+          ? c.sourceBatchId.trim().slice(0, 64) || undefined
+          : undefined,
+      sourceBatchLabel:
+        typeof c.sourceBatchLabel === "string"
+          ? c.sourceBatchLabel.trim().slice(0, 64) || undefined
+          : undefined,
+      sourceVerifiedAt: sanitizeDateInput(c.sourceVerifiedAt),
+      importedAt:
+        typeof c.importedAt === "string" ? c.importedAt.slice(0, 64) || undefined : undefined,
+      importedFields:
+        importedFields && importedFields.length > 0 ? importedFields : undefined,
+      importedNote:
+        typeof c.importedNote === "string"
+          ? c.importedNote.slice(0, IMPORTED_NOTE_MAX_LEN) || undefined
+          : undefined,
+      isTemplate: c.isTemplate === true ? true : undefined,
+      templateSourceYear: sanitizeYearInput(c.templateSourceYear),
+      isReferenceOnly: c.isReferenceOnly === true ? true : undefined,
+      updatedAt:
+        typeof c.updatedAt === "string" ? c.updatedAt.slice(0, 64) || undefined : undefined,
+      fieldSources: Object.keys(fieldSources).length > 0 ? fieldSources : undefined,
       relatedLinks: Array.isArray(c.relatedLinks)
         ? c.relatedLinks
-            .slice(0, 20)
+            .slice(0, RELATED_LINKS_MAX)
             .filter(
               (rl): rl is Record<string, unknown> =>
                 Boolean(rl) &&
@@ -243,7 +417,7 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
             }))
         : undefined,
       url,
-      note: typeof c.note === "string" ? c.note.slice(0, 500) : "",
+      note: typeof c.note === "string" ? c.note.slice(0, NOTE_MAX_LEN) : "",
       tierTag,
       appStatus,
       personalDeadline: sanitizeDateInput(c.personalDeadline),
@@ -252,6 +426,7 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
         /^([01]\d|2[0-3]):[0-5]\d$/.test(c.personalDeadlineTime.trim())
           ? c.personalDeadlineTime.trim()
           : undefined,
+      materialDeadlineDate: sanitizeDateInput(c.materialDeadlineDate),
       announcementYear: sanitizeYearInput(c.announcementYear),
       activityYear: sanitizeYearInput(c.activityYear),
       admissionYear: sanitizeYearInput(c.admissionYear),

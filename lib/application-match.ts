@@ -30,6 +30,26 @@ export function isStructuredProgramKey(sourceKey?: string | null): boolean {
 }
 
 /**
+ * 列出由同一结构化项目衍生的全部申请实例（含显式“新增批次”创建的独立实例）。
+ */
+export function findApplicationsByProgramId(
+  items: readonly FollowedCollegeItem[],
+  programId: string,
+): FollowedCollegeItem[] {
+  const pid = programId.trim();
+  if (!pid) return [];
+  const sk = buildProgramSourceKey(pid);
+  const defaultId = `prog-${pid}`;
+  return items.filter(
+    (item) =>
+      item.sourceProgramId === pid ||
+      item.sourceKey === sk ||
+      item.id === defaultId ||
+      item.id.startsWith(`${defaultId}::b-`),
+  );
+}
+
+/**
  * 稳定项目匹配与防错误去重：
  * 1. 若提供 entryId，优先按精确 ID 匹配。
  * 2. 若提供 sourceKey，优先按精确 sourceKey 匹配。

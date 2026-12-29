@@ -6345,3 +6345,168 @@ main {
     margin-left: 0;
   }
 }
+
+/* Batch 19A/19B: Material notice, import preview modal / mobile bottom sheet */
+.program-material-notice {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  border-left: 3px solid var(--accent);
+  line-height: 1.5;
+}
+
+.import-modal {
+  width: min(640px, 100%);
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  outline: none;
+}
+
+.import-head-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.import-head-identity h3 {
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.import-source-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.import-modal-body {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.import-section {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0;
+  min-width: 0;
+}
+
+.import-section legend {
+  padding: 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.import-batch-list,
+.import-check-list {
+  display: grid;
+  gap: 8px;
+}
+
+.import-radio-row,
+.import-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.import-check-row.disabled {
+  opacity: 0.68;
+  cursor: default;
+}
+
+.import-check-row input,
+.import-radio-row input {
+  margin-top: 3px;
+  flex: 0 0 auto;
+}
+
+.import-check-text {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.import-template-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+}
+
+.import-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.import-warning-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff4ec;
+  border: 1px solid #f0c2a2;
+  color: #8a3d0a;
+  font-size: 12.5px;
+}
+
+.import-warning-box ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.import-done-panel {
+  padding: 16px 0 4px;
+}
+
+.import-done-panel h4 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.import-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.cal-pill-material_deadline {
+  background: #eef4ff;
+  color: #2654a8;
+  border-color: #c5d7f5;
+}
+
+@media (max-width: 720px) {
+  .import-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .import-modal {
+    width: 100%;
+    max-height: 88dvh;
+    border-radius: 16px 16px 0 0;
+    padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .import-two-col {
+    grid-template-columns: 1fr;
+  }
+}

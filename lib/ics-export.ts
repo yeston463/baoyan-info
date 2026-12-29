@@ -3,6 +3,7 @@ import { buildCalendarEvents, parseTimeRangeMinutes } from "./workbench";
 
 const EVENT_KIND_CN: Record<string, string> = {
   deadline: "报名截止（自填）",
+  material_deadline: "材料截止（自填）",
   exam: "笔试考核",
   interview: "面试考核",
 };

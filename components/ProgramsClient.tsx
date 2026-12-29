@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useRef, useEffect, useMemo, useState } from "react";
 import { buildProgramSourceKey } from "@/lib/application-match";
 import type { CuratedProgram } from "@/lib/curated-programs";
 import { toBeijingDateKey } from "@/lib/domain";
 import { useFollowedColleges } from "@/lib/followed-store";
+import type { ImportMode } from "@/lib/program-import";
 import { resolveProgramMaterials } from "@/lib/program-materials";
 import {
   computeProgramStatus,
@@ -17,6 +18,7 @@ import {
   type ProgramStatusKey,
 } from "@/lib/program-status";
 import { useUserStore } from "@/lib/user-store";
+import { ProgramImportModal } from "./ProgramImportModal";
 import { SchoolEmblem } from "./SchoolEmblem";
 
 type ViewMode = "card" | "table";
@@ -47,6 +49,11 @@ export function ProgramsClient({
   const [sortMode, setSortMode] = useState<ProgramSortMode>("default");
   const [viewMode, setViewMode] = useState<ViewMode>("card");
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [importDialog, setImportDialog] = useState<{
+    program: CuratedProgram;
+    initialMode?: ImportMode;
+  } | null>(null);
+  const importTriggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     try {
@@ -112,7 +119,16 @@ export function ProgramsClient({
     setStatusFilter("all");
   };
 
-  const handleAddOrView = (p: CuratedProgram) => {
+  const openImportModal = (
+    p: CuratedProgram,
+    triggerEl: HTMLElement | null,
+    initialMode?: ImportMode,
+  ) => {
+    importTriggerRef.current = triggerEl;
+    setImportDialog({ program: p, initialMode });
+  };
+
+  const handleQuickReference = (p: CuratedProgram) => {
     const sourceKey = buildProgramSourceKey(p.id);
     const entryId = `prog-${p.id}`;
     const targetUrl = p.announcementUrl || p.portalUrl || p.officialUrl;
@@ -121,6 +137,7 @@ export function ProgramsClient({
       router.push(`/saved?focus=${encodeURIComponent(existing.id)}`);
       return;
     }
+    const st = computeProgramStatus(p, todayKey);
     const res = addApplication({
       id: entryId,
       institutionId: p.institutionId,
@@ -134,6 +151,11 @@ export function ProgramsClient({
       isTuimianColumn: true,
       batchLabel: p.programType || "预推免",
       sourceKey,
+      sourceProgramId: p.id,
+      sourceProgramTitle: p.announcementTitle || p.title,
+      sourceAnnouncementUrl: p.announcementUrl ?? undefined,
+      sourceVerifiedAt: p.verifiedAt,
+      isReferenceOnly: st.isHistorical ? true : undefined,
       url: targetUrl,
       tierTag: "",
       appStatus: "待关注",
@@ -141,11 +163,16 @@ export function ProgramsClient({
       activityYear: p.activityYear,
       admissionYear: p.admissionYear,
       graduationCohort: p.cohort,
-      note: `${p.announcementTitle || p.title}；官方窗口参考：${p.applyWindowText}`,
+      importedNote: `来源：${p.announcementTitle || p.title}；官方窗口参考：${p.applyWindowText}；核验日期：${p.verifiedAt}`,
+      note: "",
       materials: {},
     });
     if (res.created) {
-      notify(`已加入意向关注：${p.schoolName}（具体截止请核对当年学院通知）`);
+      notify(
+        st.isHistorical
+          ? `已收藏作参考：${p.schoolName}（不产生过期任务或日历事件）`
+          : `已仅收藏为意向：${p.schoolName}`,
+      );
     } else {
       router.push(`/saved?focus=${encodeURIComponent(res.id)}`);
     }
@@ -382,9 +409,23 @@ export function ProgramsClient({
                         <button
                           type="button"
                           className={`follow-btn ${existing ? "active" : ""}`}
-                          onClick={() => handleAddOrView(p)}
+                          onClick={(e) =>
+                            openImportModal(
+                              p,
+                              e.currentTarget,
+                              existing
+                                ? "supplement"
+                                : st.isHistorical
+                                  ? "reference"
+                                  : "apply",
+                            )
+                          }
                         >
-                          {existing ? "✓ 已加入" : "+ 加入"}
+                          {existing
+                            ? "✓ 补充/查看"
+                            : st.isHistorical
+                              ? "收藏作参考"
+                              : "+ 导入申请"}
                         </button>
                         <Link href={`/programs/${p.id}`} className="subtle-link">
                           详情
@@ -533,10 +574,48 @@ export function ProgramsClient({
                     <button
                       type="button"
                       className={`follow-btn ${existing ? "active" : ""}`}
-                      onClick={() => handleAddOrView(p)}
+                      onClick={(e) =>
+                        st.isHistorical && !existing
+                          ? handleQuickReference(p)
+                          : openImportModal(
+                              p,
+                              e.currentTarget,
+                              existing ? "supplement" : "apply",
+                            )
+                      }
                     >
-                      {existing ? "✓ 已加入 · 查看" : "+ 加入申请"}
+                      {existing
+                        ? "✓ 已加入 · 查看"
+                        : st.isHistorical
+                          ? "收藏作参考"
+                          : "+ 导入申请"}
                     </button>
+                    {!existing && (
+                      <button
+                        type="button"
+                        className="subtle-link"
+                        onClick={(e) =>
+                          openImportModal(
+                            p,
+                            e.currentTarget,
+                            st.isHistorical ? "template" : "apply",
+                          )
+                        }
+                      >
+                        {st.isHistorical ? "用作新申请模板" : "预览导入"}
+                      </button>
+                    )}
+                    {existing && (
+                      <button
+                        type="button"
+                        className="subtle-link"
+                        onClick={(e) =>
+                          openImportModal(p, e.currentTarget, "supplement")
+                        }
+                      >
+                        补充/新增批次
+                      </button>
+                    )}
                     <Link href={`/programs/${p.id}`} className="subtle-link">
                       项目详情 →
                     </Link>
@@ -583,6 +662,14 @@ export function ProgramsClient({
             );
           })}
         </div>
+      )}
+      {importDialog && (
+        <ProgramImportModal
+          program={importDialog.program}
+          initialMode={importDialog.initialMode}
+          triggerRef={importTriggerRef}
+          onClose={() => setImportDialog(null)}
+        />
       )}
     </section>
   );

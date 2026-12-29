@@ -27,6 +27,7 @@ type FeedUpdateRow = {
 
 const KIND_LABELS = {
   deadline: "报名截止",
+  material_deadline: "材料截止",
   exam: "笔试",
   interview: "面试",
 } as const;
