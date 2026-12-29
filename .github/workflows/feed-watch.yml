@@ -27,6 +27,15 @@ jobs:
             exit 0
           fi
           alembic upgrade head
+      - name: Sync verified official channels baseline (idempotent upsert)
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            exit 0
+          fi
+          python -m app.seed_official_channels
       - name: Check public announcement titles (no deadline guessing)
         working-directory: backend
         env:

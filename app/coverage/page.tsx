@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildStaticCoverageSummary } from "@/lib/coverage-summary";
+import { CONFIGURED_MONITOR_SCHOOL_COUNT } from "@/lib/updates-query";
 
 export const metadata: Metadata = {
   title: "数据说明与渠道覆盖｜保研信息网",
@@ -18,6 +19,7 @@ export default function CoveragePage() {
   const directCount = stats?.institutionsWithDirectColleges ?? 0;
   const portalOnlyCount = stats?.institutionsSearchIndexOnly ?? 0;
   const milestone60Pct = Math.min(100, Math.round((summary.schoolsWithChannel / 60) * 100));
+  const milestone150Pct = Math.min(100, Math.round((summary.schoolsWithChannel / 150) * 100));
 
   return (
     <section className="page-section">
@@ -78,10 +80,11 @@ export default function CoveragePage() {
           </span>
         </div>
         <p className="subtle-meta" style={{ margin: 0 }}>
-          第一阶段目标 <strong>60 所</strong> 已核验渠道（当前 {summary.schoolsWithChannel} 所，达成 {milestone60Pct}%），后续目标 <strong>150 所</strong>。仅按真实核验来源累计，不做虚填。
+          第一阶段目标 <strong>60 所</strong> 已核验渠道（当前 <strong>{summary.schoolsWithChannel} 所</strong>，进度 {milestone60Pct}%）；第二阶段目标 <strong>150 所</strong>（当前进度 {milestone150Pct}%）。
+          覆盖分层：院校收录 <strong>{total}</strong> 所 ≠ 配置自动公告监测 <strong>{CONFIGURED_MONITOR_SCHOOL_COUNT}</strong> 所 ≠ 已核验报名系统/公众号 <strong>{summary.schoolsWithChannel}</strong> 所。仅按真实核验来源累计，不做虚填。
         </p>
         <div className="kanban-progress-bar" aria-hidden="true">
-          <div className="kanban-progress-fill" style={{ width: `${milestone60Pct}%` }} />
+          <div className="kanban-progress-fill" style={{ width: `${milestone150Pct}%` }} />
         </div>
       </section>
 
