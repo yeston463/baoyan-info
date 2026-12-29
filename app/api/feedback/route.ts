@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminRequestAuthorized } from "@/lib/admin-auth";
 import { getNeonSql, isNeonConfigured } from "@/lib/neon";
 import { checkRateLimit } from "@/lib/redis";
 import {
@@ -126,10 +127,12 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const adminToken = process.env.ADMIN_TOKEN?.trim();
-  const reqToken = request.headers.get("x-admin-token")?.trim();
-  if (!adminToken || reqToken !== adminToken) {
-    return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  const auth = isAdminRequestAuthorized(request);
+  if (!auth.ok) {
+    return NextResponse.json(
+      { error: auth.code, message: auth.message },
+      { status: auth.status },
+    );
   }
   const sql = getNeonSql();
   if (!sql) {

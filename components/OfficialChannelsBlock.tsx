@@ -58,7 +58,11 @@ export function OfficialChannelsBlock({
               <span
                 className={`tag ${item.channelKind === "wechat_mp" ? "tag-status-open" : "tag-accent"}`}
               >
-                {item.channelKind === "wechat_mp" ? "公众号" : "报名系统"}
+                {item.channelKind === "wechat_mp"
+                  ? "公众号"
+                  : item.channelKind === "tuimian_column"
+                    ? "推免专栏"
+                    : "报名系统"}
               </span>
               <strong>{item.label}</strong>
               {item.sourceNote && (

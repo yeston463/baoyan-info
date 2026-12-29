@@ -67,6 +67,16 @@ export async function cacheSetJson(
   }
 }
 
+export async function cacheDeleteKey(key: string): Promise<void> {
+  const redis = getUpstashRedis();
+  if (!redis) return;
+  try {
+    await redis.del(key);
+  } catch {
+    // 缓存清理失败不阻断写操作
+  }
+}
+
 export async function checkRateLimit(
   bucketKey: string,
   limit: number,

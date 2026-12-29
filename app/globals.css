@@ -4757,3 +4757,54 @@ main {
     padding: 2px 3px;
   }
 }
+
+
+/* ===== Batch 3: Admin Console ===== */
+.admin-auth-card {
+  max-width: 520px;
+}
+
+.admin-section-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.admin-diff-box {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-size: 13px;
+}
+
+.admin-diff-box p {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-diff-proposed {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.admin-mini-list {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .admin-diff-grid {
+    grid-template-columns: 1fr;
+  }
+}

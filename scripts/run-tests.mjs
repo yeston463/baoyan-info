@@ -13,6 +13,7 @@ try {
       tscBin,
       "tests/domain.test.ts",
       "tests/workbench.test.ts",
+      "tests/admin-auth.test.ts",
       "--outDir",
       outDir,
       "--module",
@@ -33,6 +34,7 @@ try {
       "--test",
       path.join(outDir, "tests", "domain.test.js"),
       path.join(outDir, "tests", "workbench.test.js"),
+      path.join(outDir, "tests", "admin-auth.test.js"),
     ],
     { stdio: "inherit" },
   );
