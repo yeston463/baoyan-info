@@ -25,6 +25,14 @@ import {
 } from "@/lib/followed-store";
 import { generateIcsCalendar } from "@/lib/ics-export";
 import { readMentorContactsRaw } from "@/lib/mentor-contacts-store";
+import { REQUIREMENT_LEVEL_META } from "@/lib/program-materials";
+import {
+  analyzeSyncConflict,
+  applySyncMerge,
+  detectCatalogDiff,
+  type ProgramCatalogSnapshot,
+  type SyncMergeDecision,
+} from "@/lib/sync-merge";
 import { useUserStore } from "@/lib/user-store";
 import {
   ALLOWED_APP_STATUSES,
@@ -114,7 +122,11 @@ function downloadBlob(content: string, mime: string, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-export function SavedCollegesWorkspace() {
+export function SavedCollegesWorkspace({
+  catalogSnapshots,
+}: {
+  catalogSnapshots?: Record<string, ProgramCatalogSnapshot>;
+}) {
   const searchParams = useSearchParams();
   const focusParam = searchParams.get("focus") ?? "";
   const {
@@ -196,6 +208,7 @@ export function SavedCollegesWorkspace() {
   const [syncBusy, setSyncBusy] = useState(false);
   const [syncUpdatedAt, setSyncUpdatedAt] = useState<string | null>(null);
   const [syncConflict, setSyncConflict] = useState<SyncConflictState | null>(null);
+  const [syncDecisions, setSyncDecisions] = useState<Record<string, SyncMergeDecision>>({});
   const [confirmDeleteCloud, setConfirmDeleteCloud] = useState(false);
 
   // 筛选、多选、弹窗状态
@@ -444,13 +457,14 @@ export function SavedCollegesWorkspace() {
         remoteItems?: FollowedCollegeItem[];
       };
       if (res.status === 409 && payload.error === "VERSION_CONFLICT") {
+        setSyncDecisions({});
         setSyncConflict({
           remoteVersion: payload.remoteVersion ?? 1,
           remoteUpdatedAt: payload.remoteUpdatedAt ?? "",
           remoteItems: Array.isArray(payload.remoteItems) ? payload.remoteItems : [],
           message: payload.message ?? "云端存在更新版本，请选择拉取、合并或强制覆盖。",
         });
-        notify("检测到多端同步版本冲突，请在上方选择处理方式");
+        notify("检测到多端同步版本冲突，请逐条确认处理方式");
         return;
       }
       if (!res.ok) {
@@ -753,6 +767,17 @@ export function SavedCollegesWorkspace() {
               {item.batchLabel && (
                 <span className="tag tag-accent">{item.batchLabel}</span>
               )}
+              {item.isReferenceOnly && (
+                <span className="tag tag-status-ref">参考收藏（不提醒）</span>
+              )}
+              {item.isTemplate && (
+                <span className="tag tag-status-ref">
+                  模板{item.templateSourceYear ? `（源${item.templateSourceYear}级）` : ""}
+                </span>
+              )}
+              {item.sourceProgramId && (
+                <span className="tag">已关联项目库</span>
+              )}
               <span className="tag">{item.campusName}</span>
               {item.tierTag && (
                 <span className={`tag tier-badge tier-badge-${item.tierTag}`}>
@@ -884,6 +909,66 @@ export function SavedCollegesWorkspace() {
 
         {expanded && (
           <div className="tracker-panel">
+            {item.sourceProgramId && (() => {
+              const catDiffs = detectCatalogDiff(item, catalogSnapshots);
+              return (
+                <div className="provenance-panel">
+                  <div className="provenance-row">
+                    <strong>来源回看：</strong>
+                    <Link
+                      href={`/programs/${item.sourceProgramId}`}
+                      className="update-school-link"
+                    >
+                      {item.sourceProgramTitle ?? item.sourceProgramId} →
+                    </Link>
+                    {item.sourceAnnouncementUrl ? (
+                      <a
+                        href={item.sourceAnnouncementUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="subtle-link"
+                      >
+                        官方原文 ↗
+                      </a>
+                    ) : (
+                      <span className="tag tag-status-warn">原文待补</span>
+                    )}
+                    {item.sourceBatchLabel && (
+                      <span className="tag">批次：{item.sourceBatchLabel}</span>
+                    )}
+                    {item.importedAt && (
+                      <span className="subtle-meta nowrap-date">
+                        导入于 {item.importedAt.slice(0, 10)}
+                      </span>
+                    )}
+                    {item.isReferenceOnly && (
+                      <button
+                        type="button"
+                        className="subtle-link"
+                        onClick={() => {
+                          updateTracker(item.id, { isReferenceOnly: undefined });
+                          notify("已转为普通跟踪记录，填入有效日期后将纳入提醒与日历");
+                        }}
+                      >
+                        转为正常跟踪
+                      </button>
+                    )}
+                  </div>
+                  {catDiffs.length > 0 && (
+                    <div className="provenance-diff-alert" role="status">
+                      <strong>项目库有更新（未自动改写你的记录）：</strong>
+                      {catDiffs.join("；")}。如需补充请前往原项目页重新预览。
+                    </div>
+                  )}
+                  {item.importedNote && (
+                    <div className="provenance-imported-note subtle-meta">
+                      <strong>导入备注（只读参考，与私人备注分开）：</strong>
+                      {item.importedNote}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
             <div className="tracker-grid tracker-grid-5">
               <label className="field-block">
                 <span>申请进度</span>
@@ -922,7 +1007,14 @@ export function SavedCollegesWorkspace() {
               </label>
 
               <label className="field-block">
-                <span>报名截止（个人填写）</span>
+                <span>
+                  报名截止
+                  {item.fieldSources?.personalDeadline && (
+                    <em className="field-source-chip">
+                      {item.fieldSources.personalDeadline === "imported" ? "导入" : "手填"}
+                    </em>
+                  )}
+                </span>
                 <input
                   type="date"
                   value={item.personalDeadline ?? ""}
@@ -935,7 +1027,34 @@ export function SavedCollegesWorkspace() {
               </label>
 
               <label className="field-block">
-                <span>笔试日期（个人填写）</span>
+                <span>
+                  材料截止（分开记录）
+                  {item.fieldSources?.materialDeadlineDate && (
+                    <em className="field-source-chip">
+                      {item.fieldSources.materialDeadlineDate === "imported" ? "导入" : "手填"}
+                    </em>
+                  )}
+                </span>
+                <input
+                  type="date"
+                  value={item.materialDeadlineDate ?? ""}
+                  onChange={(event) =>
+                    updateTracker(item.id, {
+                      materialDeadlineDate: event.target.value || undefined,
+                    })
+                  }
+                />
+              </label>
+
+              <label className="field-block">
+                <span>
+                  笔试日期
+                  {item.fieldSources?.examDate && (
+                    <em className="field-source-chip">
+                      {item.fieldSources.examDate === "imported" ? "导入" : "手填"}
+                    </em>
+                  )}
+                </span>
                 <input
                   type="date"
                   value={item.examDate ?? ""}
@@ -948,7 +1067,14 @@ export function SavedCollegesWorkspace() {
               </label>
 
               <label className="field-block">
-                <span>面试日期（用于撞车检测）</span>
+                <span>
+                  面试日期（撞车检测）
+                  {item.fieldSources?.interviewDate && (
+                    <em className="field-source-chip">
+                      {item.fieldSources.interviewDate === "imported" ? "导入" : "手填"}
+                    </em>
+                  )}
+                </span>
                 <input
                   type="date"
                   value={item.interviewDate ?? ""}
@@ -1129,29 +1255,46 @@ export function SavedCollegesWorkspace() {
                   );
                 })}
 
-                {(item.customMaterials ?? []).map((cm) => (
-                  <span
-                    key={cm.id}
-                    className={`material-chip ${cm.done ? "done" : ""}`}
-                  >
-                    <label className="material-check-inner">
-                      <input
-                        type="checkbox"
-                        checked={cm.done}
-                        onChange={() => toggleCustomMaterial(item.id, cm.id)}
-                      />
-                      <span>{cm.label}</span>
-                    </label>
-                    <button
-                      type="button"
-                      className="material-mini-btn"
-                      title="删除自定义材料"
-                      onClick={() => removeCustomMaterial(item.id, cm.id)}
+                {(item.customMaterials ?? []).map((cm) => {
+                  const reqMeta = cm.requirement
+                    ? REQUIREMENT_LEVEL_META[cm.requirement]
+                    : null;
+                  return (
+                    <span
+                      key={cm.id}
+                      className={`material-chip ${cm.done ? "done" : ""} ${cm.skipped ? "skipped" : ""}`}
+                      title={cm.originalText ?? cm.label}
                     >
-                      ×
-                    </button>
-                  </span>
-                ))}
+                      <label className="material-check-inner">
+                        <input
+                          type="checkbox"
+                          disabled={cm.skipped}
+                          checked={!cm.skipped && cm.done}
+                          onChange={() => toggleCustomMaterial(item.id, cm.id)}
+                        />
+                        <span>
+                          {reqMeta && (
+                            <em className="mat-req-inline">{reqMeta.label}</em>
+                          )}
+                          {cm.label}
+                          {cm.source && (
+                            <em className="field-source-chip">
+                              {cm.source === "imported" ? "导入" : "手填"}
+                            </em>
+                          )}
+                        </span>
+                      </label>
+                      <button
+                        type="button"
+                        className="material-mini-btn"
+                        title="删除自定义材料"
+                        onClick={() => removeCustomMaterial(item.id, cm.id)}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  );
+                })}
               </div>
 
               <div className="custom-material-add-row">
@@ -1522,52 +1665,100 @@ export function SavedCollegesWorkspace() {
           </p>
         )}
 
-        {syncConflict && (
-          <div className="sync-conflict-box" role="alert">
-            <div>
-              <strong>⚠ 检测到多端版本冲突</strong>
-              <p>{syncConflict.message}</p>
+        {syncConflict && (() => {
+          const analysis = analyzeSyncConflict(items, syncConflict.remoteItems);
+          return (
+            <div className="sync-conflict-box" role="alert">
+              <div>
+                <strong>⚠ 检测到多端版本冲突（需逐条确认）</strong>
+                <p>{syncConflict.message}</p>
+                <p className="subtle-meta" style={{ margin: "4px 0 8px" }}>
+                  仅本机新增 {analysis.onlyLocal.length} 项 · 仅云端新增{" "}
+                  {analysis.onlyRemote.length} 项 · 字段冲突{" "}
+                  <strong>{analysis.conflicts.length}</strong> 项
+                </p>
+              </div>
+              {analysis.conflicts.length > 0 && (
+                <ul className="sync-conflict-list">
+                  {analysis.conflicts.map((cf) => {
+                    const pick = syncDecisions[cf.id] ?? "local";
+                    return (
+                      <li key={cf.id} className="sync-conflict-item">
+                        <div>
+                          <strong>{cf.label}</strong>
+                          <div className="subtle-meta">
+                            冲突字段：{cf.changedFields.join("、") || "记录内容"}
+                          </div>
+                        </div>
+                        <div className="pill-filter-row">
+                          <button
+                            type="button"
+                            className={`pill-btn ${pick === "local" ? "active" : ""}`}
+                            onClick={() =>
+                              setSyncDecisions((prev) => ({ ...prev, [cf.id]: "local" }))
+                            }
+                          >
+                            保留本机
+                          </button>
+                          <button
+                            type="button"
+                            className={`pill-btn ${pick === "remote" ? "active" : ""}`}
+                            onClick={() =>
+                              setSyncDecisions((prev) => ({ ...prev, [cf.id]: "remote" }))
+                            }
+                          >
+                            采用云端
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <div className="sync-bar-controls">
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={() => {
+                    const merged = applySyncMerge(analysis, syncDecisions);
+                    replaceItems(merged);
+                    setSyncVersion(syncConflict.remoteVersion);
+                    setSyncConflict(null);
+                    setSyncDecisions({});
+                    notify(
+                      `已完成冲突合并（共 ${merged.length} 项），版本对齐至 v${syncConflict.remoteVersion}`,
+                    );
+                  }}
+                >
+                  应用逐条合并结果
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => {
+                    replaceItems(syncConflict.remoteItems);
+                    setSyncVersion(syncConflict.remoteVersion);
+                    setSyncConflict(null);
+                    setSyncDecisions({});
+                    notify(
+                      `已拉取云端 v${syncConflict.remoteVersion} 覆盖本地（${syncConflict.remoteItems.length} 项）`,
+                    );
+                  }}
+                >
+                  全部用云端覆盖
+                </button>
+                <button
+                  type="button"
+                  className="danger-btn outline"
+                  disabled={syncBusy}
+                  onClick={() => void pushToCloud({ force: true })}
+                >
+                  强制上传覆盖云端
+                </button>
+              </div>
             </div>
-            <div className="sync-bar-controls">
-              <button
-                type="button"
-                className="primary-button"
-                onClick={() => {
-                  replaceItems(syncConflict.remoteItems);
-                  setSyncVersion(syncConflict.remoteVersion);
-                  setSyncConflict(null);
-                  notify(
-                    `已拉取云端 v${syncConflict.remoteVersion} 覆盖本地（${syncConflict.remoteItems.length} 项）`,
-                  );
-                }}
-              >
-                拉取云端覆盖本地
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => {
-                  const res = importItems(syncConflict.remoteItems);
-                  setSyncVersion(syncConflict.remoteVersion);
-                  setSyncConflict(null);
-                  notify(
-                    `已合并云端新增 ${res.added} 项，版本对齐至 v${syncConflict.remoteVersion}，可再次上传`,
-                  );
-                }}
-              >
-                合并双方不重复项
-              </button>
-              <button
-                type="button"
-                className="danger-btn outline"
-                disabled={syncBusy}
-                onClick={() => void pushToCloud({ force: true })}
-              >
-                强制上传覆盖云端
-              </button>
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </section>
       )}
 

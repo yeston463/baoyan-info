@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SavedCollegesWorkspace } from "@/components/SavedCollegesWorkspace";
+import { loadCuratedPrograms } from "@/lib/curated-programs";
+import { toCatalogSnapshots } from "@/lib/sync-merge";
 
 export const metadata: Metadata = {
   title: "我的申请｜保研信息网",
@@ -8,9 +10,11 @@ export const metadata: Metadata = {
 };
 
 export default function SavedPage() {
+  const { programs } = loadCuratedPrograms();
+  const catalogSnapshots = toCatalogSnapshots(programs);
   return (
     <Suspense fallback={<div className="page-section"><p className="subtle-meta">加载申请工作台…</p></div>}>
-      <SavedCollegesWorkspace />
+      <SavedCollegesWorkspace catalogSnapshots={catalogSnapshots} />
     </Suspense>
   );
 }
