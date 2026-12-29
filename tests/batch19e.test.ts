@@ -270,12 +270,18 @@ test("B19E-4: enhanced detectCatalogDiffDetails compares all 9 snapshot dimensio
   assert.equal(sanitized[0].note, "不可被改写");
 });
 
-test("B19E-5: CSS keeps 360px bottom sheet specificity, 3x2 tracker grid, sticky modal actions & hero title sizing", () => {
+test("B19E-5: CSS keeps 360px bottom sheet specificity, z-index above mobile nav, 3x2 tracker grid, sticky modal actions & hero title sizing", () => {
   const css = fs.readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8");
   assert.ok(css.includes(".modal-backdrop.modal-center.import-modal-backdrop"));
   assert.ok(css.includes(".tracker-grid-6"));
   assert.ok(css.includes("position: sticky;"));
   assert.ok(css.includes(".program-detail-page .school-detail-hero-text h1"));
+  const navMatch = css.match(/\.mobile-bottom-nav\s*\{[^}]*z-index:\s*(\d+)/);
+  const modalMatch = css.match(/\.modal-backdrop\s*\{[^}]*z-index:\s*(\d+)/);
+  const toastMatch = css.match(/\.toast-banner\s*\{[^}]*z-index:\s*(\d+)/);
+  assert.ok(navMatch && modalMatch && toastMatch);
+  assert.ok(Number(modalMatch[1]) > Number(navMatch[1]));
+  assert.ok(Number(toastMatch[1]) > Number(modalMatch[1]));
 });
 
 test("B19E-6: isolated two-session sync simulation handles 409, auto-merge, and mid-merge 409 retry without data loss", () => {

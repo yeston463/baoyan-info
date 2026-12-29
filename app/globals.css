@@ -1317,7 +1317,7 @@ main {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 120;
   display: flex;
   justify-content: flex-end;
   background: rgba(14, 48, 42, 0.36);
@@ -2668,7 +2668,7 @@ main {
   position: fixed;
   left: 50%;
   bottom: 24px;
-  z-index: 60;
+  z-index: 150;
   transform: translateX(-50%);
   max-width: min(92vw, 480px);
   padding: 10px 18px;
@@ -3804,7 +3804,7 @@ main {
 
 /* Feedback modal */
 .feedback-backdrop {
-  z-index: 90;
+  z-index: 130;
   align-items: center;
   justify-content: center;
   padding: 16px;
@@ -6724,6 +6724,7 @@ main {
 
 @media (max-width: 720px) {
   .modal-backdrop.modal-center.import-modal-backdrop {
+    z-index: 130;
     align-items: flex-end;
     justify-content: center;
     padding: 0;
