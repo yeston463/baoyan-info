@@ -392,7 +392,7 @@ export function UpdatesFeedClient() {
           </button>
         ) : (
           <Link href="/programs" className="secondary-button compact-btn">
-            精选项目 (14) →
+            招生项目库 →
           </Link>
         )}
       </div>

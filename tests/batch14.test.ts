@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildProgramSourceKey, loadCuratedPrograms } from "../lib/curated-programs";
 
-test("B14-1: curated-programs.json holds >=12 real verified programs with announcement URLs and honest unknowns", () => {
+test("B14-1: curated-programs.json holds >=30 real verified programs with announcement URLs and honest unknowns", () => {
   const { programs, updatedAt, pilotScope } = loadCuratedPrograms();
-  assert.ok(programs.length >= 12, `expected >=12 programs, got ${programs.length}`);
+  assert.ok(programs.length >= 30, `expected >=30 programs, got ${programs.length}`);
   assert.ok(updatedAt.length >= 10);
   assert.ok(pilotScope.includes("试点"));
 
@@ -21,11 +21,11 @@ test("B14-1: curated-programs.json holds >=12 real verified programs with announ
 
     assert.match(p.institutionId, /^\d{3}$/);
     assert.ok(p.level === "school" || p.level === "college");
-    assert.match(p.officialUrl, /^https?:\/\/.+\.(edu|ac)\.cn/);
+    assert.match(p.officialUrl, /^https?:\/\/.+\.(edu|ac|cas)\.cn/);
     if (p.announcementUrl) {
       assert.match(
         p.announcementUrl,
-        /^https?:\/\/.+\.(edu|ac)\.cn/,
+        /^https?:\/\/.+\.(edu|ac|cas)\.cn/,
         `invalid announcementUrl on ${p.id}`,
       );
       assert.equal(
@@ -40,7 +40,7 @@ test("B14-1: curated-programs.json holds >=12 real verified programs with announ
       assert.match(p.publishedAt, /^\d{4}-\d{2}-\d{2}$/, `invalid publishedAt on ${p.id}`);
     }
     if (p.portalUrl) {
-      assert.match(p.portalUrl, /^https?:\/\/.+\.(edu|ac)\.cn/);
+      assert.match(p.portalUrl, /^https?:\/\/.+\.(edu|ac|cas)\.cn/);
     }
     assert.ok(p.applyWindowText.length > 0);
     assert.ok(p.englishRequirement.length > 0);
@@ -49,5 +49,5 @@ test("B14-1: curated-programs.json holds >=12 real verified programs with announ
     assert.ok(p.materials.length >= 1);
     assert.match(p.verifiedAt, /^\d{4}-\d{2}-\d{2}$/);
   }
-  assert.ok(directNoticeCount >= 12, `expected >=12 direct announcement URLs, got ${directNoticeCount}`);
+  assert.ok(directNoticeCount >= 30, `expected >=30 direct announcement URLs, got ${directNoticeCount}`);
 });

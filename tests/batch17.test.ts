@@ -149,14 +149,29 @@ test("B17-2: filterPrograms and sortPrograms handle multi-facet filters and null
 
 test("B17-3: real curated catalog hydrates province/city, serves detail lookup, and never fabricates open status", () => {
   const { programs } = loadCuratedPrograms();
-  assert.ok(programs.length >= 14);
+  assert.ok(programs.length >= 30);
+  const byId = new Map(programs.map((p) => [p.id, p]));
+  let collegeCount = 0;
+  const seenAnnouncement = new Set<string>();
+
   for (const p of programs) {
     assert.ok((p.province ?? "").length > 0, `missing hydrated province on ${p.id}`);
     const st = computeProgramStatus(p, "2026-12-29");
     assert.notEqual(st.key, "open", `pilot 2027 program ${p.id} must not be marked open`);
     assert.notEqual(st.key, "closing_soon", `pilot 2027 program ${p.id} must not be marked closing_soon`);
+    if (p.announcementUrl) {
+      assert.equal(seenAnnouncement.has(p.announcementUrl), false, `duplicate announcementUrl ${p.announcementUrl}`);
+      seenAnnouncement.add(p.announcementUrl);
+    }
+    if (p.level === "college") {
+      collegeCount += 1;
+      assert.ok(p.schoolReferenceId, `college program ${p.id} must link to schoolReferenceId`);
+      assert.equal(byId.get(p.schoolReferenceId)?.level, "school", `invalid schoolReferenceId on ${p.id}`);
+    }
   }
+  assert.ok(collegeCount >= 18, `expected >=18 college-level programs, got ${collegeCount}`);
   const thu = loadCuratedProgramById("prog-003-2027-tm");
   assert.equal(thu?.program.schoolName, "清华大学");
+  assert.ok((thu?.siblings.length ?? 0) >= 2, "THU school program should link sibling CS/EE programs");
   assert.equal(loadCuratedProgramById("non-existent-id"), null);
 });

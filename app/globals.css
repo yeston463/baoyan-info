@@ -6190,6 +6190,7 @@ main {
 .programs-toolbar-v2 {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 10px;
 }
 
@@ -6197,6 +6198,7 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  width: 100%;
   gap: 10px;
 }
 

@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-29",
-  "pilotScope": "精选试点：14 所头部高校与国科大 2027 年入学季（2026 年开展）校级接收推免生官方信息汇总；其中 12 所附校级公告/PDF 原文直链、1 所为官方推免专栏（SPA）、1 所待补直链，各二级学院截止时间与细则请以官网原文为准。",
+  "pilotScope": "精选试点：覆盖 14 所头部高校与国科大 2027 年入学季（2026 年开展）共 33 项结构化招生信息（15 项校级/专项 + 18 项二级学院与中科院研究所）；其中未在原文明确的字段统一标「未明确」，往期截止仅供下届参考，绝不虚标「正在报名」。",
   "programs": [
     {
       "id": "prog-003-2027-tm",
@@ -10,8 +10,14 @@
       "level": "school",
       "title": "清华大学 2027 年接收优秀应届本科毕业生免试攻读研究生（直硕/直博）",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["全校接收推免各专业（具体见各院系目录）"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "全校接收推免各专业（具体见各院系目录）"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -44,8 +50,14 @@
       "level": "school",
       "title": "北京大学 2027 年接收推荐免试研究生办法（校本部）",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["校本部各招生院系接收推免专业"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "校本部各招生院系接收推免专业"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -78,8 +90,14 @@
       "level": "school",
       "title": "中国人民大学 2027 年接收优秀应届本科毕业生免试攻读研究生",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["法学、信息、财金、国关、新闻、心理等各院系（详见各院系通知）"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "法学、信息、财金、国关、新闻、心理等各院系（详见各院系通知）"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -111,8 +129,14 @@
       "level": "school",
       "title": "浙江大学 2027 年接收外校推荐免试研究生工作安排",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["全校各院系（含直博与硕士）"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "全校各院系（含直博与硕士）"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -143,8 +167,14 @@
       "level": "school",
       "title": "上海交通大学 2027 年招收优秀应届本科毕业生免试攻读研究生（含直博）",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["各学院全日制学术学位/专业学位/直博"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "各学院全日制学术学位/专业学位/直博"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -176,8 +206,14 @@
       "level": "school",
       "title": "复旦大学 2027 级接收推荐免试研究生（含预推免与直博）",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["各院系硕士、直博及集成电路/国优计划等专项"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "各院系硕士、直博及集成电路/国优计划等专项"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -210,8 +246,14 @@
       "level": "school",
       "title": "南京大学 2027 年接收推荐免试研究生预报名",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["全校各院系（含工程硕博士、国优计划、集成电路专项）"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "全校各院系（含工程硕博士、国优计划、集成电路专项）"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -244,8 +286,14 @@
       "level": "school",
       "title": "中国科学技术大学 2027 年接收推荐免试研究生（含硕士与直博）",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["理、工、信息、纳米等多学科（以各院系目录为准）"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "理、工、信息、纳米等多学科（以各院系目录为准）"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -276,8 +324,14 @@
       "level": "school",
       "title": "武汉大学 2027 年接收推荐免试研究生预报名",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["校内各二级培养单位接收推免专业（一般限报1个志愿）"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "校内各二级培养单位接收推免专业（一般限报1个志愿）"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -308,8 +362,14 @@
       "level": "school",
       "title": "华中科技大学 2027 年接收推荐免试研究生（含直博生）预报名",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["全校各招生院系接收推免专业"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "全校各招生院系接收推免专业"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -342,8 +402,14 @@
       "level": "school",
       "title": "中山大学 2027 年接收推荐免试研究生（含直博）预报名",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["全校各院系（医学类须符合授医学学位等本科专业限制）"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "全校各院系（医学类须符合授医学学位等本科专业限制）"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -376,8 +442,14 @@
       "level": "school",
       "title": "西安交通大学 2027 年推荐免试研究生招生章程",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["拟收推免硕士约 3500 人、直博约 750 人（学术学位多按硕博贯通培养）"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "拟收推免硕士约 3500 人、直博约 750 人（学术学位多按硕博贯通培养）"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -408,8 +480,14 @@
       "level": "school",
       "title": "哈尔滨工业大学 2027 年接收推免生（含直博）信息采集预报名",
       "programType": "预推免/推免",
-      "tags": ["985", "211", "双一流"],
-      "majors": ["全校各学部/学院（每名考生可填报2个志愿）"],
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "全校各学部/学院（每名考生可填报2个志愿）"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -440,8 +518,13 @@
       "level": "school",
       "title": "中国科学院大学 2027 年接收推荐免试研究生（招生代码 14430）",
       "programType": "预推免/推免",
-      "tags": ["双一流", "科研院所"],
-      "majors": ["除 MBA/MPA/MEM 部分方向外绝大多数硕士及直博专业"],
+      "tags": [
+        "双一流",
+        "科研院所"
+      ],
+      "majors": [
+        "除 MBA/MPA/MEM 部分方向外绝大多数硕士及直博专业"
+      ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
@@ -465,6 +548,763 @@
       "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
       "verifiedAt": "2026-12-29",
       "sourceNote": "摘自国科大招生信息网 2026-09-20 章程原文及官方推免申请系统；不同研究所截止与材料要求差异较大。"
+    },
+    {
+      "id": "prog-003-2027-cs",
+      "institutionId": "003",
+      "schoolName": "清华大学",
+      "collegeUnitId": "18dcc640bc7b42e381ff5e577aa88cee",
+      "collegeName": "计算机科学与技术系",
+      "level": "college",
+      "schoolReferenceId": "prog-003-2027-tm",
+      "title": "清华大学计算机科学与技术系 2027 年硕士推免生考核及录取办法",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "计算机科学与技术相关硕士方向（详看通知附件 PDF）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "遵循校级 2026-07-01 至 07-28 15:00 窗口（细则见附件）",
+      "applyEndDate": "2026-07-28",
+      "englishRequirement": "未明确（详见官方办法附件 PDF 及校级要求）",
+      "rankingRequirement": "未明确（需获所在高校教育部推免资格）",
+      "assessmentMode": "未明确（考核与权重详见官方办法附件 PDF）",
+      "materials": [
+        "以官方办法附件 PDF 及清华大学研招系统要求为准"
+      ],
+      "officialUrl": "https://yz.tsinghua.edu.cn/",
+      "announcementUrl": "https://www.cs.tsinghua.edu.cn/info/1048/7259.htm",
+      "announcementTitle": "清华大学计算机科学与技术系2027年硕士推免生考核及录取办法",
+      "publishedAt": "2026-08-27",
+      "portalUrl": "https://yzbm.tsinghua.edu.cn/",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自清华大学计算机系官网 2026-08-27 正文页（细则全文置于页面附件 PDF）。"
+    },
+    {
+      "id": "prog-003-2027-ee",
+      "institutionId": "003",
+      "schoolName": "清华大学",
+      "collegeUnitId": "c550718ac6dd4adbbd4e7d3024f6833e",
+      "collegeName": "电子工程系",
+      "level": "college",
+      "schoolReferenceId": "prog-003-2027-tm",
+      "title": "清华大学电子工程系 2027 年硕士推免生考核及录取办法",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "电子工程系接收硕士推免相关方向（详看附件 PDF）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "遵循校级 2026-07-01 至 07-28 15:00 窗口（细则见附件）",
+      "applyEndDate": "2026-07-28",
+      "englishRequirement": "未明确（详见官方办法附件 PDF）",
+      "rankingRequirement": "未明确（详见官方办法附件 PDF）",
+      "assessmentMode": "未明确（详见官方办法附件 PDF）",
+      "materials": [
+        "以官方办法附件 PDF 及清华大学研招系统要求为准"
+      ],
+      "officialUrl": "https://yz.tsinghua.edu.cn/",
+      "announcementUrl": "https://www.ee.tsinghua.edu.cn/info/1078/5323.htm",
+      "announcementTitle": "清华大学电子工程系2027年硕士推免生考核及录取办法",
+      "publishedAt": "2026-08-26",
+      "portalUrl": "https://yzbm.tsinghua.edu.cn/",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自清华大学电子工程系官网 2026-08-26 通知页，正文提供完整 PDF 附件下载。"
+    },
+    {
+      "id": "prog-002-2027-eng",
+      "institutionId": "002",
+      "schoolName": "中国人民大学",
+      "collegeUnitId": null,
+      "collegeName": "工程硕博士培养改革专项（信息/高瓴AI等）",
+      "level": "school",
+      "schoolReferenceId": "prog-002-2027-tm",
+      "title": "中国人民大学 2027 年工程硕博士培养改革专项推免招生",
+      "programType": "专项/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "085400 电子信息（人工智能与大数据，校企联培：智谱/北汽等）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": "2026-09-04",
+      "applyWindowText": "2026-09-04 至 2026-09-10（参见通知正文与校级办法）",
+      "applyEndDate": "2026-09-10",
+      "englishRequirement": "要求较高外语水平（总通知未列出单一分数线）",
+      "rankingRequirement": "专业排名和综合素质排名均名列前茅",
+      "assessmentMode": "校企导师组联合培养考核（详见各参与学院通知）",
+      "materials": [
+        "前6学期本科学业成绩单原件（含学业排名证明）",
+        "身份证与学生证",
+        "外语水平与科研成果证明"
+      ],
+      "officialUrl": "https://pgs.ruc.edu.cn/",
+      "announcementUrl": "https://pgs.ruc.edu.cn/info/1053/3621.htm",
+      "announcementTitle": "中国人民大学2027年工程硕博士培养改革专项推免研究生招生报名通知",
+      "publishedAt": "2026-09-03",
+      "portalUrl": "http://yjsfs.ruc.edu.cn/tp/zs/login/toLogin/tm",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自人大研招网 2026-09-03 专项通知原文（涉及信息学院 8 人及高瓴人工智能学院等合作企业方向）。"
+    },
+    {
+      "id": "prog-041-2027-math",
+      "institutionId": "041",
+      "schoolName": "复旦大学",
+      "collegeUnitId": "a8e885cb17b846368e679e3308bb1736",
+      "collegeName": "数学科学学院",
+      "level": "college",
+      "schoolReferenceId": "prog-041-2027-tm",
+      "title": "复旦大学数学科学学院 2027 年部分专业接收推免研究生报名通知",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "数学科学学院部分接收推免专业（以原文为准）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "2026-09-25 发布补充/部分专业报名通知（以原文为准）",
+      "applyEndDate": null,
+      "englishRequirement": "未明确（参见复旦校级报名通知及学院原文）",
+      "rankingRequirement": "未明确（需获所在高校推免资格）",
+      "assessmentMode": "未明确（以原文及学院复试通知为准）",
+      "materials": [
+        "以复旦大学研究生报考服务系统及数学科学学院原文要求为准"
+      ],
+      "officialUrl": "https://gsao.fudan.edu.cn/",
+      "announcementUrl": "https://math.fudan.edu.cn/17/eb/c30286a792555/page.htm",
+      "announcementTitle": "复旦大学数学科学学院2027年部分专业接收推免研究生报名通知",
+      "publishedAt": "2026-09-25",
+      "portalUrl": null,
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自复旦大学数学科学学院官网 2026-09-25 通知（HTTP 200；校级常规期为 7–8 月，此为 9 月部分专业补充接收）。"
+    },
+    {
+      "id": "prog-043-2027-ene",
+      "institutionId": "043",
+      "schoolName": "上海交通大学",
+      "collegeUnitId": "703fa625ca66429c95c82c16d014ac5b",
+      "collegeName": "能源前沿学院",
+      "level": "college",
+      "schoolReferenceId": "prog-043-2027-tm",
+      "title": "上海交通大学能源前沿学院 2027 年招收推免生综合考核实施细则",
+      "programType": "直博/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "070300 化学（直博）、081700 化学工程与技术（直博）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "2026-09-15 发布实施细则（具体截止以原文为准）",
+      "applyEndDate": null,
+      "englishRequirement": "CET-6 ≥ 425 或 TOEFL ≥ 90 或 IELTS ≥ 6.0",
+      "rankingRequirement": "未明确（需获所在高校教育部推免资格）",
+      "assessmentMode": "学院综合考核（具体权重见原文）",
+      "materials": [
+        "身份证与学生证",
+        "外语水平证明",
+        "成绩单及学院细则要求材料"
+      ],
+      "officialUrl": "https://yzb.sjtu.edu.cn/",
+      "announcementUrl": "https://yzb.sjtu.edu.cn/post/3777",
+      "announcementTitle": "2027年能源前沿学院招收推免生综合考核实施细则",
+      "publishedAt": "2026-09-15",
+      "portalUrl": null,
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自上海交通大学研招网 2026-09-15 发布的能源前沿学院实施细则原文（post/3777）。"
+    },
+    {
+      "id": "prog-051-2027-cs",
+      "institutionId": "051",
+      "schoolName": "南京大学",
+      "collegeUnitId": "b68d068f916f4b7f9427cbeaca531efa",
+      "collegeName": "计算机学院",
+      "level": "college",
+      "schoolReferenceId": "prog-051-2027-tm",
+      "title": "南京大学计算机学院 2027 年接收推荐免试研究生工作实施细则",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "计算机学院接收推荐免试硕士/直博相关专业（详见原文）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "2026-09-08 发布实施细则（遵循南大预报名系统规定）",
+      "applyEndDate": null,
+      "englishRequirement": "未明确（详见学院实施细则原文）",
+      "rankingRequirement": "未明确（需获所在高校推免资格）",
+      "assessmentMode": "未明确（详见学院实施细则原文）",
+      "materials": [
+        "南京大学推免申请表（盖章）",
+        "成绩单及外语证明",
+        "学院细则规定其他材料"
+      ],
+      "officialUrl": "https://yzb.nju.edu.cn/",
+      "announcementUrl": "https://cs.nju.edu.cn/dd/ea/c1702a843242/page.htm",
+      "announcementTitle": "南京大学计算机学院2027年接收推荐免试研究生工作实施细则",
+      "publishedAt": "2026-09-08",
+      "portalUrl": "https://gs.nju.edu.cn/geapp/sys/yjsbmxsd/entrance.do",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自南京大学计算机学院官网 2026-09-08 公告（HTTP 200）；未在南大预报名系统提交者视为无效申请。"
+    },
+    {
+      "id": "prog-051-2027-se",
+      "institutionId": "051",
+      "schoolName": "南京大学",
+      "collegeUnitId": "85260541767940578ca2824c791721f4",
+      "collegeName": "软件学院",
+      "level": "college",
+      "schoolReferenceId": "prog-051-2027-tm",
+      "title": "南京大学软件学院 2027 年接收推荐免试研究生预报名通知",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "软件学院接收推荐免试硕士/直博相关专业（详见原文）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": "2026-08-03",
+      "applyWindowText": "2026-08-03 发布预报名通知（以南大预报名系统截止时间为准）",
+      "applyEndDate": null,
+      "englishRequirement": "未明确（详见软件学院通知原文）",
+      "rankingRequirement": "未明确（需获所在高校推免资格）",
+      "assessmentMode": "未明确（详见软件学院后续考核细则）",
+      "materials": [
+        "南京大学推免申请表",
+        "成绩单及外语证明",
+        "科研成果或获奖证明"
+      ],
+      "officialUrl": "https://yzb.nju.edu.cn/",
+      "announcementUrl": "https://software.nju.edu.cn/tzgg/20260803/i406944.html",
+      "announcementTitle": "南京大学软件学院2027年接收推荐免试研究生预报名通知",
+      "publishedAt": "2026-08-03",
+      "portalUrl": "https://gs.nju.edu.cn/geapp/sys/yjsbmxsd/entrance.do",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自南京大学软件学院官网 2026-08-03 通知（HTTP 200）；参加暑校者仍须在预报名系统提交申请。"
+    },
+    {
+      "id": "prog-062-2027-math",
+      "institutionId": "062",
+      "schoolName": "浙江大学",
+      "collegeUnitId": "a6b5401ea5b0d025156d3262134a72ae",
+      "collegeName": "数学科学学院",
+      "level": "college",
+      "schoolReferenceId": "prog-062-2027-tm",
+      "title": "浙江大学数学科学学院 2027 年招收推免生综合考核实施细则",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "数学科学学院接收推免硕士/直博专业（详见原文）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "2026-09-10 发布综合考核细则（校级窗口 08-10 至 09-10）",
+      "applyEndDate": "2026-09-10",
+      "englishRequirement": "未明确（详见学院实施细则原文）",
+      "rankingRequirement": "未明确（须提交盖章排名证明）",
+      "assessmentMode": "学院综合考核（详见原文）",
+      "materials": [
+        "本科成绩单与排名证明",
+        "外语水平证明",
+        "个人陈述及学术成果材料"
+      ],
+      "officialUrl": "https://yjsy.zju.edu.cn/zs",
+      "announcementUrl": "http://www.math.zju.edu.cn/2026/0910/c38123a3201126/page.htm",
+      "announcementTitle": "2027年数学科学学院招收推免生综合考核实施细则",
+      "publishedAt": "2026-09-10",
+      "portalUrl": "https://yjsy.zju.edu.cn/grsinfo/zs/user/login",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自浙江大学数学科学学院官网 2026-09-10 通知（HTTP 200）。"
+    },
+    {
+      "id": "prog-073-2027-cs",
+      "institutionId": "073",
+      "schoolName": "武汉大学",
+      "collegeUnitId": "e371b029435449cfaba5290a238f5d1a",
+      "collegeName": "计算机学院",
+      "level": "college",
+      "schoolReferenceId": "prog-073-2027-tm",
+      "title": "武汉大学计算机学院 2027 年接收推免研究生工作实施细则",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "计算机学院接收推荐免试硕士/直博专业（详见原文）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "2026-09-18 发布实施细则（遵循武大预报名及国家系统要求）",
+      "applyEndDate": null,
+      "englishRequirement": "未明确（详见学院实施细则原文）",
+      "rankingRequirement": "未明确（需提交盖章总评排名证明）",
+      "assessmentMode": "未明确（详见学院实施细则原文）",
+      "materials": [
+        "身份证与学生证",
+        "本科成绩单及排名证明",
+        "外语证明及科研成果"
+      ],
+      "officialUrl": "https://yz.whu.edu.cn/",
+      "announcementUrl": "https://cs.whu.edu.cn/info/1071/66091.htm",
+      "announcementTitle": "计算机学院2027年接收优秀应届本科毕业生免试攻读研究生工作实施细则",
+      "publishedAt": "2026-09-18",
+      "portalUrl": "https://ehall.whu.edu.cn/gsapp/sys/wdyjsbm/entrance.do",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自武汉大学计算机学院官网 2026-09-18 实施细则（HTTP 200）。"
+    },
+    {
+      "id": "prog-073-2027-sim",
+      "institutionId": "073",
+      "schoolName": "武汉大学",
+      "collegeUnitId": "b0c1cf89acb447ad888b40ab6e352d90",
+      "collegeName": "信息管理学院",
+      "level": "college",
+      "schoolReferenceId": "prog-073-2027-tm",
+      "title": "武汉大学信息管理学院 2027 年接收推免研究生工作实施细则",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "拟收约95人：055300 出版(8)、120100 管科(5)、1201Z1 电商(9)、120501 图书馆学(9)、120502 情报学(13)、120503 档案学(7)、1205Z1 出版发行学(5)、1205Z2 数据资源管理(13)、1205Z3 保密管理(4)、125500 图书情报(22)"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "2026-09-18 发布实施细则（预报名多在 9 月初截止）",
+      "applyEndDate": null,
+      "englishRequirement": "未明确（详见学院原文及复试要求）",
+      "rankingRequirement": "不设置校内外比例限额（具体门槛见原文）",
+      "assessmentMode": "学院综合复试（具体形式见原文）",
+      "materials": [
+        "成绩单及专业排名证明",
+        "推免资格证明",
+        "外语水平证书",
+        "获奖与科研成果"
+      ],
+      "officialUrl": "https://yz.whu.edu.cn/",
+      "announcementUrl": "https://sim.whu.edu.cn/info/6011/115812.htm",
+      "announcementTitle": "信息管理学院2027年接收优秀应届本科毕业生免试攻读研究生工作实施细则",
+      "publishedAt": "2026-09-18",
+      "portalUrl": "https://ehall.whu.edu.cn/gsapp/sys/wdyjsbm/entrance.do",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自武汉大学信息管理学院官网 2026-09-18 实施细则（HTTP 200），参考计划约 95 人。"
+    },
+    {
+      "id": "prog-101-2027-cs",
+      "institutionId": "101",
+      "schoolName": "西安交通大学",
+      "collegeUnitId": "20dfbe6e467641dda6cc0f1106187562",
+      "collegeName": "电信学部—计算机科学与技术学院",
+      "level": "college",
+      "schoolReferenceId": "prog-101-2027-tm",
+      "title": "西安交通大学计算机学院 2027 年招收推荐免试研究生工作实施细则",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "计算机科学与技术学院接收推免硕士/直博专业（见校级目录）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": "2026-09-04",
+      "applyWindowText": "2026-09-04 至 2026-09-14（校内推免服务系统）",
+      "applyEndDate": "2026-09-14",
+      "englishRequirement": "需提交英语四、六级等外语证明（未划单一硬线）",
+      "rankingRequirement": "需提交教务处盖章成绩排名证明",
+      "assessmentMode": "材料审核 + 学院复试（须经国家推免系统确认）",
+      "materials": [
+        "在校历年成绩单及成绩排名证明（盖章）",
+        "外语证明",
+        "论文/获奖/社会实践评价"
+      ],
+      "officialUrl": "https://yz.xjtu.edu.cn/",
+      "announcementUrl": "http://www.cs.xjtu.edu.cn/info/1233/3989.htm",
+      "announcementTitle": "2027年招收推荐免试研究生工作实施细则",
+      "publishedAt": "2026-09-04",
+      "portalUrl": "https://yzbm.xjtu.edu.cn/",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自西安交通大学计算机学院官网 2026-09-04 实施细则（HTTP 200）。"
+    },
+    {
+      "id": "prog-101-2027-ai",
+      "institutionId": "101",
+      "schoolName": "西安交通大学",
+      "collegeUnitId": "0183864b39974d3885a5a7d5dd23ed2c",
+      "collegeName": "人工智能学院",
+      "level": "college",
+      "schoolReferenceId": "prog-101-2027-tm",
+      "title": "西安交通大学人工智能学院 2027 年招收推荐免试研究生工作实施细则",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "学硕、专硕及直博（含工程硕博士专项等）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": "2026-09-05",
+      "applyWindowText": "即日起至 2026-09-14 23:59（09-11 至 09-14 综合素质测试）",
+      "applyEndDate": "2026-09-14",
+      "englishRequirement": "需上传英语水平成绩证明（未划单一分数线）",
+      "rankingRequirement": "需上传成绩排名证明（无统一硬线）",
+      "assessmentMode": "分批复试（复试及预录取通知发出 4 小时内确认）",
+      "materials": [
+        "学习成绩单（盖章）",
+        "英语水平成绩证明",
+        "成绩排名证明",
+        "论文/获奖证明"
+      ],
+      "officialUrl": "https://yz.xjtu.edu.cn/",
+      "announcementUrl": "https://iair.xjtu.edu.cn/info/1028/4338.htm",
+      "announcementTitle": "人工智能与机器人研究所暨人工智能学院2027年招收推荐免试研究生工作实施细则",
+      "publishedAt": "2026-09-05",
+      "portalUrl": "https://yzbm.xjtu.edu.cn/",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自西安交通大学人工智能学院官网 2026-09-05 实施细则（HTTP 200）。"
+    },
+    {
+      "id": "prog-101-2027-se",
+      "institutionId": "101",
+      "schoolName": "西安交通大学",
+      "collegeUnitId": "8808541467c947e597ee1e657cdbb1f2",
+      "collegeName": "电信学部—软件学院",
+      "level": "college",
+      "schoolReferenceId": "prog-101-2027-tm",
+      "title": "西安交通大学软件学院 2027 年招收推荐免试研究生工作实施细则",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "软件学院接收推免硕士/直博专业（见校级目录）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "遵循校级 2026-09-01 至 09-14 窗口（详见原文）",
+      "applyEndDate": "2026-09-14",
+      "englishRequirement": "需提交英语四、六级成绩单等证明（未划单一硬线）",
+      "rankingRequirement": "需提交教务处盖章成绩排名证明",
+      "assessmentMode": "材料审核 + 学院复试考核",
+      "materials": [
+        "在校历年成绩单及排名证明（盖章）",
+        "外语成绩单",
+        "科研及获奖证明"
+      ],
+      "officialUrl": "https://yz.xjtu.edu.cn/",
+      "announcementUrl": "https://se.xjtu.edu.cn/info/1043/3979.htm",
+      "announcementTitle": "电子与信息学部软件学院2027年招收推荐免试研究生工作实施细则",
+      "publishedAt": "2026-09-04",
+      "portalUrl": "https://yzbm.xjtu.edu.cn/",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自西安交通大学软件学院官网 2026-09-04 实施细则（HTTP 200）。"
+    },
+    {
+      "id": "prog-101-2027-ee",
+      "institutionId": "101",
+      "schoolName": "西安交通大学",
+      "collegeUnitId": "25ccd7c0d8f94c9a856b34f8cd1e81ab",
+      "collegeName": "电气工程学院",
+      "level": "college",
+      "schoolReferenceId": "prog-101-2027-tm",
+      "title": "西安交通大学电气工程学院 2027 年推荐免试研究生招生工作实施方案",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "电气工程学院接收推免硕士/直博及工程硕博士专项"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "即日起至 2026-09-14 18:00（09-21 09:00 国家系统报名）",
+      "applyEndDate": "2026-09-14",
+      "englishRequirement": "需上传英语水平成绩证明（未划单一分数线）",
+      "rankingRequirement": "需上传成绩排名证明（无统一硬线）",
+      "assessmentMode": "分批复试 + 09-11 至 09-14 综合素质测试",
+      "materials": [
+        "学习成绩单（盖章）",
+        "英语水平成绩证明",
+        "成绩排名证明",
+        "论文/获奖证明"
+      ],
+      "officialUrl": "https://yz.xjtu.edu.cn/",
+      "announcementUrl": "https://ee.xjtu.edu.cn/info/1383/15711.htm",
+      "announcementTitle": "2027年电气学院推荐免试研究生招生工作实施方案",
+      "publishedAt": "2026-09-05",
+      "portalUrl": "https://yzbm.xjtu.edu.cn/",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自西安交通大学电气工程学院官网 2026-09-05 实施方案（HTTP 200）。"
+    },
+    {
+      "id": "prog-101-2027-me",
+      "institutionId": "101",
+      "schoolName": "西安交通大学",
+      "collegeUnitId": "9c83616126fb43829803d8563b4c52b1",
+      "collegeName": "机械工程学院",
+      "level": "college",
+      "schoolReferenceId": "prog-101-2027-tm",
+      "title": "西安交通大学机械工程学院 2027 年推免生招生工作细则",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211",
+        "双一流"
+      ],
+      "majors": [
+        "机械工程学院各系所团队（含 085501 机械工程及工程硕博专项）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": "2026-09-05",
+      "applyWindowText": "2026-09-05 18:00 至 2026-09-14 18:00（校内推免系统）",
+      "applyEndDate": "2026-09-14",
+      "englishRequirement": "需提交英语四/六级、TOEFL 或 GRE 等证明（未划硬线）",
+      "rankingRequirement": "需提交盖章成绩排名证明",
+      "assessmentMode": "综合素质测试 + 系所团队复试（含专业知识与英语表达）",
+      "materials": [
+        "个人陈述",
+        "成绩单及排名证明（盖章）",
+        "外语证明",
+        "科研/获奖材料（合并 PDF≤20 页）"
+      ],
+      "officialUrl": "https://yz.xjtu.edu.cn/",
+      "announcementUrl": "https://mec.xjtu.edu.cn/info/1057/12367.htm",
+      "announcementTitle": "机械工程学院2027年推免生招生工作细则",
+      "publishedAt": "2026-09-05",
+      "portalUrl": "https://yzbm.xjtu.edu.cn/",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自西安交通大学机械工程学院官网 2026-09-05 细则（HTTP 200）；专硕备注栏须填完整招生团队名称。"
+    },
+    {
+      "id": "prog-113-2027-ict",
+      "institutionId": "113",
+      "schoolName": "中国科学院大学",
+      "collegeUnitId": "dca393f98f87b7aa68154436d1f04d5a",
+      "collegeName": "计算技术研究所",
+      "level": "college",
+      "schoolReferenceId": "prog-113-2027-tm",
+      "title": "中国科学院计算技术研究所接收 2027 年推荐免试研究生简章",
+      "programType": "预推免/推免",
+      "tags": [
+        "双一流",
+        "科研院所"
+      ],
+      "majors": [
+        "计算机、数学、物理、电子、通信、自动化等相关专业（含学硕/专硕/直博）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "2026-09-02 24:00 截止（线下考核主要集中于 09-09 至 09-10）",
+      "applyEndDate": "2026-09-02",
+      "englishRequirement": "需具备较强听说读写能力并提交英语等级证书复印件（未划硬线）",
+      "rankingRequirement": "专业主干课无重修补考，须提交标明总人数的盖章排名证明",
+      "assessmentMode": "线下考核（面试 + 笔试 + 英语测试 + 上机考核）",
+      "materials": [
+        "国科大推免申请表",
+        "个人简历及本科成绩单（盖章）",
+        "排名证明（标明总人数）",
+        "英语等级证书",
+        "身份证与学生证",
+        "正教授及以上专家推荐书2封",
+        "论文/专利/成果证明（合并1个 PDF）"
+      ],
+      "officialUrl": "https://admission.ucas.ac.cn/",
+      "announcementUrl": "https://www.ict.ac.cn/yjsjy/zsxx/sszs/202608/t20260828_8266523.html",
+      "announcementTitle": "中国科学院计算技术研究所接收2027年推荐免试研究生简章",
+      "publishedAt": "2026-08-28",
+      "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自中科院计算所官网 2026-08-28 简章原文（HTTP 200）；报名前须同步填报导师并联系确认。"
+    },
+    {
+      "id": "prog-113-2027-iscas",
+      "institutionId": "113",
+      "schoolName": "中国科学院大学",
+      "collegeUnitId": "8de856c3701b1c09bfd85044285565a6",
+      "collegeName": "软件研究所",
+      "level": "college",
+      "schoolReferenceId": "prog-113-2027-tm",
+      "title": "中国科学院软件研究所 2027 年接收推免生预报名公告",
+      "programType": "预推免/推免",
+      "tags": [
+        "双一流",
+        "科研院所"
+      ],
+      "majors": [
+        "软件所接收推免硕士（学硕/专硕）及直博生"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": "2026-08-11",
+      "applyWindowText": "2026-08-11 起提前申请，9 月上旬初审，9 月中旬线下考核",
+      "applyEndDate": null,
+      "englishRequirement": "未明确单一分数线（须具备良好外语应用能力）",
+      "rankingRequirement": "未明确（要求本科成绩优异、获推免资格）",
+      "assessmentMode": "线下笔试、面试与科研实践（必要时增加机试）",
+      "materials": [
+        "国科大推免申请系统在线材料",
+        "成绩单与外语证明",
+        "其他科研成果证明"
+      ],
+      "officialUrl": "https://admission.ucas.ac.cn/",
+      "announcementUrl": "https://www.iscas.ac.cn/yjsjy/zsxx/202608/t20260811_8259909.html",
+      "announcementTitle": "软件所2027年接收推免生预报名公告",
+      "publishedAt": "2026-08-11",
+      "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自中科院软件所官网 2026-08-11 公告原文（HTTP 200）。"
+    },
+    {
+      "id": "prog-113-2027-igsnrr",
+      "institutionId": "113",
+      "schoolName": "中国科学院大学",
+      "collegeUnitId": "0b9ed002b19202946df2ebb61c70a2ac",
+      "collegeName": "地理科学与资源研究所",
+      "level": "college",
+      "schoolReferenceId": "prog-113-2027-tm",
+      "title": "中国科学院地理科学与资源研究所 2027 年接收推荐免试生招生公告",
+      "programType": "预推免/推免",
+      "tags": [
+        "双一流",
+        "科研院所"
+      ],
+      "majors": [
+        "地理学、生态学、地球科学（地质/水文/气象）、环境科学等相关专业（硕士/直博）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "邮件提交截止 2026-09-10（分批组织复试与体检）",
+      "applyEndDate": "2026-09-10",
+      "englishRequirement": "CET-6 合格，或 CET-4 ≥ 500",
+      "rankingRequirement": "双一流建设高校或教育部学科评估 A 类学科，主干课无重修补考",
+      "assessmentMode": "分批复试（含英语测试、专业复试、心理测评与体检）",
+      "materials": [
+        "地理资源所接收推免申请表（附件2）",
+        "在校成绩单（盖章）",
+        "英语四、六级成绩单电子版（发招办邮箱）"
+      ],
+      "officialUrl": "https://admission.ucas.ac.cn/",
+      "announcementUrl": "https://igsnrr.cas.cn/yjsjy/tzgg/202608/t20260818_8261798.html",
+      "announcementTitle": "地理科学与资源研究所2027年接收推荐免试生招生公告",
+      "publishedAt": "2026-08-18",
+      "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自中科院地理资源所官网 2026-08-18 公告原文（HTTP 200）；需提前征得意向导师接收意向，邮件报送 zhaosheng@igsnrr.ac.cn。"
+    },
+    {
+      "id": "prog-113-2027-rcees",
+      "institutionId": "113",
+      "schoolName": "中国科学院大学",
+      "collegeUnitId": null,
+      "collegeName": "生态环境研究中心",
+      "level": "college",
+      "schoolReferenceId": "prog-113-2027-tm",
+      "title": "中国科学院生态环境研究中心 2027 年接收推荐免试生（含直博生）面试公告",
+      "programType": "预推免/推免",
+      "tags": [
+        "双一流",
+        "科研院所"
+      ],
+      "majors": [
+        "环境科学、环境工程、生态学等相关方向（直博须先报硕士推免）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "applyStartDate": null,
+      "applyWindowText": "四批次面试：07-09 / 08-26（截止08-24）/ 09-11（截止09-10）/ 09-18（截止09-17）",
+      "applyEndDate": "2026-09-17",
+      "englishRequirement": "未明确（详见 2026-07-01 招生简章附件）",
+      "rankingRequirement": "未明确（需获所在高校推免资格并提前联系导师）",
+      "assessmentMode": "分批面试（须经教育处与拟接收导师审核后通知）",
+      "materials": [
+        "国科大推免系统报名表（首页注明意向导师）",
+        "个人简历（可发教育处协助联系导师）"
+      ],
+      "officialUrl": "https://admission.ucas.ac.cn/",
+      "announcementUrl": "https://rcees.cas.cn/tzg/zs/202608/t20260807_8259633.html",
+      "announcementTitle": "中国科学院生态环境研究中心2027年接收推荐免试生（含直博生）面试公告",
+      "publishedAt": "2026-08-07",
+      "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
+      "verifiedAt": "2026-12-29",
+      "sourceNote": "摘自中科院生态环境研究中心官网 2026-08-07 公告原文（HTTP 200）；直博生须先在国科大推免系统填报硕士推免。"
     }
   ]
 }
