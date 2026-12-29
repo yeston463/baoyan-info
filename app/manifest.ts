@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "保研信息网｜全国推免高校与科研院所官方入口导航",
     short_name: "保研信息网",
     description:
-      "收录全国 431 所推免资格高校与科研院所、10,764 个二级学术单元/研究所及 382 条推免专栏直链，支持本地关注与巡检。",
+      "收录全国 431 所推免资格高校与科研院所、10,124 个二级学术单元/研究所及 382 条推免专栏直链，支持本地关注与巡检。",
     start_url: "/",
     display: "standalone",
     background_color: "#f8faf9",

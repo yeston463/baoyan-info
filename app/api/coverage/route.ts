@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
 
   // 1) Serverless 生产模式：直连 Neon pooled + Upstash REST 缓存（无常驻连接）
   if (isNeonConfigured()) {
-    const cacheKey = `cov:v2:${tier}:${province}:${keyword.trim().toLowerCase()}`;
+    const cacheKey = `cov:v3:${tier}:${province}:${keyword.trim().toLowerCase()}`;
     const cached = await cacheGetJson<Record<string, unknown>>(cacheKey);
     if (cached) {
       return NextResponse.json(cached, {

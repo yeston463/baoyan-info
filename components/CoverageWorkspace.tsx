@@ -642,7 +642,7 @@ export function CoverageWorkspace() {
     if (hasDirectoryData && liveStats) {
       base.push({
         key: "manualReview",
-        label: `小规模特色校 (${liveStats.institutionsNeedingManualReview ?? 0})`,
+        label: `少量单元/待核 (${liveStats.institutionsNeedingManualReview ?? 0})`,
       });
     }
     return base;
@@ -671,7 +671,7 @@ export function CoverageWorkspace() {
       if (tier === "non211" && inst.moe211) return false;
       if (tier === "added2025" && !inst.added2025) return false;
       if (tier === "multiCampus" && !inst.needsMultiCampusCheck) return false;
-      if (tier === "renamed" && !inst.renameNote) return false;
+      if (tier === "renamed" && (!inst.moe211 || !inst.renameNote)) return false;
       if (tier === "withTuimian" && (inst.tuimianCount ?? 0) === 0) return false;
       if (tier === "noTuimian" && (inst.tuimianCount ?? 0) > 0) return false;
       if (
@@ -806,7 +806,7 @@ export function CoverageWorkspace() {
             {liveStats && (
               <span className="kpi-sub-meta">
                 {liveStats.institutionsWithoutTuimian ?? 0} 所无推免专栏 ·{" "}
-                {liveStats.institutionsNeedingManualReview ?? 0} 所小规模校
+                {liveStats.institutionsNeedingManualReview ?? 0} 所 &lt;8 单元
               </span>
             )}
           </small>
@@ -1268,9 +1268,9 @@ export function CoverageWorkspace() {
 
       {hasDirectoryData && manualReviewList.length > 0 && tier !== "manualReview" && (
         <section className="detail-block">
-          <h2>小规模特色校（{manualReviewList.length} 所）</h2>
+          <h2>少量单元 / 待人工核查高校（{manualReviewList.length} 所）</h2>
           <p className="section-note">
-            下列高校本身为军事医学、新型研究型或中外合办等小规模特色院校（二级学术单元天然少于 8 个），并非漏采；如需补录直链的学校，请查看顶部「待补直链（
+            包含海军军医、西湖、宁诺、北电科等小规模特色院校，以及清理新闻噪声行后有效学术单元暂不足 8 个的高校；完整待补直链清单请查看顶部「待补直链（
             {liveStats?.institutionsSearchIndexOnly ?? 0} 所）」。
           </p>
           <div className="expansion-summary-grid">

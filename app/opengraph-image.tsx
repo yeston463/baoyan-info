@@ -21,8 +21,8 @@ export default function Image() {
   }
 
   const totalCatalog = stats.totalCatalog ?? 431;
-  const totalColleges = (stats.totalCandidateColleges ?? 10764).toLocaleString("en-US");
-  const totalTuimian = stats.totalTuimianColumns ?? 351;
+  const totalColleges = (stats.totalCandidateColleges ?? 10124).toLocaleString("en-US");
+  const totalTuimian = stats.totalTuimianColumns ?? 382;
 
   return new ImageResponse(
     (

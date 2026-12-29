@@ -219,7 +219,7 @@ export async function queryCoverageFromNeon(params: {
     if (doubleFirstClass) totalDoubleFirstClass += 1;
     if (added2025) totalAdded2025 += 1;
     if (needsMulti) multiCampusFlagged += 1;
-    if (renameNote) renameFlagged += 1;
+    if (moe211 && renameNote) renameFlagged += 1;
     if (dataSourceMode === "public_search_index") searchIndexOnly += 1;
 
     const candCnt = candMap.get(id) ?? 0;
@@ -234,7 +234,7 @@ export async function queryCoverageFromNeon(params: {
     if (tier === "non211" && moe211) continue;
     if (tier === "added2025" && !added2025) continue;
     if (tier === "multiCampus" && !needsMulti) continue;
-    if (tier === "renamed" && !renameNote) continue;
+    if (tier === "renamed" && (!moe211 || !renameNote)) continue;
     if (tier === "manualReview" && candCnt >= 8) continue;
     if (tier === "withTuimian" && tmCnt === 0) continue;
     if (tier === "noTuimian" && tmCnt > 0) continue;
