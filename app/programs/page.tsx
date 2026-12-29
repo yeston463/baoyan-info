@@ -3,9 +3,9 @@ import { ProgramsClient } from "@/components/ProgramsClient";
 import { loadCuratedPrograms } from "@/lib/curated-programs";
 
 export const metadata: Metadata = {
-  title: "精选结构化招生项目（试点）｜保研信息网",
+  title: "招生项目库（精选试点）｜保研信息网",
   description:
-    "14 所头部高校与国科大 2027 入学季推免接收政策结构化卡片汇总：报名窗口、英语与排名要求、材料清单及官方直链。",
+    "14 所头部高校与国科大 2027 入学季推免接收政策结构化项目库：支持多年份/类型/地区/状态筛选、卡片与表格视图切换及独立详情页。",
 };
 
 export default function ProgramsPage() {

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { MetadataRoute } from "next";
+import { loadCuratedPrograms } from "@/lib/curated-programs";
 import type { Institution } from "@/lib/types";
 
 const BASE_URL = "https://baoyan-info.vercel.app";
@@ -10,9 +11,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const parsed = JSON.parse(fs.readFileSync(covPath, "utf8")) as {
     data: Institution[];
   };
+  const { programs } = loadCuratedPrograms();
   const now = new Date();
   return [
     { url: BASE_URL, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    {
+      url: `${BASE_URL}/programs`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${BASE_URL}/updates`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.85,
+    },
     {
       url: `${BASE_URL}/saved`,
       lastModified: now,
@@ -25,6 +39,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.7,
     },
+    ...programs.map((prog) => ({
+      url: `${BASE_URL}/programs/${prog.id}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
     ...parsed.data.map((inst) => ({
       url: `${BASE_URL}/schools/${inst.id}`,
       lastModified: now,

@@ -1,0 +1,342 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { buildProgramSourceKey } from "@/lib/application-match";
+import type { CuratedProgram } from "@/lib/curated-programs";
+import { toBeijingDateKey } from "@/lib/domain";
+import { useFollowedColleges } from "@/lib/followed-store";
+import { computeProgramStatus } from "@/lib/program-status";
+import { useUserStore } from "@/lib/user-store";
+import { FeedbackModal } from "./FeedbackModal";
+import { SchoolEmblem } from "./SchoolEmblem";
+
+export function ProgramDetailClient({
+  program,
+  siblings,
+}: {
+  program: CuratedProgram;
+  siblings: CuratedProgram[];
+}) {
+  const router = useRouter();
+  const { addApplication, findBySource } = useFollowedColleges();
+  const { notify } = useUserStore();
+  const [showFeedback, setShowFeedback] = useState(false);
+
+  const todayKey = useMemo(() => toBeijingDateKey(new Date()), []);
+  const status = useMemo(() => computeProgramStatus(program, todayKey), [program, todayKey]);
+
+  const sourceKey = buildProgramSourceKey(program.id);
+  const entryId = `prog-${program.id}`;
+  const targetUrl = program.announcementUrl || program.portalUrl || program.officialUrl;
+  const existing = findBySource(program.institutionId, targetUrl, sourceKey, entryId);
+
+  const handleAddOrView = () => {
+    if (existing) {
+      router.push(`/saved?focus=${encodeURIComponent(existing.id)}`);
+      return;
+    }
+    const res = addApplication({
+      id: entryId,
+      institutionId: program.institutionId,
+      schoolName: program.schoolName,
+      moe985: program.tags.includes("985"),
+      moe211: program.tags.includes("211"),
+      doubleFirstClass: program.tags.includes("双一流"),
+      campusName: program.collegeName,
+      unitName: program.collegeName,
+      unitType: program.level === "college" ? "college" : "tuimian_column",
+      isTuimianColumn: true,
+      batchLabel: program.programType || "预推免",
+      sourceKey,
+      url: targetUrl,
+      tierTag: "",
+      appStatus: "待关注",
+      announcementYear: program.publishedAt ? program.publishedAt.slice(0, 4) : program.activityYear,
+      activityYear: program.activityYear,
+      admissionYear: program.admissionYear,
+      graduationCohort: program.cohort,
+      note: `${program.announcementTitle || program.title}；官方窗口参考：${program.applyWindowText}`,
+      materials: {},
+    });
+    if (res.created) {
+      notify(`已加入意向关注：${program.schoolName}（具体截止请核对当年学院通知）`);
+    } else {
+      router.push(`/saved?focus=${encodeURIComponent(res.id)}`);
+    }
+  };
+
+  const copyShareUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      notify("已复制项目详情页链接");
+    } catch {
+      notify("复制失败，请直接复制浏览器地址栏");
+    }
+  };
+
+  return (
+    <section className="page-section program-detail-page">
+      <div className="school-detail-breadcrumb">
+        <Link href="/programs" className="subtle-link">
+          ← 返回招生项目库
+        </Link>
+        <div className="school-detail-actions">
+          <button type="button" className="subtle-link" onClick={() => void copyShareUrl()}>
+            复制链接
+          </button>
+          <button type="button" className="subtle-link" onClick={() => setShowFeedback(true)}>
+            信息纠错
+          </button>
+        </div>
+      </div>
+
+      <header className="school-detail-hero school-detail-hero-v2">
+        <div className="school-identity-row">
+          <SchoolEmblem
+            institutionId={program.institutionId}
+            name={program.schoolName}
+            size={56}
+            priority
+          />
+          <div className="school-detail-hero-text">
+            <div className="detail-tags">
+              <span className="tag">{program.institutionId}</span>
+              {program.tags.map((t) => (
+                <span key={t} className="tag tag-accent">
+                  {t}
+                </span>
+              ))}
+              <span className="tag">{program.level === "college" ? "学院级" : "校级"}</span>
+              <span className="tag">{program.admissionYear}入学</span>
+              <span className="tag">{program.programType}</span>
+              <span className={`tag ${status.badgeClass}`}>{status.label}</span>
+            </div>
+            <h1>{program.title}</h1>
+            <p className="detail-school">
+              <Link href={`/schools/${program.institutionId}`} className="update-school-link">
+                <strong>{program.schoolName}</strong>
+              </Link>
+              {" · "}
+              {program.collegeName}
+              {program.province
+                ? ` · ${program.province}${program.city && program.city !== program.province ? ` ${program.city}` : ""}`
+                : ""}
+              {program.publishedAt && (
+                <span className="nowrap-date"> · 公告发布 {program.publishedAt}</span>
+              )}
+              <span className="nowrap-date"> · 核验 {program.verifiedAt}</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="school-primary-entries">
+          {program.announcementUrl && (
+            <a
+              href={program.announcementUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="primary-button"
+            >
+              查看官方原文 ↗
+            </a>
+          )}
+          {program.portalUrl && (
+            <a
+              href={program.portalUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={program.announcementUrl ? "secondary-button" : "primary-button"}
+            >
+              进入报名系统 ↗
+            </a>
+          )}
+          <a
+            href={program.officialUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="secondary-button"
+          >
+            研招官网 ↗
+          </a>
+          <button
+            type="button"
+            className={`follow-btn ${existing ? "active" : ""}`}
+            onClick={handleAddOrView}
+          >
+            {existing ? "✓ 已在工作台 · 查看" : "+ 加入申请"}
+          </button>
+        </div>
+      </header>
+
+      <div className="program-detail-grid">
+        <section className="program-detail-card">
+          <h2>时间安排与状态</h2>
+          <dl className="program-meta-dl">
+            <div>
+              <dt>当前状态</dt>
+              <dd>
+                <span className={`tag ${status.badgeClass}`}>{status.label}</span>
+                {status.hint && <span className="subtle-meta"> · {status.hint}</span>}
+              </dd>
+            </div>
+            <div>
+              <dt>报名窗口</dt>
+              <dd>{program.applyWindowText}</dd>
+            </div>
+            <div>
+              <dt>开始日期</dt>
+              <dd>{program.applyStartDate ?? "未明确"}</dd>
+            </div>
+            <div>
+              <dt>截止日期</dt>
+              <dd>{program.applyEndDate ?? "未明确（各学院自定或非单一日期）"}</dd>
+            </div>
+            <div>
+              <dt>入学 / 届别</dt>
+              <dd>
+                {program.admissionYear} 级入学（{program.activityYear} 年开展 · 面向 {program.cohort}）
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="program-detail-card">
+          <h2>申请条件与考核</h2>
+          <dl className="program-meta-dl">
+            <div>
+              <dt>英语要求</dt>
+              <dd>{program.englishRequirement}</dd>
+            </div>
+            <div>
+              <dt>排名要求</dt>
+              <dd>{program.rankingRequirement}</dd>
+            </div>
+            <div>
+              <dt>考核方式</dt>
+              <dd>{program.assessmentMode}</dd>
+            </div>
+            <div>
+              <dt>招生范围</dt>
+              <dd>{program.majors.join("；")}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="program-detail-card">
+          <h2>主要申请材料</h2>
+          <ul className="program-materials-list">
+            {program.materials.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+          <p className="subtle-meta" style={{ margin: "10px 0 0" }}>
+            材料清单摘自官方总通知；具体二级学院可能要求额外表格、邮寄或系统上传，请以学院细则为准。
+          </p>
+        </section>
+
+        <section className="program-detail-card">
+          <h2>信息层级与来源追溯</h2>
+          <dl className="program-meta-dl">
+            <div>
+              <dt>信息层级</dt>
+              <dd>
+                {program.level === "college"
+                  ? "学院级项目（以该学院细则优先）"
+                  : "校级总办法（最终以目标二级学院通知为准）"}
+              </dd>
+            </div>
+            <div>
+              <dt>官方通知</dt>
+              <dd>
+                {program.announcementUrl ? (
+                  <a
+                    href={program.announcementUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="update-school-link"
+                  >
+                    {program.announcementTitle ?? "查看原文"} ↗
+                  </a>
+                ) : (
+                  program.announcementTitle ?? "直链待补"
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>核验日期</dt>
+              <dd>{program.verifiedAt}</dd>
+            </div>
+            <div>
+              <dt>核验说明</dt>
+              <dd>{program.sourceNote}</dd>
+            </div>
+          </dl>
+          {program.level === "college" && program.schoolReferenceId && (
+            <p className="subtle-meta" style={{ margin: "10px 0 0" }}>
+              上级校级参考：
+              <Link href={`/programs/${program.schoolReferenceId}`} className="subtle-link">
+                查看校级总办法 →
+              </Link>
+            </p>
+          )}
+        </section>
+      </div>
+
+      {program.relatedLinks && program.relatedLinks.length > 0 && (
+        <section className="program-detail-card" style={{ marginTop: 14 }}>
+          <h2>后续补充通知</h2>
+          <ul className="program-materials-list">
+            {program.relatedLinks.map((rl) => (
+              <li key={rl.url}>
+                <a href={rl.url} target="_blank" rel="noreferrer" className="update-school-link">
+                  {rl.title} ↗
+                </a>
+                {rl.publishedAt && <span className="subtle-meta nowrap-date">（{rl.publishedAt}）</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {siblings.length > 0 && (
+        <section className="program-detail-card" style={{ marginTop: 14 }}>
+          <h2>同校其他结构化项目（{siblings.length}）</h2>
+          <ul className="program-materials-list">
+            {siblings.map((sb) => (
+              <li key={sb.id}>
+                <Link href={`/programs/${sb.id}`} className="update-school-link">
+                  {sb.collegeName} · {sb.programType}（{sb.admissionYear}入学）
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="program-detail-card" style={{ marginTop: 14 }}>
+        <h2>查看更多官方信息</h2>
+        <div className="school-detail-actions">
+          <Link href={`/schools/${program.institutionId}`} className="secondary-button">
+            浏览 {program.schoolName} 全部二级学院 →
+          </Link>
+          <Link href={`/updates?q=${encodeURIComponent(program.schoolName)}`} className="secondary-button">
+            查看该校官网动态 →
+          </Link>
+        </div>
+      </section>
+
+      {showFeedback && (
+        <FeedbackModal
+          institutionId={program.institutionId}
+          schoolName={program.schoolName}
+          unitName={program.collegeName}
+          defaultUrl={program.announcementUrl ?? program.officialUrl}
+          defaultKind="better_url"
+          onClose={() => setShowFeedback(false)}
+        />
+      )}
+    </section>
+  );
+}

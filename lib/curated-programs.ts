@@ -6,6 +6,12 @@ export { buildProgramSourceKey };
 
 export type CuratedProgramLevel = "school" | "college";
 
+export type ProgramRelatedLink = {
+  title: string;
+  url: string;
+  publishedAt?: string | null;
+};
+
 export type CuratedProgram = {
   id: string;
   institutionId: string;
@@ -13,13 +19,17 @@ export type CuratedProgram = {
   collegeUnitId?: string | null;
   collegeName: string;
   level: CuratedProgramLevel;
+  schoolReferenceId?: string | null;
   title: string;
   programType: string;
   tags: string[];
+  province?: string;
+  city?: string;
   majors: string[];
   admissionYear: string;
   activityYear: string;
   cohort: string;
+  applyStartDate?: string | null;
   applyWindowText: string;
   applyEndDate: string | null;
   englishRequirement: string;
@@ -32,7 +42,9 @@ export type CuratedProgram = {
   publishedAt: string | null;
   portalUrl: string | null;
   verifiedAt: string;
+  sourceStatus?: "verified" | "needs_verify";
   sourceNote: string;
+  relatedLinks?: ProgramRelatedLink[];
 };
 
 export type CuratedProgramsFile = {
@@ -41,14 +53,57 @@ export type CuratedProgramsFile = {
   programs: CuratedProgram[];
 };
 
+function loadProvinceMap(
+  dataDir: string,
+): Map<string, { province: string; city: string }> {
+  const map = new Map<string, { province: string; city: string }>();
+  try {
+    const raw = JSON.parse(
+      fs.readFileSync(path.join(dataDir, "coverage-index.json"), "utf8"),
+    ) as { data?: Array<{ id: string; province?: string; city?: string }> };
+    for (const row of raw.data ?? []) {
+      map.set(row.id, {
+        province: String(row.province ?? ""),
+        city: String(row.city ?? ""),
+      });
+    }
+  } catch {
+    // 静态索引缺失时跳过地区补全
+  }
+  return map;
+}
+
 export function loadCuratedPrograms(
   dataDir = path.join(process.cwd(), "public", "data"),
 ): CuratedProgramsFile {
   const filePath = path.join(dataDir, "curated-programs.json");
   const raw = JSON.parse(fs.readFileSync(filePath, "utf8")) as CuratedProgramsFile;
+  const provMap = loadProvinceMap(dataDir);
+  const programs = (Array.isArray(raw.programs) ? raw.programs : []).map((p) => {
+    const geo = provMap.get(p.institutionId);
+    return {
+      ...p,
+      province: p.province ?? geo?.province ?? "",
+      city: p.city ?? geo?.city ?? "",
+      sourceStatus: p.sourceStatus ?? "verified",
+    };
+  });
   return {
     updatedAt: raw.updatedAt ?? "",
     pilotScope: raw.pilotScope ?? "",
-    programs: Array.isArray(raw.programs) ? raw.programs : [],
+    programs,
   };
+}
+
+export function loadCuratedProgramById(
+  id: string,
+  dataDir = path.join(process.cwd(), "public", "data"),
+): { program: CuratedProgram; siblings: CuratedProgram[]; updatedAt: string } | null {
+  const { programs, updatedAt } = loadCuratedPrograms(dataDir);
+  const program = programs.find((p) => p.id === id);
+  if (!program) return null;
+  const siblings = programs.filter(
+    (p) => p.institutionId === program.institutionId && p.id !== program.id,
+  );
+  return { program, siblings, updatedAt };
 }
