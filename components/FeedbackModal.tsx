@@ -44,11 +44,17 @@ export function FeedbackModal({
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    const prevActive = (document.activeElement as HTMLElement | null) ?? null;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (prevActive && typeof prevActive.focus === "function") {
+        window.setTimeout(() => prevActive.focus(), 0);
+      }
+    };
   }, [onClose]);
 
   const currentOpt = FEEDBACK_OPTIONS.find((o) => o.value === kind) ?? FEEDBACK_OPTIONS[0];

@@ -10,6 +10,7 @@ import { useFollowedColleges } from "@/lib/followed-store";
 import type { ImportMode } from "@/lib/program-import";
 import { resolveProgramMaterials } from "@/lib/program-materials";
 import {
+  computeCatalogIntegrityStats,
   computeProgramStatus,
   filterPrograms,
   PROGRAM_STATUS_META,
@@ -38,6 +39,7 @@ export function ProgramsClient({
   const { notify } = useUserStore();
 
   const todayKey = useMemo(() => toBeijingDateKey(new Date()), []);
+  const integrity = useMemo(() => computeCatalogIntegrityStats(programs), [programs]);
 
   const [keyword, setKeyword] = useState("");
   const [admissionYear, setAdmissionYear] = useState("all");
@@ -184,8 +186,17 @@ export function ProgramsClient({
         <div>
           <h1>招生项目库（精选试点）</h1>
           <p className="section-lead">
-            {pilotScope} 更新核验：<strong>{updatedAt}</strong>。未在总通知明确的字段统一标「未明确」；状态依据已核验日期诚实计算，绝不虚标「正在报名」。
+            {pilotScope} 更新核验：<strong>{updatedAt}</strong>。
           </p>
+          <div className="programs-integrity-strip" aria-label="项目库完整性与核验状态统计">
+            <span className="tag">收录 {integrity.total}</span>
+            <span className="tag">已存原文链接 {integrity.withLink}</span>
+            <span className="tag">正文可读 {integrity.readableContent}</span>
+            <span className="tag tag-accent">内容已核验 {integrity.verifiedContent}</span>
+            {integrity.pendingLink > 0 && (
+              <span className="tag tag-status-warn">原文待补 {integrity.pendingLink}</span>
+            )}
+          </div>
         </div>
         <Link href="/updates" className="secondary-button">
           查看全库官网动态 →
@@ -430,7 +441,7 @@ export function ProgramsClient({
                         <Link href={`/programs/${p.id}`} className="subtle-link">
                           详情
                         </Link>
-                        {p.announcementUrl && (
+                        {p.announcementUrl ? (
                           <a
                             href={p.announcementUrl}
                             target="_blank"
@@ -439,6 +450,8 @@ export function ProgramsClient({
                           >
                             原文 ↗
                           </a>
+                        ) : (
+                          <span className="tag tag-status-warn">原文待补</span>
                         )}
                       </div>
                     </td>
@@ -628,7 +641,7 @@ export function ProgramsClient({
                     </button>
                   </div>
                   <div className="school-detail-actions">
-                    {p.announcementUrl && (
+                    {p.announcementUrl ? (
                       <a
                         href={p.announcementUrl}
                         target="_blank"
@@ -637,6 +650,8 @@ export function ProgramsClient({
                       >
                         查看官方原文 ↗
                       </a>
+                    ) : (
+                      <span className="tag tag-status-warn">原文待补</span>
                     )}
                     {p.portalUrl && (
                       <a

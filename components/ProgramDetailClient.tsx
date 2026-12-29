@@ -135,25 +135,27 @@ export function ProgramDetailClient({
               <span className={`tag ${status.badgeClass}`}>{status.label}</span>
             </div>
             <h1>{program.title}</h1>
-            <p className="detail-school">
+            <p className="detail-school program-hero-meta">
               <Link href={`/schools/${program.institutionId}`} className="update-school-link">
                 <strong>{program.schoolName}</strong>
               </Link>
-              {" · "}
-              {program.collegeName}
-              {program.province
-                ? ` · ${program.province}${program.city && program.city !== program.province ? ` ${program.city}` : ""}`
-                : ""}
-              {program.publishedAt && (
-                <span className="nowrap-date"> · 公告发布 {program.publishedAt}</span>
+              <span>{program.collegeName}</span>
+              {program.province && (
+                <span>
+                  {program.province}
+                  {program.city && program.city !== program.province ? ` ${program.city}` : ""}
+                </span>
               )}
-              <span className="nowrap-date"> · 核验 {program.verifiedAt}</span>
+              {program.publishedAt && (
+                <span className="nowrap-date">公告发布 {program.publishedAt}</span>
+              )}
+              <span className="nowrap-date">核验 {program.verifiedAt}</span>
             </p>
           </div>
         </div>
 
         <div className="school-primary-entries">
-          {program.announcementUrl && (
+          {program.announcementUrl ? (
             <a
               href={program.announcementUrl}
               target="_blank"
@@ -162,6 +164,8 @@ export function ProgramDetailClient({
             >
               查看官方原文 ↗
             </a>
+          ) : (
+            <span className="tag tag-status-warn program-pending-link-pill">原文待补</span>
           )}
           {program.portalUrl && (
             <a
@@ -344,8 +348,18 @@ export function ProgramDetailClient({
               </dd>
             </div>
             <div>
+              <dt>核验层级</dt>
+              <dd>
+                {!program.announcementUrl
+                  ? "原文待补（仅保留研招官网入口，不以 HTTP 200 代替内容核验）"
+                  : program.contentVerification === "verified_content"
+                    ? "内容已核验（已人工核对公告原文关键字段）"
+                    : "正文可读（已存直链，部分细则见附件/系统原文）"}
+              </dd>
+            </div>
+            <div>
               <dt>核验日期</dt>
-              <dd>{program.verifiedAt}</dd>
+              <dd className="nowrap-date">{program.verifiedAt}</dd>
             </div>
             <div>
               <dt>核验说明</dt>

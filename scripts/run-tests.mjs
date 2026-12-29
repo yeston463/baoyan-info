@@ -28,6 +28,7 @@ try {
       "tests/batch19a.test.ts",
       "tests/batch19b.test.ts",
       "tests/batch19c.test.ts",
+      "tests/batch19d.test.ts",
       "--outDir",
       outDir,
       "--module",
@@ -63,6 +64,7 @@ try {
       path.join(outDir, "tests", "batch19a.test.js"),
       path.join(outDir, "tests", "batch19b.test.js"),
       path.join(outDir, "tests", "batch19c.test.js"),
+      path.join(outDir, "tests", "batch19d.test.js"),
     ],
     { stdio: "inherit" },
   );
