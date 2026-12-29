@@ -576,3 +576,83 @@ class JobRun(Base):
     attempt: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     trace_id: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+# ============================================================
+# 5. P0/P1 产品闭环：众包纠错、免注册同步码、官方渠道与合规动态监测
+# ============================================================
+
+
+class LinkFeedback(Base):
+    __tablename__ = "link_feedback"
+    __table_args__ = (Index("ix_link_feedback_status_created", "status", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_new_id)
+    institution_id: Mapped[str] = mapped_column(
+        ForeignKey("institution.id", ondelete="CASCADE"), nullable=False
+    )
+    unit_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    unit_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    suggested_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
+    wechat_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    note: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    status: Mapped[str] = mapped_column(String(24), default="pending", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+class FollowSyncSpace(Base):
+    __tablename__ = "follow_sync_space"
+
+    sync_code_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    payload_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
+    version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+class OfficialChannelMeta(Base):
+    __tablename__ = "official_channel_meta"
+    __table_args__ = (
+        UniqueConstraint(
+            "institution_id",
+            "channel_kind",
+            "value",
+            name="uq_official_channel_inst_kind_val",
+        ),
+        Index("ix_official_channel_inst", "institution_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_new_id)
+    institution_id: Mapped[str] = mapped_column(
+        ForeignKey("institution.id", ondelete="CASCADE"), nullable=False
+    )
+    channel_kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    label: Mapped[str] = mapped_column(String(128), nullable=False)
+    value: Mapped[str] = mapped_column(String(512), nullable=False)
+    source_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+class SourceFeedUpdate(Base):
+    __tablename__ = "source_feed_update"
+    __table_args__ = (
+        UniqueConstraint(
+            "institution_id",
+            "article_url",
+            name="uq_source_feed_inst_article",
+        ),
+        Index("ix_source_feed_first_seen", "first_seen_at"),
+        Index("ix_source_feed_inst_seen", "institution_id", "first_seen_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_new_id)
+    institution_id: Mapped[str] = mapped_column(
+        ForeignKey("institution.id", ondelete="CASCADE"), nullable=False
+    )
+    source_url: Mapped[str] = mapped_column(String(1024), nullable=False)
+    title: Mapped[str] = mapped_column(String(512), nullable=False)
+    article_url: Mapped[str] = mapped_column(String(1024), nullable=False)
+    title_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    published_at_raw: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)

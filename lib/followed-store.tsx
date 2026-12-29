@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { toBeijingDateKey } from "./domain";
+import type { AppStatus, MaterialKey } from "./validation";
 
 export type FollowTierTag = "" | "冲刺" | "稳妥" | "保底";
 
@@ -20,11 +21,17 @@ export type FollowedCollegeItem = {
   url: string;
   note: string;
   tierTag?: FollowTierTag;
+  appStatus?: AppStatus;
+  personalDeadline?: string;
+  interviewDate?: string;
+  portalNote?: string;
+  materials?: Partial<Record<MaterialKey, boolean>>;
   lastCheckedDate: string | null;
   savedAt: string;
 };
 
 const STORAGE_KEY = "baoyan-info.followed-colleges.v1";
+const SYNC_CODE_STORAGE_KEY = "baoyan-info.sync-code.v1";
 
 let cachedRaw: string | null = null;
 let cachedItems: FollowedCollegeItem[] = [];
@@ -145,6 +152,40 @@ export function useFollowedColleges() {
     );
   }, []);
 
+  const updateTracker = useCallback(
+    (
+      id: string,
+      patch: Partial<
+        Pick<
+          FollowedCollegeItem,
+          "appStatus" | "personalDeadline" | "interviewDate" | "portalNote"
+        >
+      >,
+    ) => {
+      writeItems(
+        readSnapshot().map((item) =>
+          item.id === id ? { ...item, ...patch } : item,
+        ),
+      );
+    },
+    [],
+  );
+
+  const toggleMaterial = useCallback((id: string, key: MaterialKey) => {
+    writeItems(
+      readSnapshot().map((item) => {
+        if (item.id !== id) return item;
+        const nextMat = { ...(item.materials ?? {}) };
+        nextMat[key] = !nextMat[key];
+        return { ...item, materials: nextMat };
+      }),
+    );
+  }, []);
+
+  const replaceItems = useCallback((nextItems: FollowedCollegeItem[]) => {
+    writeItems(nextItems);
+  }, []);
+
   const importItems = useCallback((rawList: unknown): { added: number; skipped: number } => {
     if (!Array.isArray(rawList)) return { added: 0, skipped: 0 };
     const current = readSnapshot();
@@ -192,6 +233,14 @@ export function useFollowedColleges() {
         url: c.url,
         note: typeof c.note === "string" ? c.note : "",
         tierTag,
+        appStatus: typeof c.appStatus === "string" ? (c.appStatus as AppStatus) : "",
+        personalDeadline:
+          typeof c.personalDeadline === "string" ? c.personalDeadline : undefined,
+        interviewDate:
+          typeof c.interviewDate === "string" ? c.interviewDate : undefined,
+        portalNote: typeof c.portalNote === "string" ? c.portalNote : "",
+        materials:
+          c.materials && typeof c.materials === "object" ? c.materials : {},
         lastCheckedDate: typeof c.lastCheckedDate === "string" ? c.lastCheckedDate : null,
         savedAt:
           typeof c.savedAt === "string" ? c.savedAt : new Date().toISOString(),
@@ -217,7 +266,29 @@ export function useFollowedColleges() {
     toggleCheckedToday,
     updateNote,
     updateTierTag,
+    updateTracker,
+    toggleMaterial,
+    replaceItems,
     importItems,
     clearAll,
   };
+}
+
+export function readStoredSyncCode(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(SYNC_CODE_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function writeStoredSyncCode(code: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (code) window.localStorage.setItem(SYNC_CODE_STORAGE_KEY, code);
+    else window.localStorage.removeItem(SYNC_CODE_STORAGE_KEY);
+  } catch {
+    // 忽略隐私模式配额限制
+  }
 }

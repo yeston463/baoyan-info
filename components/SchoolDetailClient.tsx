@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { useFollowedColleges } from "@/lib/followed-store";
 import type { CoverageDetailResponse } from "@/lib/types";
 import { useUserStore } from "@/lib/user-store";
+import { FeedbackModal } from "./FeedbackModal";
+import { type ChannelMetaItem, OfficialChannelsBlock } from "./OfficialChannelsBlock";
 import { SchoolEmblem } from "./SchoolEmblem";
 
 const UNIT_TYPE_LABELS: Record<string, string> = {
@@ -27,9 +29,16 @@ const UNIT_FILTER_KEYS = [
   "affiliated_hospital",
 ] as const;
 
-export function SchoolDetailClient({ detail }: { detail: CoverageDetailResponse }) {
+export function SchoolDetailClient({
+  detail,
+  initialChannels = [],
+}: {
+  detail: CoverageDetailResponse;
+  initialChannels?: ChannelMetaItem[];
+}) {
   const [unitFilter, setUnitFilter] = useState<string>("all");
   const [keyword, setKeyword] = useState("");
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const { isFollowed, toggleFollow } = useFollowedColleges();
   const { notify } = useUserStore();
 
@@ -111,6 +120,13 @@ export function SchoolDetailClient({ detail }: { detail: CoverageDetailResponse 
           ← 返回全国院校导航
         </Link>
         <div className="school-detail-actions">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => setFeedbackOpen(true)}
+          >
+            报错 / 补直链
+          </button>
           <button
             type="button"
             className="secondary-button"
@@ -203,6 +219,11 @@ export function SchoolDetailClient({ detail }: { detail: CoverageDetailResponse 
           </small>
         </div>
       </div>
+
+      <OfficialChannelsBlock
+        institutionId={institution.id}
+        initialItems={initialChannels}
+      />
 
       {institution.dataSourceMode === "public_search_index" && (
         <div className="callout-warning">
@@ -418,6 +439,13 @@ export function SchoolDetailClient({ detail }: { detail: CoverageDetailResponse 
           </ul>
         )}
       </section>
+      {feedbackOpen && (
+        <FeedbackModal
+          institutionId={institution.id}
+          schoolName={displayName}
+          onClose={() => setFeedbackOpen(false)}
+        />
+      )}
     </section>
   );
 }

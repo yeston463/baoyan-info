@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { useFollowedColleges } from "@/lib/followed-store";
 import { useUserStore } from "@/lib/user-store";
 
@@ -10,11 +10,26 @@ function NavContent() {
   const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
   const { count } = useFollowedColleges();
+  const [hasUpdates, setHasUpdates] = useState(false);
   const isPortalGap = searchParams.get("tier") === "schoolPortalOnly";
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/updates?limit=1")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: { hasRecent?: boolean } | null) => {
+        if (!cancelled && payload?.hasRecent) setHasUpdates(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const isNavHome =
     (pathname === "/" || pathname.startsWith("/coverage")) && !isPortalGap;
   const isSaved = pathname.startsWith("/saved");
+  const isUpdates = pathname.startsWith("/updates");
 
   return (
     <nav className="main-nav" aria-label="主导航">
@@ -24,6 +39,14 @@ function NavContent() {
         aria-current={isNavHome ? "page" : undefined}
       >
         <span>院校导航</span>
+      </Link>
+      <Link
+        href="/updates"
+        className={isUpdates ? "active" : undefined}
+        aria-current={isUpdates ? "page" : undefined}
+      >
+        <span>官网动态</span>
+        {hasUpdates && <span className="nav-dot" aria-label="近期有新增公告" />}
       </Link>
       <Link
         href="/saved"
@@ -77,6 +100,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
             fallback={
               <nav className="main-nav" aria-label="主导航">
                 <Link href="/">院校导航</Link>
+                <Link href="/updates">官网动态</Link>
                 <Link href="/saved">关注院系</Link>
                 <Link href="/?tier=schoolPortalOnly">待补直链</Link>
               </nav>
@@ -114,6 +138,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         </div>
         <div className="footer-links">
           <Link href="/">院校导航</Link>
+          <Link href="/updates">官网动态</Link>
           <Link href="/saved">关注院系</Link>
           <Link href="/?tier=schoolPortalOnly">待补直链</Link>
           <Link href="/coverage">覆盖明细</Link>

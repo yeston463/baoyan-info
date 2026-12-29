@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useFollowedColleges } from "@/lib/followed-store";
 import type { CoverageDetailResponse, Institution } from "@/lib/types";
 import { useUserStore } from "@/lib/user-store";
+import { FeedbackModal } from "./FeedbackModal";
+import { OfficialChannelsBlock } from "./OfficialChannelsBlock";
 import { SchoolEmblem } from "./SchoolEmblem";
 
 const UNIT_TYPE_LABELS: Record<string, string> = {
@@ -39,6 +41,11 @@ export function CoverageDrawer({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [unitFilter, setUnitFilter] = useState<string>("all");
   const [keyword, setKeyword] = useState("");
+  const [feedbackTarget, setFeedbackTarget] = useState<{
+    unitId?: string;
+    unitName?: string;
+    url?: string;
+  } | null>(null);
   const { isFollowed, toggleFollow } = useFollowedColleges();
   const { notify } = useUserStore();
 
@@ -180,6 +187,13 @@ export function CoverageDrawer({
               <Link href={`/schools/${institution.id}`} className="subtle-link">
                 独立详情页 / 分享 →
               </Link>
+              <button
+                type="button"
+                className="subtle-link"
+                onClick={() => setFeedbackTarget({})}
+              >
+                报错/补直链
+              </button>
             </div>
           </div>
           <button type="button" className="close-button" onClick={onClose} aria-label="关闭详情">
@@ -217,6 +231,8 @@ export function CoverageDrawer({
           <p className="detail-school">
             点击任意院系或推免专栏的「☆ 关注」，即可加入顶部「关注院系」方便日常巡检官网。具体通知与截止时间请以各校官网为准。
           </p>
+
+          <OfficialChannelsBlock institutionId={institution.id} />
 
           {auditErrors.length > 0 && (
             <div className="callout-warning">
@@ -479,6 +495,16 @@ export function CoverageDrawer({
           ) : null}
         </div>
       </aside>
+      {feedbackTarget && (
+        <FeedbackModal
+          institutionId={institution.id}
+          schoolName={displayName}
+          unitId={feedbackTarget.unitId}
+          unitName={feedbackTarget.unitName}
+          defaultUrl={feedbackTarget.url}
+          onClose={() => setFeedbackTarget(null)}
+        />
+      )}
     </div>
   );
 }

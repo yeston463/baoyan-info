@@ -2,10 +2,20 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import type { ChannelMetaItem } from "@/components/OfficialChannelsBlock";
 import { SchoolDetailClient } from "@/components/SchoolDetailClient";
 import type { CoverageDetailResponse, Institution } from "@/lib/types";
 
 const DATA_DIR = path.join(process.cwd(), "public", "data");
+
+function loadChannels(id: string): ChannelMetaItem[] {
+  const chPath = path.join(DATA_DIR, "official-channels.json");
+  if (!fs.existsSync(chPath)) return [];
+  const parsed = JSON.parse(fs.readFileSync(chPath, "utf8")) as {
+    data?: Record<string, ChannelMetaItem[]>;
+  };
+  return parsed.data?.[id] ?? [];
+}
 
 function loadAllIds(): string[] {
   const raw = fs.readFileSync(path.join(DATA_DIR, "coverage-index.json"), "utf8");
@@ -66,5 +76,5 @@ export default async function SchoolDetailPage({
   const { id } = await params;
   const detail = loadSchoolDetail(id);
   if (!detail) notFound();
-  return <SchoolDetailClient detail={detail} />;
+  return <SchoolDetailClient detail={detail} initialChannels={loadChannels(id)} />;
 }
