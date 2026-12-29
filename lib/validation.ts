@@ -85,6 +85,11 @@ export type FollowedCollegeItem = {
   personalDeadline?: string;
   /** 截止具体时刻（可选，如 17:00，留空表示全天） */
   personalDeadlineTime?: string;
+  /** 四个独立年份/届别维度（可分别填写，互不混淆） */
+  announcementYear?: string;
+  activityYear?: string;
+  admissionYear?: string;
+  graduationCohort?: string;
   examDate?: string;
   interviewDate?: string;
   interviewTime?: string;
@@ -127,6 +132,12 @@ export function sanitizeTimeRangeInput(raw: unknown): string | undefined {
     return s;
   }
   return undefined;
+}
+
+function sanitizeYearInput(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const s = raw.trim();
+  return /^20\d{2}$/.test(s) ? s : undefined;
 }
 
 export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unknown>> {
@@ -240,6 +251,13 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
         typeof c.personalDeadlineTime === "string" &&
         /^([01]\d|2[0-3]):[0-5]\d$/.test(c.personalDeadlineTime.trim())
           ? c.personalDeadlineTime.trim()
+          : undefined,
+      announcementYear: sanitizeYearInput(c.announcementYear),
+      activityYear: sanitizeYearInput(c.activityYear),
+      admissionYear: sanitizeYearInput(c.admissionYear),
+      graduationCohort:
+        typeof c.graduationCohort === "string"
+          ? c.graduationCohort.trim().slice(0, 20) || undefined
           : undefined,
       examDate: sanitizeDateInput(c.examDate),
       interviewDate: sanitizeDateInput(c.interviewDate),

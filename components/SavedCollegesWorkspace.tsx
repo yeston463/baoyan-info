@@ -47,6 +47,7 @@ import { CompareModal } from "./workbench/CompareModal";
 import { CustomAppModal } from "./workbench/CustomAppModal";
 import { KanbanPanel } from "./workbench/KanbanPanel";
 import { OverviewPanel } from "./workbench/OverviewPanel";
+import { SharedMaterialsDrawer } from "./workbench/SharedMaterialsDrawer";
 import { TablePanel } from "./workbench/TablePanel";
 
 type WorkbenchView = "overview" | "table" | "kanban" | "calendar" | "cards";
@@ -200,6 +201,7 @@ export function SavedCollegesWorkspace() {
   );
   const [tierFilter, setTierFilter] = useState<"all" | FollowTierTag>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | AppStatus>("all");
+  const [admissionYearFilter, setAdmissionYearFilter] = useState<string>("all");
   const [groupBySchool, setGroupBySchool] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
@@ -270,6 +272,12 @@ export function SavedCollegesWorkspace() {
       if (statusFilter !== "all" && (item.appStatus ?? "") !== statusFilter) {
         return false;
       }
+      if (
+        admissionYearFilter !== "all" &&
+        (item.admissionYear ?? "") !== admissionYearFilter
+      ) {
+        return false;
+      }
       if (tokens.length > 0) {
         const hay = [
           item.institutionId,
@@ -289,7 +297,7 @@ export function SavedCollegesWorkspace() {
       }
       return true;
     });
-  }, [items, filterMode, tierFilter, statusFilter, keyword, todayKey]);
+  }, [items, filterMode, tierFilter, statusFilter, admissionYearFilter, keyword, todayKey]);
 
   const groupedVisible = useMemo(() => {
     if (!groupBySchool) return null;
@@ -979,6 +987,65 @@ export function SavedCollegesWorkspace() {
               </label>
             </div>
 
+            {/* 四个独立年份 / 届别维度 */}
+            <div className="tracker-grid tracker-grid-4">
+              <label className="field-block">
+                <span>公告年份</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="如 2026"
+                  value={item.announcementYear ?? ""}
+                  onChange={(event) =>
+                    updateTracker(item.id, {
+                      announcementYear: event.target.value.trim() || undefined,
+                    })
+                  }
+                />
+              </label>
+              <label className="field-block">
+                <span>活动年份</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="如 2026"
+                  value={item.activityYear ?? ""}
+                  onChange={(event) =>
+                    updateTracker(item.id, {
+                      activityYear: event.target.value.trim() || undefined,
+                    })
+                  }
+                />
+              </label>
+              <label className="field-block">
+                <span>入学年份</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="如 2027"
+                  value={item.admissionYear ?? ""}
+                  onChange={(event) =>
+                    updateTracker(item.id, {
+                      admissionYear: event.target.value.trim() || undefined,
+                    })
+                  }
+                />
+              </label>
+              <label className="field-block">
+                <span>面向届别</span>
+                <input
+                  type="text"
+                  placeholder="如 2027届"
+                  value={item.graduationCohort ?? ""}
+                  onChange={(event) =>
+                    updateTracker(item.id, {
+                      graduationCohort: event.target.value.trim() || undefined,
+                    })
+                  }
+                />
+              </label>
+            </div>
+
             {item.relatedLinks && item.relatedLinks.length > 0 && (
               <div className="material-section">
                 <span className="quick-search-label">关联的补充/更正公告（{item.relatedLinks.length}）：</span>
@@ -1515,6 +1582,12 @@ export function SavedCollegesWorkspace() {
         </div>
       ) : (
         <>
+          {/* 通用材料准备中心（独立于单项目提交状态，可展开核对） */}
+          <SharedMaterialsDrawer
+            items={items}
+            onApplyTemplate={(itemId, labels) => applyMaterialTemplate(itemId, labels)}
+          />
+
           {/* 视图切换 + 统一导出操作条 */}
           <div className="workbench-view-bar">
             <div className="pill-filter-row" role="tablist" aria-label="工作台视图切换">
@@ -1630,6 +1703,23 @@ export function SavedCollegesWorkspace() {
                         进度：{st || "未设置"}
                       </option>
                     ))}
+                  </select>
+                  <select
+                    className="tier-select"
+                    value={admissionYearFilter}
+                    onChange={(event) => setAdmissionYearFilter(event.target.value)}
+                    aria-label="按入学年份筛选"
+                  >
+                    <option value="all">入学年份：全部</option>
+                    {Array.from(
+                      new Set(items.map((i) => i.admissionYear).filter((y): y is string => Boolean(y))),
+                    )
+                      .sort()
+                      .map((yr) => (
+                        <option key={yr} value={yr}>
+                          {yr} 入学
+                        </option>
+                      ))}
                   </select>
                   {viewMode === "cards" && (
                     <button

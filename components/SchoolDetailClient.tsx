@@ -11,6 +11,7 @@ import { useUserStore } from "@/lib/user-store";
 import { FeedbackModal } from "./FeedbackModal";
 import { type ChannelMetaItem, OfficialChannelsBlock } from "./OfficialChannelsBlock";
 import { SchoolEmblem } from "./SchoolEmblem";
+import { SchoolHistoryTimeline } from "./SchoolHistoryTimeline";
 
 const UNIT_TYPE_LABELS: Record<string, string> = {
   all: "全部",
@@ -611,6 +612,12 @@ export function SchoolDetailClient({
           </ul>
         )}
       </section>
+
+      {/* 可核验历史公开公告时间线（空时诚实提示“暂未收录 · 查看官网”，不画虚构趋势） */}
+      <SchoolHistoryTimeline
+        institutionId={institution.id}
+        officialUrl={yzbUrl ?? homepageUrl}
+      />
 
       {/* 技术说明折叠：WAF/TLS 状态码仅在展开后展示，主界面给学生可执行的备用路径 */}
       {(institution.dataSourceMode === "public_search_index" || auditErrors.length > 0) && (

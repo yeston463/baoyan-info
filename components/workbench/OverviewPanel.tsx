@@ -12,6 +12,7 @@ import {
   isIntentStatus,
 } from "@/lib/workbench";
 import { SchoolEmblem } from "../SchoolEmblem";
+import { TodayTasksStrip } from "./TodayTasksStrip";
 
 type FeedUpdateRow = {
   id: string;
@@ -129,6 +130,16 @@ export function OverviewPanel({
 
   return (
     <div className="overview-grid">
+      {/* 统一今日任务与提醒中心（可忽略但不改申请状态 + 显式分母进度汇总） */}
+      <div className="overview-card-full">
+        <TodayTasksStrip
+          items={items}
+          todayKey={todayKey}
+          followedUpdates={followedUpdates}
+          onJumpEdit={onJumpEdit}
+        />
+      </div>
+
       {/* 首屏「下一步做什么」高优先级行动卡 */}
       <section className="overview-card overview-card-full overview-next-card">
         <div className="overview-card-head">

@@ -9,6 +9,7 @@ import {
   parseDirectoryQuery,
   type SearchableDirectoryRow,
 } from "@/lib/directory-search";
+import { toBeijingDateKey } from "@/lib/domain";
 import { useFollowedColleges } from "@/lib/followed-store";
 import {
   BASELINE_STATS,
@@ -21,6 +22,7 @@ import type { CoverageStats, Institution } from "@/lib/types";
 import { useUserStore } from "@/lib/user-store";
 import { CoverageDrawer } from "./CoverageDrawer";
 import { SchoolEmblem } from "./SchoolEmblem";
+import { TodayTasksStrip } from "./workbench/TodayTasksStrip";
 
 type TierKey =
   | "all"
@@ -161,6 +163,7 @@ export function CoverageWorkspace() {
   const [onlyTuimianHits, setOnlyTuimianHits] = useState(false);
   const [onlyDirectLinks, setOnlyDirectLinks] = useState(false);
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
+  const todayKey = useMemo(() => toBeijingDateKey(new Date()), []);
   const [recentUpdates, setRecentUpdates] = useState<
     Array<{
       id: string;
@@ -1014,7 +1017,16 @@ export function CoverageWorkspace() {
 
         {/* 6. 非搜索态：个人快捷区 + 近期动态（搜索时被结果取代，不挡首屏） */}
         {!hasHitFilter && tier === "all" && province === "全部" && (
-          <div className="home-context-grid">
+          <>
+            {isReturningUser && followedItems.length > 0 && (
+              <TodayTasksStrip
+                items={followedItems}
+                todayKey={todayKey}
+                followedUpdates={recentUpdates}
+                compact
+              />
+            )}
+            <div className="home-context-grid">
             <section className="home-context-card" aria-label="快速开始与最近浏览">
               {!isReturningUser ? (
                 <>
@@ -1101,6 +1113,7 @@ export function CoverageWorkspace() {
               </section>
             )}
           </div>
+          </>
         )}
 
         <div ref={resultsAnchorRef} className="search-results-anchor" />
