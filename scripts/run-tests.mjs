@@ -12,6 +12,7 @@ try {
     [
       tscBin,
       "tests/domain.test.ts",
+      "tests/workbench.test.ts",
       "--outDir",
       outDir,
       "--module",
@@ -26,9 +27,15 @@ try {
     ],
     { stdio: "inherit" },
   );
-  execFileSync(process.execPath, ["--test", path.join(outDir, "tests", "domain.test.js")], {
-    stdio: "inherit",
-  });
+  execFileSync(
+    process.execPath,
+    [
+      "--test",
+      path.join(outDir, "tests", "domain.test.js"),
+      path.join(outDir, "tests", "workbench.test.js"),
+    ],
+    { stdio: "inherit" },
+  );
 } finally {
   rmSync(outDir, { recursive: true, force: true });
 }

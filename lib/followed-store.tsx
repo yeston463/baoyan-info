@@ -2,36 +2,21 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { toBeijingDateKey } from "./domain";
-import type { AppStatus, MaterialKey } from "./validation";
+import {
+  type AppStatus,
+  type CustomMaterialItem,
+  type FollowTierTag,
+  type FollowedCollegeItem,
+  type MaterialKey,
+  sanitizeFollowedList,
+} from "./validation";
 
-export type FollowTierTag = "" | "冲刺" | "稳妥" | "保底";
-
-export type FollowedCollegeItem = {
-  id: string;
-  institutionId: string;
-  schoolName: string;
-  moe211?: boolean;
-  moe985: boolean;
-  doubleFirstClass?: boolean;
-  added2025?: boolean;
-  campusName: string;
-  unitName: string;
-  unitType: string;
-  isTuimianColumn: boolean;
-  url: string;
-  note: string;
-  tierTag?: FollowTierTag;
-  appStatus?: AppStatus;
-  personalDeadline?: string;
-  interviewDate?: string;
-  portalNote?: string;
-  materials?: Partial<Record<MaterialKey, boolean>>;
-  lastCheckedDate: string | null;
-  savedAt: string;
-};
+export type { FollowTierTag, FollowedCollegeItem };
 
 const STORAGE_KEY = "baoyan-info.followed-colleges.v1";
 const SYNC_CODE_STORAGE_KEY = "baoyan-info.sync-code.v1";
+const SYNC_VERSION_STORAGE_KEY = "baoyan-info.sync-version.v1";
+const VIEW_STORAGE_KEY = "baoyan-info.saved-view.v1";
 
 let cachedRaw: string | null = null;
 let cachedItems: FollowedCollegeItem[] = [];
@@ -122,8 +107,59 @@ export function useFollowedColleges() {
     [],
   );
 
+  const addApplication = useCallback(
+    (entry: Omit<FollowedCollegeItem, "lastCheckedDate" | "savedAt">): string => {
+      const current = readSnapshot();
+      const uniqueId = current.some((i) => i.id === entry.id)
+        ? `${entry.id}-${Date.now().toString(36)}`
+        : entry.id;
+      writeItems([
+        {
+          ...entry,
+          id: uniqueId,
+          lastCheckedDate: null,
+          savedAt: new Date().toISOString(),
+        },
+        ...current,
+      ]);
+      return uniqueId;
+    },
+    [],
+  );
+
+  const duplicateAsBatch = useCallback((sourceId: string, batchLabel: string): boolean => {
+    const current = readSnapshot();
+    const src = current.find((i) => i.id === sourceId);
+    if (!src) return false;
+    const newId = `${src.id}::b-${Date.now().toString(36)}`;
+    const clone: FollowedCollegeItem = {
+      ...src,
+      id: newId,
+      batchLabel: batchLabel.trim() || "新批次",
+      appStatus: "待关注",
+      personalDeadline: undefined,
+      examDate: undefined,
+      interviewDate: undefined,
+      interviewTime: undefined,
+      materials: {},
+      customMaterials: (src.customMaterials ?? []).map((cm) => ({
+        ...cm,
+        done: false,
+      })),
+      lastCheckedDate: null,
+      savedAt: new Date().toISOString(),
+    };
+    writeItems([clone, ...current]);
+    return true;
+  }, []);
+
   const removeFollow = useCallback((id: string) => {
     writeItems(readSnapshot().filter((item) => item.id !== id));
+  }, []);
+
+  const removeMany = useCallback((ids: string[]) => {
+    const rm = new Set(ids);
+    writeItems(readSnapshot().filter((item) => !rm.has(item.id)));
   }, []);
 
   const toggleCheckedToday = useCallback((id: string) => {
@@ -158,18 +194,31 @@ export function useFollowedColleges() {
       patch: Partial<
         Pick<
           FollowedCollegeItem,
-          "appStatus" | "personalDeadline" | "interviewDate" | "portalNote"
+          | "appStatus"
+          | "batchLabel"
+          | "personalDeadline"
+          | "examDate"
+          | "interviewDate"
+          | "interviewTime"
+          | "portalNote"
         >
       >,
     ) => {
       writeItems(
-        readSnapshot().map((item) =>
-          item.id === id ? { ...item, ...patch } : item,
-        ),
+        readSnapshot().map((item) => (item.id === id ? { ...item, ...patch } : item)),
       );
     },
     [],
   );
+
+  const batchUpdateStatus = useCallback((ids: string[], appStatus: AppStatus) => {
+    const target = new Set(ids);
+    writeItems(
+      readSnapshot().map((item) =>
+        target.has(item.id) ? { ...item, appStatus } : item,
+      ),
+    );
+  }, []);
 
   const toggleMaterial = useCallback((id: string, key: MaterialKey) => {
     writeItems(
@@ -182,75 +231,97 @@ export function useFollowedColleges() {
     );
   }, []);
 
+  const toggleMaterialSkipped = useCallback((id: string, key: MaterialKey) => {
+    writeItems(
+      readSnapshot().map((item) => {
+        if (item.id !== id) return item;
+        const prev = new Set<MaterialKey>(item.skippedMaterials ?? []);
+        if (prev.has(key)) prev.delete(key);
+        else prev.add(key);
+        return { ...item, skippedMaterials: Array.from(prev) };
+      }),
+    );
+  }, []);
+
+  const addCustomMaterial = useCallback((id: string, label: string) => {
+    const clean = label.trim().slice(0, 60);
+    if (!clean) return;
+    writeItems(
+      readSnapshot().map((item) => {
+        if (item.id !== id) return item;
+        const prev = item.customMaterials ?? [];
+        if (prev.some((m) => m.label === clean)) return item;
+        return {
+          ...item,
+          customMaterials: [
+            ...prev,
+            { id: `cm-${Date.now().toString(36)}-${prev.length}`, label: clean, done: false },
+          ],
+        };
+      }),
+    );
+  }, []);
+
+  const toggleCustomMaterial = useCallback((id: string, customId: string) => {
+    writeItems(
+      readSnapshot().map((item) => {
+        if (item.id !== id) return item;
+        return {
+          ...item,
+          customMaterials: (item.customMaterials ?? []).map((m) =>
+            m.id === customId ? { ...m, done: !m.done } : m,
+          ),
+        };
+      }),
+    );
+  }, []);
+
+  const removeCustomMaterial = useCallback((id: string, customId: string) => {
+    writeItems(
+      readSnapshot().map((item) => {
+        if (item.id !== id) return item;
+        return {
+          ...item,
+          customMaterials: (item.customMaterials ?? []).filter((m) => m.id !== customId),
+        };
+      }),
+    );
+  }, []);
+
+  const applyMaterialTemplate = useCallback((id: string, labels: string[]) => {
+    writeItems(
+      readSnapshot().map((item) => {
+        if (item.id !== id) return item;
+        const prev = item.customMaterials ?? [];
+        const existing = new Set(prev.map((m) => m.label));
+        const additions: CustomMaterialItem[] = labels
+          .filter((l) => l.trim() && !existing.has(l.trim()))
+          .map((l, idx) => ({
+            id: `cm-${Date.now().toString(36)}-${idx}`,
+            label: l.trim(),
+            done: false,
+          }));
+        if (additions.length === 0) return item;
+        return { ...item, customMaterials: [...prev, ...additions] };
+      }),
+    );
+  }, []);
+
   const replaceItems = useCallback((nextItems: FollowedCollegeItem[]) => {
     writeItems(nextItems);
   }, []);
 
   const importItems = useCallback((rawList: unknown): { added: number; skipped: number } => {
     if (!Array.isArray(rawList)) return { added: 0, skipped: 0 };
+    const sanitized = sanitizeFollowedList(rawList) as unknown as FollowedCollegeItem[];
     const current = readSnapshot();
     const seen = new Set(current.map((item) => item.id));
-    const validAdditions: FollowedCollegeItem[] = [];
-    let skipped = 0;
-
-    for (const candidate of rawList) {
-      if (!candidate || typeof candidate !== "object") {
-        skipped += 1;
-        continue;
-      }
-      const c = candidate as Partial<FollowedCollegeItem>;
-      if (
-        typeof c.id !== "string" ||
-        !c.id ||
-        typeof c.institutionId !== "string" ||
-        typeof c.schoolName !== "string" ||
-        typeof c.unitName !== "string" ||
-        typeof c.url !== "string" ||
-        !/^https?:\/\//.test(c.url) ||
-        seen.has(c.id)
-      ) {
-        skipped += 1;
-        continue;
-      }
-      seen.add(c.id);
-      const tierTag: FollowTierTag =
-        c.tierTag === "冲刺" || c.tierTag === "稳妥" || c.tierTag === "保底"
-          ? c.tierTag
-          : "";
-      validAdditions.push({
-        id: c.id,
-        institutionId: c.institutionId,
-        schoolName: c.schoolName,
-        moe211: typeof c.moe211 === "boolean" ? c.moe211 : undefined,
-        moe985: Boolean(c.moe985),
-        doubleFirstClass:
-          typeof c.doubleFirstClass === "boolean" ? c.doubleFirstClass : undefined,
-        added2025: typeof c.added2025 === "boolean" ? c.added2025 : undefined,
-        campusName: typeof c.campusName === "string" ? c.campusName : "校本部",
-        unitName: c.unitName,
-        unitType: typeof c.unitType === "string" ? c.unitType : "college",
-        isTuimianColumn: Boolean(c.isTuimianColumn),
-        url: c.url,
-        note: typeof c.note === "string" ? c.note : "",
-        tierTag,
-        appStatus: typeof c.appStatus === "string" ? (c.appStatus as AppStatus) : "",
-        personalDeadline:
-          typeof c.personalDeadline === "string" ? c.personalDeadline : undefined,
-        interviewDate:
-          typeof c.interviewDate === "string" ? c.interviewDate : undefined,
-        portalNote: typeof c.portalNote === "string" ? c.portalNote : "",
-        materials:
-          c.materials && typeof c.materials === "object" ? c.materials : {},
-        lastCheckedDate: typeof c.lastCheckedDate === "string" ? c.lastCheckedDate : null,
-        savedAt:
-          typeof c.savedAt === "string" ? c.savedAt : new Date().toISOString(),
-      });
+    const additions = sanitized.filter((item) => !seen.has(item.id));
+    const skipped = rawList.length - additions.length;
+    if (additions.length > 0) {
+      writeItems([...additions, ...current]);
     }
-
-    if (validAdditions.length > 0) {
-      writeItems([...validAdditions, ...current]);
-    }
-    return { added: validAdditions.length, skipped };
+    return { added: additions.length, skipped: Math.max(0, skipped) };
   }, []);
 
   const clearAll = useCallback(() => {
@@ -262,12 +333,21 @@ export function useFollowedColleges() {
     count: items.length,
     isFollowed,
     toggleFollow,
+    addApplication,
+    duplicateAsBatch,
     removeFollow,
+    removeMany,
     toggleCheckedToday,
     updateNote,
     updateTierTag,
     updateTracker,
+    batchUpdateStatus,
     toggleMaterial,
+    toggleMaterialSkipped,
+    addCustomMaterial,
+    toggleCustomMaterial,
+    removeCustomMaterial,
+    applyMaterialTemplate,
     replaceItems,
     importItems,
     clearAll,
@@ -288,6 +368,49 @@ export function writeStoredSyncCode(code: string): void {
   try {
     if (code) window.localStorage.setItem(SYNC_CODE_STORAGE_KEY, code);
     else window.localStorage.removeItem(SYNC_CODE_STORAGE_KEY);
+  } catch {
+    // 忽略隐私模式配额限制
+  }
+}
+
+export function readStoredSyncVersion(): number | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(SYNC_VERSION_STORAGE_KEY);
+    if (!raw) return null;
+    const n = Number.parseInt(raw, 10);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeStoredSyncVersion(version: number | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (version && version > 0) {
+      window.localStorage.setItem(SYNC_VERSION_STORAGE_KEY, String(version));
+    } else {
+      window.localStorage.removeItem(SYNC_VERSION_STORAGE_KEY);
+    }
+  } catch {
+    // 忽略隐私模式配额限制
+  }
+}
+
+export function readStoredViewMode(): string {
+  if (typeof window === "undefined") return "overview";
+  try {
+    return window.localStorage.getItem(VIEW_STORAGE_KEY) || "overview";
+  } catch {
+    return "overview";
+  }
+}
+
+export function writeStoredViewMode(view: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(VIEW_STORAGE_KEY, view);
   } catch {
     // 忽略隐私模式配额限制
   }

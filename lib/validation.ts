@@ -45,7 +45,47 @@ export const MATERIAL_LABELS: Record<MaterialKey, string> = {
   submitted: "系统提交/邮寄",
 };
 
-export const SYNC_CODE_REGEX = /^BY-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4}$/;
+export type CustomMaterialItem = {
+  id: string;
+  label: string;
+  done: boolean;
+  skipped?: boolean;
+};
+
+export type FollowTierTag = "" | "冲刺" | "稳妥" | "保底";
+
+export type FollowedCollegeItem = {
+  id: string;
+  institutionId: string;
+  schoolName: string;
+  moe211?: boolean;
+  moe985: boolean;
+  doubleFirstClass?: boolean;
+  added2025?: boolean;
+  campusName: string;
+  unitName: string;
+  unitType: string;
+  isTuimianColumn: boolean;
+  isCustom?: boolean;
+  batchLabel?: string;
+  url: string;
+  note: string;
+  tierTag?: FollowTierTag;
+  appStatus?: AppStatus;
+  personalDeadline?: string;
+  examDate?: string;
+  interviewDate?: string;
+  interviewTime?: string;
+  portalNote?: string;
+  materials?: Partial<Record<MaterialKey, boolean>>;
+  skippedMaterials?: MaterialKey[];
+  customMaterials?: CustomMaterialItem[];
+  lastCheckedDate: string | null;
+  savedAt: string;
+};
+
+export const SYNC_CODE_REGEX =
+  /^BY-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4}$/;
 
 export function normalizeSyncCode(raw: string): string {
   return raw.trim().toUpperCase().replace(/\s+/g, "");
@@ -68,6 +108,15 @@ export function sanitizeDateInput(raw: unknown): string | undefined {
   return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : undefined;
 }
 
+export function sanitizeTimeRangeInput(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const s = raw.trim().replace("：", ":");
+  if (/^([01]\d|2[0-3]):[0-5]\d(-([01]\d|2[0-3]):[0-5]\d)?$/.test(s)) {
+    return s;
+  }
+  return undefined;
+}
+
 export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unknown>> {
   if (!Array.isArray(rawList)) return [];
   const out: Array<Record<string, unknown>> = [];
@@ -76,7 +125,7 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
   for (const item of rawList.slice(0, 500)) {
     if (!item || typeof item !== "object") continue;
     const c = item as Record<string, unknown>;
-    const id = typeof c.id === "string" ? c.id.trim().slice(0, 80) : "";
+    const id = typeof c.id === "string" ? c.id.trim().slice(0, 100) : "";
     const institutionId =
       typeof c.institutionId === "string" ? c.institutionId.trim().slice(0, 16) : "";
     const schoolName =
@@ -108,6 +157,29 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
       if (rawMat[key]) materials[key] = true;
     }
 
+    const skippedMaterials: MaterialKey[] = Array.isArray(c.skippedMaterials)
+      ? c.skippedMaterials.filter((k): k is MaterialKey =>
+          MATERIAL_KEYS.includes(k as MaterialKey),
+        )
+      : [];
+
+    const customMaterials: CustomMaterialItem[] = [];
+    if (Array.isArray(c.customMaterials)) {
+      for (const cm of c.customMaterials.slice(0, 20)) {
+        if (!cm || typeof cm !== "object") continue;
+        const rec = cm as Record<string, unknown>;
+        const cid = typeof rec.id === "string" ? rec.id.trim().slice(0, 48) : "";
+        const label = typeof rec.label === "string" ? rec.label.trim().slice(0, 60) : "";
+        if (!cid || !label) continue;
+        customMaterials.push({
+          id: cid,
+          label,
+          done: Boolean(rec.done),
+          skipped: Boolean(rec.skipped),
+        });
+      }
+    }
+
     out.push({
       id,
       institutionId,
@@ -123,14 +195,21 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
       unitType:
         typeof c.unitType === "string" ? c.unitType.trim().slice(0, 40) : "college",
       isTuimianColumn: Boolean(c.isTuimianColumn),
+      isCustom: Boolean(c.isCustom),
+      batchLabel:
+        typeof c.batchLabel === "string" ? c.batchLabel.trim().slice(0, 32) : "",
       url,
       note: typeof c.note === "string" ? c.note.slice(0, 500) : "",
       tierTag,
       appStatus,
       personalDeadline: sanitizeDateInput(c.personalDeadline),
+      examDate: sanitizeDateInput(c.examDate),
       interviewDate: sanitizeDateInput(c.interviewDate),
+      interviewTime: sanitizeTimeRangeInput(c.interviewTime),
       portalNote: typeof c.portalNote === "string" ? c.portalNote.slice(0, 300) : "",
       materials,
+      skippedMaterials,
+      customMaterials,
       lastCheckedDate: sanitizeDateInput(c.lastCheckedDate) ?? null,
       savedAt:
         typeof c.savedAt === "string" ? c.savedAt.slice(0, 64) : new Date().toISOString(),
