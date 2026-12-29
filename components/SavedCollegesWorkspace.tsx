@@ -1171,7 +1171,7 @@ export function SavedCollegesWorkspace({
               </label>
             </div>
 
-            <div className="tracker-grid" style={{ gridTemplateColumns: "1fr 1fr 2fr" }}>
+            <div className="tracker-grid tracker-grid-time">
               <label className="field-block">
                 <span>截止具体时刻（可留空保留全天）</span>
                 <input

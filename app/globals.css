@@ -4674,6 +4674,17 @@ main {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.tracker-grid-time {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.tracker-panel,
+.tracker-grid,
+.tracker-grid > *,
+.custom-material-add-row .sync-input {
+  min-width: 0;
+}
+
 .material-head-row {
   display: flex;
   flex-wrap: wrap;
@@ -4740,9 +4751,9 @@ main {
     grid-template-columns: 1fr;
   }
 
-@media (max-width: 1024px) {
   .tracker-grid-5,
-  .tracker-grid-6 {
+  .tracker-grid-6,
+  .tracker-grid-time {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -4753,7 +4764,8 @@ main {
   }
 
   .tracker-grid-5,
-  .tracker-grid-6 {
+  .tracker-grid-6,
+  .tracker-grid-time {
     grid-template-columns: 1fr;
   }
 
@@ -5998,7 +6010,7 @@ main {
   max-width: 100%;
 }
 
-.tracker-grid-4 {
+.tracker-grid.tracker-grid-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
@@ -6018,7 +6030,7 @@ main {
     grid-template-columns: 1fr;
   }
 
-  .tracker-grid-4 {
+  .tracker-grid.tracker-grid-4 {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -6491,7 +6503,8 @@ main {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  padding: 10px 0 2px;
+  padding: 10px 0 12px;
+  margin-bottom: -12px;
   position: sticky;
   bottom: 0;
   background: var(--surface);
