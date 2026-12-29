@@ -62,6 +62,7 @@ export async function GET(request: NextRequest) {
     sql`
       SELECT
         COUNT(*) FILTER (WHERE status = 'pending')::int AS pending,
+        COUNT(*) FILTER (WHERE status = 'needs_verify')::int AS needs_verify,
         COUNT(*) FILTER (WHERE status = 'approved')::int AS approved,
         COUNT(*) FILTER (WHERE status = 'rejected')::int AS rejected,
         COUNT(*)::int AS total
@@ -84,13 +85,28 @@ export async function GET(request: NextRequest) {
     `,
     sql`
       SELECT i.id, i.canonical_name, i.province, i.moe_985, i.moe_211, i.double_first_class,
-             i.official_portal_url
+             i.official_portal_url,
+             EXISTS (
+               SELECT 1 FROM official_channel_meta c
+               WHERE c.institution_id = i.id AND c.channel_kind = 'portal_system'
+             ) AS has_portal,
+             EXISTS (
+               SELECT 1 FROM official_channel_meta c
+               WHERE c.institution_id = i.id AND c.channel_kind = 'wechat_mp'
+             ) AS has_wechat
       FROM institution i
-      WHERE NOT EXISTS (
-        SELECT 1 FROM official_channel_meta c WHERE c.institution_id = i.id
+      WHERE NOT (
+        EXISTS (
+          SELECT 1 FROM official_channel_meta c
+          WHERE c.institution_id = i.id AND c.channel_kind = 'portal_system'
+        )
+        AND EXISTS (
+          SELECT 1 FROM official_channel_meta c
+          WHERE c.institution_id = i.id AND c.channel_kind = 'wechat_mp'
+        )
       )
       ORDER BY i.moe_985 DESC, i.moe_211 DESC, i.double_first_class DESC, i.id ASC
-      LIMIT 25
+      LIMIT 120
     `,
     sql`
       SELECT id, actor_type, actor_id, action, entity_type, entity_id,
@@ -126,6 +142,7 @@ export async function GET(request: NextRequest) {
       },
       feedback: {
         pending: Number(fb.pending ?? 0),
+        needsVerify: Number(fb.needs_verify ?? 0),
         approved: Number(fb.approved ?? 0),
         rejected: Number(fb.rejected ?? 0),
         total: Number(fb.total ?? 0),
@@ -154,6 +171,8 @@ export async function GET(request: NextRequest) {
           moe211: Boolean(r.moe_211),
           doubleFirstClass: Boolean(r.double_first_class),
           officialPortalUrl: r.official_portal_url ? String(r.official_portal_url) : null,
+          hasPortal: Boolean(r.has_portal),
+          hasWechat: Boolean(r.has_wechat),
         }),
       ),
       auditLogs: (auditRows as Array<Record<string, unknown>>).map((r) => ({

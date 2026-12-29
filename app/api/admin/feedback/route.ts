@@ -5,7 +5,13 @@ import { getNeonSql, isNeonConfigured } from "@/lib/neon";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const ALLOWED_STATUS_FILTERS = new Set(["pending", "approved", "rejected", "all"]);
+const ALLOWED_STATUS_FILTERS = new Set([
+  "pending",
+  "needs_verify",
+  "approved",
+  "rejected",
+  "all",
+]);
 
 export async function GET(request: NextRequest) {
   const auth = isAdminRequestAuthorized(request);
@@ -38,7 +44,9 @@ export async function GET(request: NextRequest) {
                  f.wechat_name, f.note, f.status, f.created_at
           FROM link_feedback f
           LEFT JOIN institution i ON i.id = f.institution_id
-          ORDER BY (f.status = 'pending') DESC, f.created_at DESC
+          ORDER BY
+            CASE f.status WHEN 'pending' THEN 0 WHEN 'needs_verify' THEN 1 ELSE 2 END ASC,
+            f.created_at DESC
           LIMIT 150
         `
       : await sql`

@@ -5475,3 +5475,51 @@ main {
     display: none;
   }
 }
+
+/* Batch 8: school detail hero v2 & channel feedback actions */
+.school-detail-hero-v2 {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 18px;
+}
+
+.school-identity-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.school-primary-entries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.school-search-bar {
+  margin-top: 12px;
+}
+
+.channel-meta-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .school-detail-hero-v2 {
+    padding: 14px;
+  }
+
+  .school-identity-row {
+    align-items: flex-start;
+  }
+
+  .school-primary-entries > * {
+    flex: 1 1 auto;
+    justify-content: center;
+    text-align: center;
+  }
+}

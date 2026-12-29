@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { escapeCsvCell } from "@/lib/csv-export";
 import { useUserStore } from "@/lib/user-store";
 
 type AdminTab = "overview" | "feedback" | "channels" | "monitor";
-type FeedbackStatusFilter = "pending" | "approved" | "rejected" | "all";
+type FeedbackStatusFilter = "pending" | "needs_verify" | "approved" | "rejected" | "all";
+type MissingFilter = "all" | "no_portal" | "no_wechat" | "both_missing";
 
 type ChannelItem = {
   id: string;
@@ -61,6 +63,7 @@ type OverviewPayload = {
   };
   feedback: {
     pending: number;
+    needsVerify: number;
     approved: number;
     rejected: number;
     total: number;
@@ -88,6 +91,8 @@ type OverviewPayload = {
     moe211: boolean;
     doubleFirstClass: boolean;
     officialPortalUrl: string | null;
+    hasPortal: boolean;
+    hasWechat: boolean;
   }>;
   auditLogs: Array<{
     id: string;
@@ -114,6 +119,7 @@ const KIND_LABELS: Record<string, string> = {
 
 const STATUS_LABELS: Record<string, string> = {
   pending: "待审核",
+  needs_verify: "待核验",
   approved: "已通过",
   rejected: "已驳回",
 };
@@ -142,6 +148,8 @@ export function AdminWorkspace() {
   const [tab, setTab] = useState<AdminTab>("overview");
   const [overview, setOverview] = useState<OverviewPayload | null>(null);
   const [overviewError, setOverviewError] = useState<string | null>(null);
+  const [missingFilter, setMissingFilter] = useState<MissingFilter>("all");
+  const [missingQuery, setMissingQuery] = useState("");
 
   // 纠错审核队列
   const [fbStatus, setFbStatus] = useState<FeedbackStatusFilter>("pending");
@@ -353,7 +361,7 @@ export function AdminWorkspace() {
 
   const handleReviewFeedback = async (
     row: FeedbackRow,
-    action: "approve" | "approve_edited" | "reject",
+    action: "approve" | "approve_edited" | "reject" | "needs_verify",
   ) => {
     if (busyFbId) return;
     setBusyFbId(row.id);
@@ -375,22 +383,71 @@ export function AdminWorkspace() {
         status?: string;
         message?: string;
         error?: string;
+        appliedTarget?: string;
+        cacheCleared?: boolean;
       };
       if (!res.ok) {
         notify(payload.message ?? `操作失败 (${res.status})`);
         return;
       }
-      notify(
-        action === "reject"
-          ? "已驳回该条纠错并写入审计日志"
-          : "已审核通过并安全更新官方渠道（已写入审计日志）",
-      );
+      const cacheWarn = payload.cacheCleared === false ? "（注意：缓存清理失败，将在过期后更新）" : "";
+      if (action === "reject") {
+        notify("已驳回该条纠错并写入审计日志");
+      } else if (action === "needs_verify") {
+        notify("已标记为待人工核验并写入审计日志");
+      } else if (payload.appliedTarget === "official_source") {
+        notify(`已审核通过并更新院系官方来源${cacheWarn}`);
+      } else {
+        notify(`已审核通过并写入审计日志${cacheWarn}`);
+      }
       await Promise.all([fetchFeedback(fbStatus), fetchOverview(), fetchChannels(channelQuery)]);
     } catch {
       notify("网络异常，审核提交失败");
     } finally {
       setBusyFbId(null);
     }
+  };
+
+  const filteredMissingSchools = (overview?.missingChannelSchools ?? []).filter((s) => {
+    if (missingFilter === "no_portal" && s.hasPortal) return false;
+    if (missingFilter === "no_wechat" && s.hasWechat) return false;
+    if (missingFilter === "both_missing" && (s.hasPortal || s.hasWechat)) return false;
+    const q = missingQuery.trim().toLowerCase();
+    if (!q) return true;
+    return `${s.id} ${s.schoolName} ${s.province}`.toLowerCase().includes(q);
+  });
+
+  const exportMissingCsv = () => {
+    const header = ["编号", "学校名称", "省份", "标签", "报名系统", "公众号", "研招官网"];
+    const lines = [header.map(escapeCsvCell).join(",")];
+    for (const s of filteredMissingSchools) {
+      const label = s.moe985 ? "985" : s.moe211 ? "211" : s.doubleFirstClass ? "双一流" : "推免";
+      lines.push(
+        [
+          s.id,
+          s.schoolName,
+          s.province,
+          label,
+          s.hasPortal ? "已收录" : "缺",
+          s.hasWechat ? "已收录" : "缺",
+          s.officialPortalUrl ?? "",
+        ]
+          .map(escapeCsvCell)
+          .join(","),
+      );
+    }
+    const blob = new Blob([`\uFEFF${lines.join("\r\n")}\r\n`], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `待补官方渠道清单-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    notify(`已导出 ${filteredMissingSchools.length} 所待补院校 CSV`);
   };
 
   const handleSaveChannel = async (event: FormEvent<HTMLFormElement>) => {
@@ -600,12 +657,12 @@ export function AdminWorkspace() {
               </small>
             </div>
             <div className="kpi-card">
-              <span>待审核纠错</span>
+              <span>待审核 / 待核验</span>
               <strong className={overview.feedback.pending > 0 ? "kpi-pending" : undefined}>
                 {overview.feedback.pending}
               </strong>
               <small>
-                已通过 {overview.feedback.approved} · 已驳回 {overview.feedback.rejected}
+                待核验 {overview.feedback.needsVerify} · 已通过 {overview.feedback.approved} · 驳回 {overview.feedback.rejected}
               </small>
             </div>
             <div className="kpi-card">
@@ -618,11 +675,45 @@ export function AdminWorkspace() {
           <div className="overview-grid">
             <section className="overview-card">
               <div className="overview-card-head">
-                <h3>优先待补充官方渠道（985/211 优先）</h3>
-                <span className="subtle-meta">尚未收录报名系统或公众号</span>
+                <h3>优先待补充官方渠道（{filteredMissingSchools.length}）</h3>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={exportMissingCsv}
+                  disabled={filteredMissingSchools.length === 0}
+                >
+                  导出待补 CSV
+                </button>
               </div>
+              <div className="pill-filter-row" style={{ marginBottom: "8px" }}>
+                {(
+                  [
+                    ["all", "全部缺项"],
+                    ["no_portal", "缺报名系统"],
+                    ["no_wechat", "缺公众号"],
+                    ["both_missing", "全缺"],
+                  ] as const
+                ).map(([k, label]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className={`pill-btn ${missingFilter === k ? "active" : ""}`}
+                    onClick={() => setMissingFilter(k)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="search"
+                className="toolbar-search"
+                style={{ marginBottom: "10px", width: "100%" }}
+                placeholder="搜学校编号、名称或省份"
+                value={missingQuery}
+                onChange={(e) => setMissingQuery(e.target.value)}
+              />
               <ul className="overview-list">
-                {overview.missingChannelSchools.slice(0, 12).map((s) => (
+                {filteredMissingSchools.slice(0, 15).map((s) => (
                   <li key={s.id} className="overview-row">
                     <div>
                       <strong>
@@ -630,6 +721,12 @@ export function AdminWorkspace() {
                       </strong>
                       <span className="subtle-meta">
                         {s.province} · {s.moe985 ? "985" : s.moe211 ? "211" : s.doubleFirstClass ? "双一流" : "推免高校"}
+                        {" · "}
+                        {!s.hasPortal && !s.hasWechat
+                          ? "缺系统/公众号"
+                          : !s.hasPortal
+                            ? "缺报名系统"
+                            : "缺公众号"}
                       </span>
                     </div>
                     <button
@@ -640,7 +737,7 @@ export function AdminWorkspace() {
                         setTab("channels");
                       }}
                     >
-                      去补充渠道 →
+                      去补充 →
                     </button>
                   </li>
                 ))}
@@ -680,7 +777,7 @@ export function AdminWorkspace() {
       {tab === "feedback" && (
         <div className="admin-section-stack">
           <div className="pill-filter-row" role="tablist" aria-label="纠错状态筛选">
-            {(["pending", "approved", "rejected", "all"] as const).map((st) => (
+            {(["pending", "needs_verify", "approved", "rejected", "all"] as const).map((st) => (
               <button
                 key={st}
                 type="button"
@@ -706,6 +803,7 @@ export function AdminWorkspace() {
               {feedbackRows.map((row) => {
                 const draft = getDraft(row);
                 const isPending = row.status === "pending";
+                const isReviewable = isPending || row.status === "needs_verify";
                 return (
                   <article key={row.id} className="app-card">
                     <div className="app-card-head">
@@ -716,7 +814,7 @@ export function AdminWorkspace() {
                             {KIND_LABELS[row.kind] ?? row.kind}
                           </span>
                           <span
-                            className={`tag ${isPending ? "tag-status-warn" : row.status === "approved" ? "tag-status-open" : ""}`}
+                            className={`tag ${isReviewable ? "tag-status-warn" : row.status === "approved" ? "tag-status-open" : ""}`}
                           >
                             {STATUS_LABELS[row.status] ?? row.status}
                           </span>
@@ -788,7 +886,7 @@ export function AdminWorkspace() {
                       </div>
                     </div>
 
-                    {isPending && (
+                    {isReviewable && (
                       <div className="tracker-panel">
                         <div className="tracker-grid">
                           <label className="field-block">
@@ -847,6 +945,18 @@ export function AdminWorkspace() {
                           >
                             修改后通过
                           </button>
+                          {isPending && (
+                            <button
+                              type="button"
+                              className="secondary-button"
+                              disabled={busyFbId === row.id}
+                              onClick={() =>
+                                void handleReviewFeedback(row, "needs_verify")
+                              }
+                            >
+                              标记待核验
+                            </button>
+                          )}
                           <button
                             type="button"
                             className="danger-btn outline"

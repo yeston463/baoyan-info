@@ -19,6 +19,7 @@ export function FeedbackModal({
   unitId,
   unitName,
   defaultUrl,
+  defaultKind,
   onClose,
 }: {
   institutionId: string;
@@ -26,11 +27,12 @@ export function FeedbackModal({
   unitId?: string;
   unitName?: string;
   defaultUrl?: string;
+  defaultKind?: FeedbackKind;
   onClose: () => void;
 }) {
   const { notify } = useUserStore();
   const [kind, setKind] = useState<FeedbackKind>(
-    unitId ? "broken_link" : "tuimian_column",
+    defaultKind ?? (unitId ? "broken_link" : "tuimian_column"),
   );
   const [suggestedUrl, setSuggestedUrl] = useState(
     unitId && defaultUrl ? defaultUrl : "",

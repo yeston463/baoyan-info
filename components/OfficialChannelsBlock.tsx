@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useUserStore } from "@/lib/user-store";
+import { FeedbackModal } from "./FeedbackModal";
 
 export type ChannelMetaItem = {
   id: string;
@@ -13,13 +14,16 @@ export type ChannelMetaItem = {
 
 export function OfficialChannelsBlock({
   institutionId,
+  schoolName,
   initialItems,
 }: {
   institutionId: string;
+  schoolName?: string;
   initialItems?: ChannelMetaItem[];
 }) {
   const { notify } = useUserStore();
   const [items, setItems] = useState<ChannelMetaItem[]>(initialItems ?? []);
+  const [reportItem, setReportItem] = useState<ChannelMetaItem | null>(null);
 
   useEffect(() => {
     if (initialItems) return;
@@ -69,27 +73,49 @@ export function OfficialChannelsBlock({
                 <span className="subtle-meta">{item.sourceNote}</span>
               )}
             </div>
-            {item.channelKind === "wechat_mp" ? (
+            <div className="channel-meta-actions">
+              {item.channelKind === "wechat_mp" ? (
+                <button
+                  type="button"
+                  className="follow-btn"
+                  onClick={() => void copyWechat(item.value)}
+                >
+                  复制「{item.value}」
+                </button>
+              ) : (
+                <a
+                  href={item.value}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="follow-btn active"
+                >
+                  打开系统 ↗
+                </a>
+              )}
               <button
                 type="button"
-                className="follow-btn"
-                onClick={() => void copyWechat(item.value)}
+                className="subtle-link"
+                onClick={() => setReportItem(item)}
               >
-                复制「{item.value}」
+                反馈失效
               </button>
-            ) : (
-              <a
-                href={item.value}
-                target="_blank"
-                rel="noreferrer"
-                className="follow-btn active"
-              >
-                打开系统 ↗
-              </a>
-            )}
+            </div>
           </li>
         ))}
       </ul>
+
+      {reportItem && (
+        <FeedbackModal
+          institutionId={institutionId}
+          schoolName={schoolName ?? institutionId}
+          unitName={reportItem.label}
+          defaultUrl={
+            reportItem.channelKind === "wechat_mp" ? undefined : reportItem.value
+          }
+          defaultKind="broken_link"
+          onClose={() => setReportItem(null)}
+        />
+      )}
     </section>
   );
 }

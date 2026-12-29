@@ -141,10 +141,12 @@ export async function POST(request: NextRequest) {
   `) as Array<Record<string, unknown>>;
 
   const saved = rows[0];
-  await Promise.all([
+  const cacheResults = await Promise.all([
     cacheDeleteKey(`ch:v1:${institutionId}`),
+    cacheDeleteKey("ch:summary:v2"),
     cacheDeleteKey("ch:summary:v1"),
   ]);
+  const cacheCleared = cacheResults.every(Boolean);
 
   const auditId = crypto.randomBytes(16).toString("hex");
   await sql`
@@ -155,7 +157,7 @@ export async function POST(request: NextRequest) {
        ${String(saved.id)}, NULL, ${JSON.stringify(saved)}::json, ${sourceNote || "后台手动维护"}, NOW())
   `;
 
-  return NextResponse.json({ data: saved, auditId }, { status: 201 });
+  return NextResponse.json({ data: saved, auditId, cacheCleared }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {
@@ -188,10 +190,12 @@ export async function DELETE(request: NextRequest) {
   }
 
   const row = deleted[0];
-  await Promise.all([
+  const cacheResults = await Promise.all([
     cacheDeleteKey(`ch:v1:${String(row.institution_id)}`),
+    cacheDeleteKey("ch:summary:v2"),
     cacheDeleteKey("ch:summary:v1"),
   ]);
+  const cacheCleared = cacheResults.every(Boolean);
 
   const auditId = crypto.randomBytes(16).toString("hex");
   await sql`
@@ -202,5 +206,5 @@ export async function DELETE(request: NextRequest) {
        ${id}, ${JSON.stringify(row)}::json, NULL, '后台手动移除官方渠道', NOW())
   `;
 
-  return NextResponse.json({ deleted: true, auditId });
+  return NextResponse.json({ deleted: true, auditId, cacheCleared });
 }

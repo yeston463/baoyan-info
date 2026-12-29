@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { isLikelyHomepageUrl } from "@/lib/coverage-summary-client";
 import { normalizeSearchText } from "@/lib/directory-search";
 import { useFollowedColleges } from "@/lib/followed-store";
 import { recordRecentSchool } from "@/lib/recent-schools-store";
@@ -40,8 +41,14 @@ export function SchoolDetailClient({
 }) {
   const [unitFilter, setUnitFilter] = useState<string>("all");
   const [keyword, setKeyword] = useState("");
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const { isFollowed, toggleFollow } = useFollowedColleges();
+  const [channels, setChannels] = useState<ChannelMetaItem[]>(initialChannels);
+  const [feedbackTarget, setFeedbackTarget] = useState<{
+    unitId?: string;
+    unitName?: string;
+    url?: string;
+    defaultKind?: "broken_link" | "portal_system" | "wechat_mp" | "tuimian_column";
+  } | null>(null);
+  const { isFollowed, toggleFollow, addApplication } = useFollowedColleges();
   const { notify } = useUserStore();
 
   const { institution } = detail;
@@ -50,11 +57,64 @@ export function SchoolDetailClient({
   useEffect(() => {
     recordRecentSchool(institution.id, displayName);
   }, [institution.id, displayName]);
-  const auditErrors = institution.auditErrors ?? [];
-  const portalUrl =
-    institution.officialPortalUrl ?? detail.schoolPortals[0]?.sources[0]?.url;
+
+  // 恢复该校URL里的 ?q= 搜索词，返回时不丢状态
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const initialQ = sp.get("q");
+    if (initialQ) {
+      window.setTimeout(() => setKeyword(initialQ), 0);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/channels/${encodeURIComponent(institution.id)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: { data?: ChannelMetaItem[] } | null) => {
+        if (!cancelled && Array.isArray(payload?.data) && payload.data.length > 0) {
+          setChannels(payload.data);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [institution.id]);
+
+  // 严格区分三个核心入口：报名系统 > 研究生招生网 > 学校主页
+  const portalSystemEntry = channels.find((c) => c.channelKind === "portal_system");
+  const gradSchoolPortalUrl = detail.schoolPortals.find(
+    (p) =>
+      p.unitType === "graduate_school" || /研招|研究生/.test(p.name),
+  )?.sources[0]?.url;
+  const rawOfficialUrl = institution.officialPortalUrl;
+  const officialIsHomepage = isLikelyHomepageUrl(rawOfficialUrl, institution.rootDomain);
+  const yzbUrl = gradSchoolPortalUrl || (!officialIsHomepage ? rawOfficialUrl : undefined);
+  const homepageUrl =
+    officialIsHomepage
+      ? rawOfficialUrl
+      : institution.rootDomain
+        ? `https://www.${institution.rootDomain.replace(/^www\./, "")}/`
+        : undefined;
 
   const kw = normalizeSearchText(keyword);
+
+  const handleKeywordChange = (next: string) => {
+    setKeyword(next);
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (next.trim()) sp.set("q", next);
+      else sp.delete("q");
+      const qs = sp.toString();
+      window.history.replaceState(
+        window.history.state,
+        "",
+        qs ? `${window.location.pathname}?${qs}` : window.location.pathname,
+      );
+    }
+  };
 
   const filteredTuimian = useMemo(() => {
     const list = detail.tuimianColumns ?? [];
@@ -103,22 +163,51 @@ export function SchoolDetailClient({
       moe985: institution.moe985,
       doubleFirstClass: institution.doubleFirstClass,
       added2025: institution.added2025,
+      appStatus: "待关注",
     });
     notify(
       added
-        ? `已加入关注院系：${displayName} · ${entry.unitName}`
+        ? `已加入意向关注：${displayName} · ${entry.unitName}`
         : `已取消关注：${displayName} · ${entry.unitName}`,
+    );
+  };
+
+  const handleAddApply = (entry: {
+    id: string;
+    campusName: string;
+    unitName: string;
+    unitType: string;
+    isTuimianColumn: boolean;
+    url: string;
+  }) => {
+    const res = addApplication({
+      ...entry,
+      institutionId: institution.id,
+      schoolName: displayName,
+      moe211: institution.moe211,
+      moe985: institution.moe985,
+      doubleFirstClass: institution.doubleFirstClass,
+      added2025: institution.added2025,
+      appStatus: "准备材料",
+      note: "",
+    });
+    notify(
+      res.created
+        ? `已加入正式申请：${displayName} · ${entry.unitName}`
+        : `已在申请列表中：${displayName} · ${entry.unitName}`,
     );
   };
 
   const copyShareUrl = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      notify(`已复制 ${displayName} 导航页链接`);
+      notify(`已复制 ${displayName} 详情页链接`);
     } catch {
       notify("复制失败，请直接复制浏览器地址栏");
     }
   };
+
+  const auditErrors = institution.auditErrors ?? [];
 
   return (
     <section className="page-section school-detail-page">
@@ -129,131 +218,120 @@ export function SchoolDetailClient({
         <div className="school-detail-actions">
           <button
             type="button"
-            className="secondary-button"
-            onClick={() => setFeedbackOpen(true)}
+            className="subtle-link"
+            onClick={() => void copyShareUrl()}
           >
-            报错 / 补直链
+            复制链接
           </button>
           <button
             type="button"
-            className="secondary-button"
-            onClick={() => void copyShareUrl()}
+            className="subtle-link"
+            onClick={() => setFeedbackTarget({ defaultKind: "portal_system" })}
           >
-            复制分享链接
+            反馈/补充入口
           </button>
-          {portalUrl && (
+        </div>
+      </div>
+
+      {/* 1. 学校身份 + 2. 三个明确主入口（报名系统优先，绝不把学校主页标成报名入口） */}
+      <header className="school-detail-hero school-detail-hero-v2">
+        <div className="school-identity-row">
+          <SchoolEmblem
+            institutionId={institution.id}
+            name={displayName}
+            size={56}
+            priority
+          />
+          <div className="school-detail-hero-text">
+            <div className="detail-tags">
+              <span className="tag">{institution.id}</span>
+              {institution.moe985 && <span className="tag tag-accent">985</span>}
+              {institution.moe211 ? (
+                <span className="tag">211</span>
+              ) : (
+                <>
+                  {institution.doubleFirstClass && (
+                    <span className="tag tag-accent">双一流</span>
+                  )}
+                  {institution.tuimianReceiverOnly ? (
+                    <span className="tag">科研院所</span>
+                  ) : (
+                    <span className="tag">推免高校</span>
+                  )}
+                  {institution.added2025 && (
+                    <span className="tag tag-status-open">2025新增</span>
+                  )}
+                </>
+              )}
+              {institution.needsMultiCampusCheck && (
+                <span className="tag campus-tag-pill">多校区</span>
+              )}
+              <span className="tag">
+                {institution.province} · {institution.city}
+              </span>
+            </div>
+            <h1>{displayName}</h1>
+            <p className="detail-school">
+              {detail.colleges.length} 个学院或研究所 · {detail.tuimianColumns.length} 条推免专栏
+              {institution.lastCheckedAt ? ` · 最近检查 ${institution.lastCheckedAt}` : ""}
+              {institution.rootDomain ? ` · ${institution.rootDomain}` : ""}
+            </p>
+          </div>
+        </div>
+
+        <div className="school-primary-entries">
+          {portalSystemEntry ? (
             <a
-              href={portalUrl}
+              href={portalSystemEntry.value}
               target="_blank"
               rel="noreferrer"
               className="primary-button"
             >
-              校级官方入口 ↗
+              进入报名系统 ↗
+            </a>
+          ) : (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setFeedbackTarget({ defaultKind: "portal_system" })}
+            >
+              报名系统暂未收录 · 去补充
+            </button>
+          )}
+
+          {yzbUrl && (
+            <a
+              href={yzbUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={portalSystemEntry ? "secondary-button" : "primary-button"}
+            >
+              研究生招生网 ↗
+            </a>
+          )}
+
+          {homepageUrl && (
+            <a
+              href={homepageUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="secondary-button"
+            >
+              学校主页 ↗
             </a>
           )}
         </div>
-      </div>
-
-      <header className="school-detail-hero">
-        <SchoolEmblem
-          institutionId={institution.id}
-          name={displayName}
-          size={64}
-          priority
-        />
-        <div className="school-detail-hero-text">
-          <div className="detail-tags">
-            <span className="tag">{institution.id}</span>
-            {institution.moe985 && <span className="tag tag-accent">985</span>}
-            {institution.moe211 ? (
-              <span className="tag">211</span>
-            ) : (
-              <>
-                {institution.doubleFirstClass && (
-                  <span className="tag tag-accent">双一流</span>
-                )}
-                {institution.tuimianReceiverOnly ? (
-                  <span className="tag">科研院所</span>
-                ) : (
-                  <span className="tag">推免高校</span>
-                )}
-                {institution.added2025 && (
-                  <span className="tag tag-status-open">2025新增</span>
-                )}
-              </>
-            )}
-            {institution.needsMultiCampusCheck && (
-              <span className="tag campus-tag-pill">多校区</span>
-            )}
-            <span className="tag">
-              {institution.province} · {institution.city}
-            </span>
-          </div>
-          <h1>{displayName}</h1>
-          <p className="detail-school">
-            官方域名：{institution.rootDomain ?? "待核"}
-            {institution.aliases.length > 0
-              ? ` · 简称：${institution.aliases.join(" / ")}`
-              : ""}
-            {institution.renameNote ? ` · ${institution.renameNote}` : ""}
-          </p>
-        </div>
       </header>
 
-      <div className="coverage-kpi-grid" aria-label="本校收录统计">
-        <div className="kpi-card">
-          <span>候选二级单元</span>
-          <strong>{detail.colleges.length}</strong>
-          <small>学院 / 研究院 / 附属医院</small>
-        </div>
-        <div className="kpi-card">
-          <span>推免 / 夏令营专栏</span>
-          <strong>{detail.tuimianColumns.length}</strong>
-          <small>官方招生与预报名入口</small>
-        </div>
-        <div className="kpi-card">
-          <span>校级 / 校区入口</span>
-          <strong>{detail.schoolPortals.length}</strong>
-          <small>研招网与分校区研办</small>
-        </div>
-        <div className="kpi-card">
-          <span>校区记录</span>
-          <strong>{institution.campusNotes?.length ?? 1}</strong>
-          <small>
-            {institution.dataSourceMode === "public_search_index"
-              ? "含公开搜索补录项"
-              : "官方页面直采"}
-          </small>
-        </div>
-      </div>
-
-      <OfficialChannelsBlock
-        institutionId={institution.id}
-        initialItems={initialChannels}
-      />
-
-      {institution.dataSourceMode === "public_search_index" && (
-        <div className="callout-warning">
-          <strong>
-            {auditErrors.length > 0
-              ? "原直采受限（已通过公开搜索索引补录名录与核验直链）"
-              : "公开搜索索引补录"}
-          </strong>
-          <p>
-            未绕过 WAF、403/412 或 TLS 校验限制；部分已核验直链可直接跳转，仍指向校级主页的条目请从官网导航进入。
-            {auditErrors.length > 0 ? `原始记录：${auditErrors.join("；")}` : ""}
-          </p>
-        </div>
-      )}
-
-      <div className="toolbar-card coverage-toolbar">
+      {/* 3. 学院搜索（紧贴首屏） */}
+      <div className="toolbar-card coverage-toolbar school-search-bar">
         <input
           type="search"
           className="toolbar-search"
-          placeholder={`搜 ${displayName} 下属学院、研究院、推免专栏或 URL`}
+          placeholder={`搜 ${displayName} 下属学院、研究所或推免专栏（支持全半角）`}
           value={keyword}
-          onChange={(event) => setKeyword(event.target.value)}
-          aria-label={`筛选 ${displayName} 二级学院与专栏`}
+          onChange={(event) => handleKeywordChange(event.target.value)}
+          aria-label={`筛选 ${displayName} 学院或研究所`}
         />
         <div className="pill-filter-row" role="tablist" aria-label="按单位类型筛选">
           {UNIT_FILTER_KEYS.filter(
@@ -273,9 +351,16 @@ export function SchoolDetailClient({
         </div>
       </div>
 
+      {/* 已核验官方报名系统与公众号（含反馈失效按钮） */}
+      <OfficialChannelsBlock
+        institutionId={institution.id}
+        schoolName={displayName}
+        initialItems={channels}
+      />
+
       {filteredTuimian.length > 0 && (
         <section className="detail-block">
-          <h2>推免 / 夏令营专栏入口（{filteredTuimian.length}）</h2>
+          <h2>推免 / 夏令营专栏（{filteredTuimian.length}）</h2>
           <ul className="college-list">
             {filteredTuimian.map((src) => {
               const cleanLabel =
@@ -289,15 +374,43 @@ export function SchoolDetailClient({
                 <li key={src.id} className="college-row">
                   <div className="college-row-top">
                     <div className="college-row-main">
-                      <span className="tag tag-accent">推免专栏</span>
+                      <span className="tag tag-accent">校级专栏</span>
                       <strong>{cleanLabel}</strong>
                     </div>
+                    <div className="table-row-actions">
+                      <button
+                        type="button"
+                        className={`follow-btn ${followed ? "active" : ""}`}
+                        aria-pressed={followed}
+                        onClick={() =>
+                          handleToggle({
+                            id: src.id,
+                            campusName: "校本部",
+                            unitName: cleanLabel,
+                            unitType: "tuimian_column",
+                            isTuimianColumn: true,
+                            url: src.url,
+                          })
+                        }
+                      >
+                        {followed ? "★ 已关注" : "☆ 关注"}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="college-row-links">
+                    <a
+                      href={src.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="subtle-link college-link"
+                    >
+                      打开专栏 ↗
+                    </a>
                     <button
                       type="button"
-                      className={`follow-btn ${followed ? "active" : ""}`}
-                      aria-pressed={followed}
+                      className="subtle-link"
                       onClick={() =>
-                        handleToggle({
+                        handleAddApply({
                           id: src.id,
                           campusName: "校本部",
                           unitName: cleanLabel,
@@ -307,17 +420,23 @@ export function SchoolDetailClient({
                         })
                       }
                     >
-                      {followed ? "★ 已关注" : "☆ 关注"}
+                      + 加入申请
+                    </button>
+                    <button
+                      type="button"
+                      className="subtle-link"
+                      onClick={() =>
+                        setFeedbackTarget({
+                          unitId: src.id,
+                          unitName: cleanLabel,
+                          url: src.url,
+                          defaultKind: "broken_link",
+                        })
+                      }
+                    >
+                      反馈失效
                     </button>
                   </div>
-                  <a
-                    href={src.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="subtle-link college-link"
-                  >
-                    {src.url} ↗
-                  </a>
                 </li>
               );
             })}
@@ -327,10 +446,10 @@ export function SchoolDetailClient({
 
       {detail.schoolPortals.length > 0 && (
         <section className="detail-block">
-          <h2>校级 / 分校区 / 独立医学院入口（{detail.schoolPortals.length}）</h2>
+          <h2>校级 / 分校区研办入口（{detail.schoolPortals.length}）</h2>
           <ul className="college-list">
             {detail.schoolPortals.map((unit) => {
-              const primaryUrl = unit.sources[0]?.url ?? portalUrl ?? "";
+              const primaryUrl = unit.sources[0]?.url ?? yzbUrl ?? homepageUrl ?? "";
               const followed = isFollowed(unit.id);
               return (
                 <li key={unit.id} className="college-row">
@@ -362,17 +481,35 @@ export function SchoolDetailClient({
                       </button>
                     )}
                   </div>
-                  {unit.sources.map((src) => (
-                    <a
-                      key={src.id}
-                      href={src.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="subtle-link college-link"
-                    >
-                      {src.url} ↗
-                    </a>
-                  ))}
+                  <div className="college-row-links">
+                    {unit.sources.map((src) => (
+                      <a
+                        key={src.id}
+                        href={src.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="subtle-link college-link"
+                      >
+                        打开入口 ↗
+                      </a>
+                    ))}
+                    {primaryUrl && (
+                      <button
+                        type="button"
+                        className="subtle-link"
+                        onClick={() =>
+                          setFeedbackTarget({
+                            unitId: unit.id,
+                            unitName: unit.name,
+                            url: primaryUrl,
+                            defaultKind: "broken_link",
+                          })
+                        }
+                      >
+                        反馈失效
+                      </button>
+                    )}
+                  </div>
                 </li>
               );
             })}
@@ -382,15 +519,14 @@ export function SchoolDetailClient({
 
       <section className="detail-block">
         <h2>
-          二级学院 / 系 / 研究院 / 附属医院（{filteredColleges.length} /{" "}
-          {detail.colleges.length}）
+          学院与研究所（{filteredColleges.length} / {detail.colleges.length}）
         </h2>
         {filteredColleges.length === 0 ? (
-          <p className="section-note">没有匹配当前筛选条件的二级单位。</p>
+          <p className="section-note">没有匹配当前筛选条件的学院或研究所。</p>
         ) : (
           <ul className="college-list">
             {filteredColleges.map((unit) => {
-              const primaryUrl = unit.sources[0]?.url ?? portalUrl ?? "";
+              const primaryUrl = unit.sources[0]?.url ?? "";
               const followed = isFollowed(unit.id);
               return (
                 <li key={unit.id} className="college-row">
@@ -424,20 +560,49 @@ export function SchoolDetailClient({
                     )}
                   </div>
                   <div className="college-row-links">
-                    {unit.sources.length > 0 ? (
-                      unit.sources.map((src) => (
+                    {primaryUrl ? (
+                      <>
                         <a
-                          key={src.id}
-                          href={src.url}
+                          href={primaryUrl}
                           target="_blank"
                           rel="noreferrer"
                           className="subtle-link college-link"
                         >
-                          {src.url} ↗
+                          学院官网 ↗
                         </a>
-                      ))
+                        <button
+                          type="button"
+                          className="subtle-link"
+                          onClick={() =>
+                            handleAddApply({
+                              id: unit.id,
+                              campusName: unit.campusName,
+                              unitName: unit.name,
+                              unitType: unit.unitType,
+                              isTuimianColumn: false,
+                              url: primaryUrl,
+                            })
+                          }
+                        >
+                          + 加入申请
+                        </button>
+                        <button
+                          type="button"
+                          className="subtle-link"
+                          onClick={() =>
+                            setFeedbackTarget({
+                              unitId: unit.id,
+                              unitName: unit.name,
+                              url: primaryUrl,
+                              defaultKind: "broken_link",
+                            })
+                          }
+                        >
+                          反馈失效
+                        </button>
+                      </>
                     ) : (
-                      <span className="subtle-meta">暂无直链</span>
+                      <span className="subtle-meta">直链暂未收录</span>
                     )}
                   </div>
                 </li>
@@ -446,11 +611,31 @@ export function SchoolDetailClient({
           </ul>
         )}
       </section>
-      {feedbackOpen && (
+
+      {/* 技术说明折叠：WAF/TLS 状态码仅在展开后展示，主界面给学生可执行的备用路径 */}
+      {(institution.dataSourceMode === "public_search_index" || auditErrors.length > 0) && (
+        <details className="updates-meta-disclosure">
+          <summary>访问受限说明与备用查找路径</summary>
+          <div className="updates-disclosure-body">
+            <p className="subtle-meta">
+              若部分官网链接无法打开，可尝试：1）使用校园网访问；2）在微信搜一搜关注该校官方研究生招生公众号；3）从下方「学校主页」站内搜索进入。
+            </p>
+            {auditErrors.length > 0 && (
+              <p className="subtle-meta">技术记录：{auditErrors.join("；")}</p>
+            )}
+          </div>
+        </details>
+      )}
+
+      {feedbackTarget && (
         <FeedbackModal
           institutionId={institution.id}
           schoolName={displayName}
-          onClose={() => setFeedbackOpen(false)}
+          unitId={feedbackTarget.unitId}
+          unitName={feedbackTarget.unitName}
+          defaultUrl={feedbackTarget.url}
+          defaultKind={feedbackTarget.defaultKind}
+          onClose={() => setFeedbackTarget(null)}
         />
       )}
     </section>

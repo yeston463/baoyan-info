@@ -67,13 +67,15 @@ export async function cacheSetJson(
   }
 }
 
-export async function cacheDeleteKey(key: string): Promise<void> {
+export async function cacheDeleteKey(key: string): Promise<boolean> {
   const redis = getUpstashRedis();
-  if (!redis) return;
+  if (!redis) return true;
   try {
     await redis.del(key);
+    return true;
   } catch {
-    // 缓存清理失败不阻断写操作
+    // 缓存清理失败不阻断写操作，向调用方返回 false 供提示/记录
+    return false;
   }
 }
 
