@@ -6083,9 +6083,24 @@ main {
 }
 
 /* Batch 14: Curated structured programs pilot (/programs) */
+.programs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.programs-toolbar .toolbar-search {
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: none;
+  width: auto;
+}
+
 .programs-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 14px;
   margin-top: 14px;
 }

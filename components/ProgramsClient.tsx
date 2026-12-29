@@ -101,11 +101,11 @@ export function ProgramsClient({
         </Link>
       </div>
 
-      <div className="toolbar-card coverage-toolbar">
+      <div className="toolbar-card programs-toolbar">
         <input
           type="search"
           className="toolbar-search"
-          placeholder="搜学校、专业方向、英语要求（如：直博、CET-6、国科大、清华）"
+          placeholder="搜学校、方向、要求（如：清华、国科大、直博）"
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           aria-label="检索精选结构化招生项目"
