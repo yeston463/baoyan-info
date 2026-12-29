@@ -145,7 +145,13 @@ const AUDIT_STATUS_LABEL: Record<string, { text: string; tone: string }> = {
   manual_review: { text: "小规模/待补", tone: "tag-status-warn" },
 };
 
-export function CoverageWorkspace() {
+export function CoverageWorkspace({
+  initialInstitutions,
+  initialStats,
+}: {
+  initialInstitutions?: Institution[];
+  initialStats?: CoverageStats;
+} = {}) {
   const router = useRouter();
   const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
@@ -153,9 +159,15 @@ export function CoverageWorkspace() {
   const { recent: recentSchools, addRecent, clearRecent } = useRecentSchools();
   const { notify } = useUserStore();
 
-  const [allInstitutions, setAllInstitutions] = useState<Institution[]>(staticInstitutions);
-  const [liveStats, setLiveStats] = useState<CoverageStats | null>(null);
-  const [hasDirectoryData, setHasDirectoryData] = useState(false);
+  const [allInstitutions, setAllInstitutions] = useState<Institution[]>(
+    initialInstitutions && initialInstitutions.length > 0
+      ? initialInstitutions
+      : staticInstitutions,
+  );
+  const [liveStats, setLiveStats] = useState<CoverageStats | null>(initialStats ?? null);
+  const [hasDirectoryData, setHasDirectoryData] = useState(
+    Boolean(initialInstitutions && initialInstitutions.length > 0),
+  );
   const [activeInst, setActiveInst] = useState<Institution | null>(null);
   const [showLimit, setShowLimit] = useState(60);
   const [hitShowLimit, setHitShowLimit] = useState(12);

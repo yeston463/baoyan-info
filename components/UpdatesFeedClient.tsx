@@ -2,17 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toBeijingDateKey } from "@/lib/domain";
 import {
   buildAnnouncementSourceKey,
   useFollowedColleges,
 } from "@/lib/followed-store";
-import {
-  classifyUpdateDates,
-  sortUpdates,
-  type UpdateSortMode,
-} from "@/lib/updates-date";
+import type { UpdateSortMode } from "@/lib/updates-date";
 import { useReadUpdates } from "@/lib/updates-read-store";
 import { useUserStore } from "@/lib/user-store";
 import { FeedbackModal } from "./FeedbackModal";
@@ -30,8 +26,33 @@ type UpdateItem = {
   articleUrl: string;
   publishedAtRaw: string | null;
   publishedDateKey?: string | null;
+  collectedDateKey?: string | null;
   firstSeenAt: string;
   lastCheckedAt?: string;
+  isHistorical?: boolean;
+  isDateUnknown?: boolean;
+};
+
+type UpdatesApiPayload = {
+  data?: UpdateItem[];
+  total?: number;
+  totalInDb?: number;
+  page?: number;
+  totalPages?: number;
+  hasMore?: boolean;
+  availableYears?: string[];
+  monitoredSchoolsInDb?: number;
+  configuredTargetCount?: number;
+  latestSeenAt?: string | null;
+  counts?: {
+    all: number;
+    publishedToday: number;
+    published7d: number;
+    collectedToday: number;
+    tuimian: number;
+    camp: number;
+    unknownDate: number;
+  };
 };
 
 type ChannelSummary = {
@@ -54,8 +75,7 @@ type PrimaryScope = "all" | "followed" | "unread" | "sinceLast";
 type TimeFilter = "all" | "publishedToday" | "published7d" | "collectedToday" | "unknownDate";
 type TypeFilter = "all" | "tuimian" | "camp";
 
-const TUIMIAN_RE = /推免|推荐免试|接收.*免试|预推免/;
-const CAMP_RE = /夏令营|暑期学校|暑期研学|开放日/;
+const PAGE_SIZE = 30;
 
 function inferBatchLabelFromTitle(title: string): string {
   if (/夏令营/.test(title)) return "夏令营";
@@ -85,195 +105,189 @@ export function UpdatesFeedClient() {
   const { notify } = useUserStore();
 
   const [rows, setRows] = useState<UpdateItem[]>([]);
+  const [totalFiltered, setTotalFiltered] = useState<number>(0);
   const [totalInDb, setTotalInDb] = useState<number>(0);
+  const [page, setPage] = useState<number>(1);
+  const [hasMore, setHasMore] = useState<boolean>(false);
+  const [availableYears, setAvailableYears] = useState<string[]>([]);
+  const [monitoredInDb, setMonitoredInDb] = useState<number>(0);
+  const [configuredTargets, setConfiguredTargets] = useState<number>(100);
+  const [latestSeenAt, setLatestSeenAt] = useState<string | null>(null);
+  const [serverCounts, setServerCounts] = useState({
+    all: 0,
+    publishedToday: 0,
+    published7d: 0,
+    collectedToday: 0,
+    tuimian: 0,
+    camp: 0,
+    unknownDate: 0,
+  });
+
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
 
   const [scope, setScope] = useState<PrimaryScope>("all");
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("all");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [yearFilter, setYearFilter] = useState<string>("all");
   const [sortMode, setSortMode] = useState<UpdateSortMode>("official");
   const [keyword, setKeyword] = useState("");
+  const [debouncedQ, setDebouncedQ] = useState("");
   const [channelSummary, setChannelSummary] = useState<ChannelSummary | null>(null);
   const [feedbackSchool, setFeedbackSchool] = useState<{
     id: string;
     name: string;
   } | null>(null);
-  // 保存本次进页面前的上次访问时间（避免 effect 更新后丢失比较基准）
   const [visitCutoff] = useState<string>(() => lastVisitAt);
+  const baselineSeededRef = useRef(false);
+  const reqSeqRef = useRef(0);
 
   const todayKey = useMemo(() => toBeijingDateKey(new Date()), []);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setLoadFailed(false);
-    try {
-      const [updRes, chRes] = await Promise.all([
-        fetch("/api/updates?limit=200", { cache: "no-store" }),
-        fetch("/api/channels/summary"),
-      ]);
-      if (!updRes.ok) {
-        setLoadFailed(true);
+  const followedSchoolIds = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          followedItems
+            .map((i) => i.institutionId)
+            .filter((id) => /^\d{3}$/.test(id)),
+        ),
+      ).sort(),
+    [followedItems],
+  );
+  const followedSet = useMemo(() => new Set(followedSchoolIds), [followedSchoolIds]);
+  const followedQueryKey = followedSchoolIds.join(",");
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedQ(keyword.trim()), 220);
+    return () => window.clearTimeout(t);
+  }, [keyword]);
+
+  const fetchPage = useCallback(
+    async (targetPage: number, append: boolean) => {
+      if (scope === "followed" && followedSchoolIds.length === 0) {
+        setRows([]);
+        setTotalFiltered(0);
+        setHasMore(false);
         setLoading(false);
         return;
       }
-      const updPayload = (await updRes.json()) as {
-        data?: UpdateItem[];
-        totalInDb?: number;
-      };
-      const list = updPayload.data ?? [];
-      setRows(list);
-      setTotalInDb(updPayload.totalInDb ?? list.length);
-      // 首次访问建立历史基线，避免把全部历史公告当成未读提醒
-      initBaselineIfNeeded(list.map((d) => d.id));
-      touchLastVisit();
 
-      if (chRes.ok) {
-        const chPayload = (await chRes.json()) as ChannelSummary;
-        setChannelSummary(chPayload);
+      const mySeq = ++reqSeqRef.current;
+      if (append) setLoadingMore(true);
+      else setLoading(true);
+      setLoadFailed(false);
+
+      const sp = new URLSearchParams();
+      sp.set("page", String(targetPage));
+      sp.set("limit", String(PAGE_SIZE));
+      sp.set("sort", scope === "sinceLast" ? "collected" : sortMode);
+      sp.set("tab", timeFilter);
+      if (typeFilter !== "all") sp.set("type", typeFilter);
+      if (yearFilter !== "all") sp.set("year", yearFilter);
+      if (debouncedQ) sp.set("q", debouncedQ);
+      if (scope === "followed" && followedQueryKey) {
+        sp.set("institutionIds", followedQueryKey);
       }
-    } catch {
-      setLoadFailed(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [initBaselineIfNeeded, touchLastVisit]);
+
+      try {
+        const res = await fetch(`/api/updates?${sp.toString()}`, { cache: "no-store" });
+        if (mySeq !== reqSeqRef.current) return;
+        if (!res.ok) {
+          setLoadFailed(true);
+          return;
+        }
+        const payload = (await res.json()) as UpdatesApiPayload;
+        if (mySeq !== reqSeqRef.current) return;
+        const incoming = payload.data ?? [];
+        setRows((prev) => {
+          if (!append) return incoming;
+          const seen = new Set(prev.map((x) => x.id));
+          return [...prev, ...incoming.filter((x) => !seen.has(x.id))];
+        });
+        setPage(payload.page ?? targetPage);
+        setTotalFiltered(payload.total ?? incoming.length);
+        setTotalInDb(payload.totalInDb ?? incoming.length);
+        setHasMore(Boolean(payload.hasMore));
+        if (Array.isArray(payload.availableYears)) setAvailableYears(payload.availableYears);
+        if (typeof payload.monitoredSchoolsInDb === "number") {
+          setMonitoredInDb(payload.monitoredSchoolsInDb);
+        }
+        if (typeof payload.configuredTargetCount === "number") {
+          setConfiguredTargets(payload.configuredTargetCount);
+        }
+        if (payload.latestSeenAt !== undefined) setLatestSeenAt(payload.latestSeenAt);
+        if (payload.counts) setServerCounts(payload.counts);
+
+        if (!baselineSeededRef.current && incoming.length > 0 && scope === "all") {
+          baselineSeededRef.current = true;
+          initBaselineIfNeeded(incoming.map((d) => d.id));
+          touchLastVisit();
+        }
+      } catch {
+        if (mySeq === reqSeqRef.current) setLoadFailed(true);
+      } finally {
+        if (mySeq === reqSeqRef.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
+      }
+    },
+    [
+      scope,
+      followedSchoolIds.length,
+      followedQueryKey,
+      sortMode,
+      timeFilter,
+      typeFilter,
+      yearFilter,
+      debouncedQ,
+      initBaselineIfNeeded,
+      touchLastVisit,
+    ],
+  );
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void fetchPage(1, false);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [fetchPage]);
 
   useEffect(() => {
     let cancelled = false;
-    const run = async () => {
-      try {
-        const [updRes, chRes] = await Promise.all([
-          fetch("/api/updates?limit=200", { cache: "no-store" }),
-          fetch("/api/channels/summary"),
-        ]);
-        if (cancelled) return;
-        if (!updRes.ok) {
-          setLoadFailed(true);
-          setLoading(false);
-          return;
-        }
-        const updPayload = (await updRes.json()) as {
-          data?: UpdateItem[];
-          totalInDb?: number;
-        };
-        const list = updPayload.data ?? [];
-        setRows(list);
-        setTotalInDb(updPayload.totalInDb ?? list.length);
-        initBaselineIfNeeded(list.map((d) => d.id));
-        touchLastVisit();
-        if (chRes.ok) {
-          setChannelSummary((await chRes.json()) as ChannelSummary);
-        }
-      } catch {
-        if (!cancelled) setLoadFailed(true);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-    void run();
+    fetch("/api/channels/summary")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: ChannelSummary | null) => {
+        if (!cancelled && payload) setChannelSummary(payload);
+      })
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [initBaselineIfNeeded, touchLastVisit]);
-
-  const followedSchoolIds = useMemo(
-    () => new Set(followedItems.map((i) => i.institutionId)),
-    [followedItems],
-  );
-
-  const monitoredSchoolIds = useMemo(
-    () => new Set(rows.map((r) => r.institutionId)),
-    [rows],
-  );
-
-  // 检查是否关注了未纳入自动动态监测的学校（用于区分“无新动态”与“来源未覆盖”）
-  const unmonitoredFollowed = useMemo(
-    () =>
-      Array.from(followedSchoolIds).filter(
-        (id) => /^\d{3}$/.test(id) && !monitoredSchoolIds.has(id),
-      ),
-    [followedSchoolIds, monitoredSchoolIds],
-  );
-
-  const normalizedRows = useMemo(() => {
-    const cutoffMs = visitCutoff ? Date.parse(visitCutoff) : Number.NaN;
-    return rows.map((r) => {
-      const flags = classifyUpdateDates(
-        {
-          publishedAtRaw: r.publishedAtRaw,
-          publishedDateKey: r.publishedDateKey,
-          firstSeenAt: r.firstSeenAt,
-        },
-        todayKey,
-      );
-      const seenMs = Date.parse(r.firstSeenAt);
-      const isSinceLast =
-        !Number.isNaN(cutoffMs) && !Number.isNaN(seenMs) && seenMs > cutoffMs;
-      return {
-        ...r,
-        publishedDateKey: flags.publishedDateKey,
-        collectedDateKey: flags.collectedDateKey,
-        isPublishedToday: flags.isPublishedToday,
-        isPublished7d: flags.isPublished7d,
-        isCollectedToday: flags.isCollectedToday,
-        isHistorical: flags.isHistorical,
-        isDateUnknown: flags.isDateUnknown,
-        isSinceLast,
-      };
-    });
-  }, [rows, todayKey, visitCutoff]);
-
-  const counts = useMemo(() => {
-    let followed = 0;
-    let unread = 0;
-    let sinceLast = 0;
-    let publishedToday = 0;
-    let published7d = 0;
-    let collectedToday = 0;
-    let unknownDate = 0;
-    for (const r of normalizedRows) {
-      if (followedSchoolIds.has(r.institutionId)) followed += 1;
-      if (isUnread(r.id)) unread += 1;
-      if (r.isSinceLast) sinceLast += 1;
-      if (r.isPublishedToday) publishedToday += 1;
-      if (r.isPublished7d) published7d += 1;
-      if (r.isCollectedToday) collectedToday += 1;
-      if (r.isDateUnknown) unknownDate += 1;
-    }
-    return {
-      followed,
-      unread,
-      sinceLast,
-      publishedToday,
-      published7d,
-      collectedToday,
-      unknownDate,
-    };
-  }, [normalizedRows, followedSchoolIds, isUnread]);
+  }, []);
 
   const visible = useMemo(() => {
-    const tokens = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const filtered = normalizedRows.filter((r) => {
-      if (scope === "followed" && !followedSchoolIds.has(r.institutionId)) return false;
+    const cutoffMs = visitCutoff ? Date.parse(visitCutoff) : Number.NaN;
+    return rows.filter((r) => {
       if (scope === "unread" && !isUnread(r.id)) return false;
-      if (scope === "sinceLast" && !r.isSinceLast) return false;
-      if (timeFilter === "publishedToday" && !r.isPublishedToday) return false;
-      if (timeFilter === "published7d" && !r.isPublished7d) return false;
-      if (timeFilter === "collectedToday" && !r.isCollectedToday) return false;
-      if (timeFilter === "unknownDate" && !r.isDateUnknown) return false;
-      if (typeFilter === "tuimian" && !TUIMIAN_RE.test(r.title)) return false;
-      if (typeFilter === "camp" && !CAMP_RE.test(r.title)) return false;
-      if (tokens.length > 0) {
-        const hay = `${r.institutionId} ${r.schoolName} ${r.title}`.toLowerCase();
-        if (!tokens.every((t) => hay.includes(t))) return false;
+      if (scope === "sinceLast") {
+        const seenMs = Date.parse(r.firstSeenAt);
+        if (Number.isNaN(cutoffMs) || Number.isNaN(seenMs) || seenMs <= cutoffMs) {
+          return false;
+        }
       }
       return true;
     });
-    return sortUpdates(filtered, sortMode);
-  }, [normalizedRows, scope, followedSchoolIds, isUnread, timeFilter, typeFilter, keyword, sortMode]);
+  }, [rows, scope, isUnread, visitCutoff]);
 
-  const handleAddOrView = (item: (typeof normalizedRows)[number]) => {
+  const loadedUnreadCount = useMemo(
+    () => visible.filter((r) => isUnread(r.id)).length,
+    [visible, isUnread],
+  );
+
+  const handleAddOrView = (item: UpdateItem) => {
     const sourceKey = buildAnnouncementSourceKey(item.institutionId, item.articleUrl);
     const existing = findBySource(item.institutionId, item.articleUrl, sourceKey);
     if (existing) {
@@ -313,7 +327,9 @@ export function UpdatesFeedClient() {
     setScope("all");
     setTimeFilter("all");
     setTypeFilter("all");
+    setYearFilter("all");
     setKeyword("");
+    setDebouncedQ("");
   };
 
   const channelPct =
@@ -323,29 +339,35 @@ export function UpdatesFeedClient() {
 
   return (
     <section className="page-section updates-compact-page">
-      {/* 紧凑页头：390×844 第一屏直出公告 */}
       <div className="updates-head-compact">
-        <h1>官网动态</h1>
-        {counts.unread > 0 && (
+        <div>
+          <h1>官网动态</h1>
+          <p className="subtle-meta" style={{ margin: "2px 0 0" }}>
+            当前匹配 <strong>{totalFiltered}</strong> 条 · 全库共 <strong>{totalInDb}</strong> 条
+            {monitoredInDb > 0 && ` · 配置监测 ${configuredTargets} 所（有公告 ${monitoredInDb} 所）`}
+            {latestSeenAt && ` · 最近入库 ${latestSeenAt.slice(0, 10)}`}
+          </p>
+        </div>
+        {loadedUnreadCount > 0 && (
           <button
             type="button"
             className="secondary-button compact-btn"
             onClick={() => {
               markAllRead(visible.map((r) => r.id));
-              notify(`已将当前筛选的 ${visible.filter((r) => isUnread(r.id)).length} 条标为已读`);
+              notify(`已将已加载的 ${loadedUnreadCount} 条标为已读`);
             }}
           >
-            当前标为已读 ({visible.filter((r) => isUnread(r.id)).length})
+            当前标为已读 ({loadedUnreadCount})
           </button>
         )}
       </div>
 
-      {/* 紧凑筛选工具栏：整行搜索 + 关注/全部/未读 + 时间/类型/排序 */}
+      {/* 服务端全量筛选工具栏（无 200 条静默截断） */}
       <div className="toolbar-card updates-toolbar-compact">
         <input
           type="search"
           className="toolbar-search"
-          placeholder="搜学校或公告关键词（如：夏令营、推免、浙大）"
+          placeholder="服务端全库检索学校或公告关键词（如：夏令营、推免、浙大）"
           value={keyword}
           onChange={(event) => setKeyword(event.target.value)}
           aria-label="筛选官网更新动态"
@@ -359,7 +381,7 @@ export function UpdatesFeedClient() {
             className={`pill-btn ${scope === "followed" ? "active" : ""}`}
             onClick={() => setScope("followed")}
           >
-            我的关注 ({counts.followed})
+            我的关注 ({followedSchoolIds.length} 校)
           </button>
           <button
             type="button"
@@ -368,7 +390,7 @@ export function UpdatesFeedClient() {
             className={`pill-btn ${scope === "all" ? "active" : ""}`}
             onClick={() => setScope("all")}
           >
-            全部 ({normalizedRows.length})
+            全部 ({totalInDb})
           </button>
           <button
             type="button"
@@ -377,7 +399,7 @@ export function UpdatesFeedClient() {
             className={`pill-btn ${scope === "unread" ? "active" : ""}`}
             onClick={() => setScope("unread")}
           >
-            未读 ({counts.unread})
+            未读
           </button>
           {visitCutoff && (
             <button
@@ -387,7 +409,7 @@ export function UpdatesFeedClient() {
               className={`pill-btn ${scope === "sinceLast" ? "active" : ""}`}
               onClick={() => setScope("sinceLast")}
             >
-              上次后新增 ({counts.sinceLast})
+              上次后新增
             </button>
           )}
         </div>
@@ -399,11 +421,11 @@ export function UpdatesFeedClient() {
             onChange={(e) => setTimeFilter(e.target.value as TimeFilter)}
             aria-label="按时间筛选"
           >
-            <option value="all">时间：全部</option>
-            <option value="publishedToday">今日发布 ({counts.publishedToday})</option>
-            <option value="published7d">近7天发布 ({counts.published7d})</option>
-            <option value="collectedToday">本站今日收录 ({counts.collectedToday})</option>
-            <option value="unknownDate">日期未明确 ({counts.unknownDate})</option>
+            <option value="all">时间：全部 ({serverCounts.all})</option>
+            <option value="publishedToday">今日发布 ({serverCounts.publishedToday})</option>
+            <option value="published7d">近7天发布 ({serverCounts.published7d})</option>
+            <option value="collectedToday">本站今日收录 ({serverCounts.collectedToday})</option>
+            <option value="unknownDate">日期未明确 ({serverCounts.unknownDate})</option>
           </select>
 
           <select
@@ -419,6 +441,21 @@ export function UpdatesFeedClient() {
 
           <select
             className="compact-filter-select"
+            value={yearFilter}
+            onChange={(e) => setYearFilter(e.target.value)}
+            aria-label="按年份筛选"
+          >
+            <option value="all">年份：全部</option>
+            {availableYears.map((yr) => (
+              <option key={yr} value={yr}>
+                {yr} 年
+              </option>
+            ))}
+            <option value="unknown">年份未明</option>
+          </select>
+
+          <select
+            className="compact-filter-select"
             value={sortMode}
             onChange={(e) => setSortMode(e.target.value as UpdateSortMode)}
             aria-label="公告排序方式"
@@ -427,7 +464,11 @@ export function UpdatesFeedClient() {
             <option value="collected">本站新收录 ↓</option>
           </select>
 
-          {(scope !== "all" || timeFilter !== "all" || typeFilter !== "all" || keyword.trim()) && (
+          {(scope !== "all" ||
+            timeFilter !== "all" ||
+            typeFilter !== "all" ||
+            yearFilter !== "all" ||
+            keyword.trim()) && (
             <button type="button" className="subtle-link" onClick={resetFilters}>
               清空
             </button>
@@ -435,7 +476,6 @@ export function UpdatesFeedClient() {
         </div>
       </div>
 
-      {/* 公告列表（首屏立即可见） */}
       {loading ? (
         <div className="drawer-skeleton" aria-busy="true">
           <div className="skeleton-line wide" />
@@ -448,7 +488,7 @@ export function UpdatesFeedClient() {
           <h3>公告加载失败</h3>
           <p>请检查网络后重试，或直接从「院校导航」进入学校官网查看。</p>
           <div className="empty-actions">
-            <button type="button" className="primary-button" onClick={() => void loadData()}>
+            <button type="button" className="primary-button" onClick={() => void fetchPage(1, false)}>
               重试加载
             </button>
             <Link href="/" className="secondary-button">
@@ -460,24 +500,36 @@ export function UpdatesFeedClient() {
         <div className="empty-state">
           <div className="empty-mark">—</div>
           <h3>
-            {scope === "followed" && unmonitoredFollowed.length > 0 && counts.followed === 0
-              ? "你关注的学校暂未纳入自动动态监测"
-              : scope === "unread" && baselineInitialized
-                ? "暂无新的未读公告"
-                : timeFilter === "publishedToday"
-                  ? "今日暂无确认当天发布的新公告"
-                  : "当前筛选条件下没有公告"}
+            {scope === "followed" && followedSchoolIds.length === 0
+              ? "尚未关注任何高校"
+              : scope === "followed"
+                ? "你关注的学校当前暂无收录公告"
+                : scope === "unread" && baselineInitialized
+                  ? "当前已加载批次暂无未读公告"
+                  : timeFilter === "publishedToday"
+                    ? "今日暂无确认当天发布的新公告"
+                    : "当前筛选条件下没有公告"}
           </h3>
           <p>
-            {scope === "followed" && unmonitoredFollowed.length > 0
-              ? "部分学校官网限制自动访问或仅通过公众号发布，未收录不代表高校未发布。请直接打开学校官网或关注官微。"
+            {scope === "followed" && followedSchoolIds.length > 0
+              ? "目前配置监测 100 所公开可达院校（部分站点限制访问或仅通过公众号发布）。未收录不代表高校未发布，请以学校官网为准。"
               : "未收录不代表高校未发布；你可以切换筛选条件或直接前往学校官网核对。"}
           </p>
           <div className="empty-actions">
-            {scope === "followed" && unmonitoredFollowed.length > 0 && (
-              <Link href={`/schools/${unmonitoredFollowed[0]}`} className="primary-button">
+            {scope === "followed" && followedSchoolIds.length > 0 && (
+              <Link href={`/schools/${followedSchoolIds[0]}`} className="primary-button">
                 查看关注学校官网 →
               </Link>
+            )}
+            {hasMore && (
+              <button
+                type="button"
+                className="secondary-button"
+                disabled={loadingMore}
+                onClick={() => void fetchPage(page + 1, true)}
+              >
+                {loadingMore ? "加载中…" : "继续扫描更早记录"}
+              </button>
             )}
             <button type="button" className="secondary-button" onClick={resetFilters}>
               查看全部公告
@@ -485,114 +537,130 @@ export function UpdatesFeedClient() {
           </div>
         </div>
       ) : (
-        <ul className="updates-feed-list">
-          {visible.map((item) => {
-            const unread = isUnread(item.id);
-            const isFollowedSchool = followedSchoolIds.has(item.institutionId);
-            const sourceKey = buildAnnouncementSourceKey(item.institutionId, item.articleUrl);
-            const existing = findBySource(item.institutionId, item.articleUrl, sourceKey);
-            const sameSchoolApps = followedItems.filter(
-              (f) => f.institutionId === item.institutionId && f.id !== existing?.id,
-            );
-            return (
-              <li
-                key={item.id}
-                className={`update-feed-card ${unread ? "update-feed-unread" : "update-feed-read"}`}
-              >
-                <div className="update-feed-head">
-                  <div className="inst-title-row compact">
-                    <SchoolEmblem
-                      institutionId={item.institutionId}
-                      name={item.schoolName}
-                      size={24}
-                    />
-                    <Link
-                      href={`/schools/${item.institutionId}`}
-                      className="update-school-link"
-                    >
-                      <strong>{item.schoolName}</strong>
-                    </Link>
-                    <span className="tag">校级公告</span>
-                    {isFollowedSchool && (
-                      <span className="tag tag-status-open">已关注学校</span>
-                    )}
-                    {item.isHistorical && <span className="tag">历史参考</span>}
-                    {item.isDateUnknown && <span className="tag">日期未明确</span>}
-                    {unread && <span className="tag tag-status-warn">新</span>}
-                  </div>
-                  <div className="update-date-stack subtle-meta">
-                    <span>
-                      官网：<strong>{item.publishedDateKey ?? item.publishedAtRaw ?? "未明确"}</strong>
-                    </span>
-                    <span>
-                      · 收录：{item.collectedDateKey ?? item.firstSeenAt.slice(0, 10)}
-                    </span>
-                  </div>
-                </div>
-                <a
-                  href={item.articleUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="update-title-link"
-                  onClick={() => markRead(item.id)}
+        <>
+          <ul className="updates-feed-list">
+            {visible.map((item) => {
+              const unread = isUnread(item.id);
+              const isFollowedSchool = followedSet.has(item.institutionId);
+              const sourceKey = buildAnnouncementSourceKey(item.institutionId, item.articleUrl);
+              const existing = findBySource(item.institutionId, item.articleUrl, sourceKey);
+              const sameSchoolApps = followedItems.filter(
+                (f) => f.institutionId === item.institutionId && f.id !== existing?.id,
+              );
+              return (
+                <li
+                  key={item.id}
+                  className={`update-feed-card ${unread ? "update-feed-unread" : "update-feed-read"}`}
                 >
-                  {item.title} ↗
-                </a>
-                <div className="update-feed-meta">
+                  <div className="update-feed-head">
+                    <div className="inst-title-row compact">
+                      <SchoolEmblem
+                        institutionId={item.institutionId}
+                        name={item.schoolName}
+                        size={24}
+                      />
+                      <Link
+                        href={`/schools/${item.institutionId}`}
+                        className="update-school-link"
+                      >
+                        <strong>{item.schoolName}</strong>
+                      </Link>
+                      <span className="tag">校级公告</span>
+                      {isFollowedSchool && (
+                        <span className="tag tag-status-open">已关注学校</span>
+                      )}
+                      {item.isHistorical && <span className="tag">历史参考</span>}
+                      {item.isDateUnknown && <span className="tag">日期未明确</span>}
+                      {unread && <span className="tag tag-status-warn">新</span>}
+                    </div>
+                    <div className="update-date-stack subtle-meta">
+                      <span>
+                        官网：<strong>{item.publishedDateKey ?? item.publishedAtRaw ?? "未明确"}</strong>
+                      </span>
+                      <span>
+                        · 收录：{item.collectedDateKey ?? item.firstSeenAt.slice(0, 10)}
+                      </span>
+                    </div>
+                  </div>
                   <a
                     href={item.articleUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="subtle-link"
+                    className="update-title-link"
                     onClick={() => markRead(item.id)}
                   >
-                    查看原文 ↗
+                    {item.title} ↗
                   </a>
-                  <button
-                    type="button"
-                    className={`follow-btn ${existing ? "active" : ""}`}
-                    onClick={() => handleAddOrView(item)}
-                  >
-                    {existing ? "✓ 已加入 · 查看申请" : "+ 加入申请"}
-                  </button>
-                  {sameSchoolApps.length > 0 && !existing && (
-                    <button
-                      type="button"
-                      className="subtle-link"
-                      onClick={() => {
-                        const target = sameSchoolApps[0];
-                        const ok = attachRelatedAnnouncement(target.id, {
-                          title: item.title,
-                          url: item.articleUrl,
-                        });
-                        markRead(item.id);
-                        notify(
-                          ok
-                            ? `已作为补充公告关联至「${target.schoolName}·${target.unitName}」`
-                            : "该公告已关联",
-                        );
-                      }}
-                    >
-                      关联到「{sameSchoolApps[0].unitName}」
-                    </button>
-                  )}
-                  {unread && (
-                    <button
-                      type="button"
+                  <div className="update-feed-meta">
+                    <a
+                      href={item.articleUrl}
+                      target="_blank"
+                      rel="noreferrer"
                       className="subtle-link"
                       onClick={() => markRead(item.id)}
                     >
-                      已读
+                      查看原文 ↗
+                    </a>
+                    <button
+                      type="button"
+                      className={`follow-btn ${existing ? "active" : ""}`}
+                      onClick={() => handleAddOrView(item)}
+                    >
+                      {existing ? "✓ 已加入 · 查看申请" : "+ 加入申请"}
                     </button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                    {sameSchoolApps.length > 0 && !existing && (
+                      <button
+                        type="button"
+                        className="subtle-link"
+                        onClick={() => {
+                          const target = sameSchoolApps[0];
+                          const ok = attachRelatedAnnouncement(target.id, {
+                            title: item.title,
+                            url: item.articleUrl,
+                          });
+                          markRead(item.id);
+                          notify(
+                            ok
+                              ? `已作为补充公告关联至「${target.schoolName}·${target.unitName}」`
+                              : "该公告已关联",
+                          );
+                        }}
+                      >
+                        关联到「{sameSchoolApps[0].unitName}」
+                      </button>
+                    )}
+                    {unread && (
+                      <button
+                        type="button"
+                        className="subtle-link"
+                        onClick={() => markRead(item.id)}
+                      >
+                        已读
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          {hasMore && (
+            <div className="load-more-row compact-load-more">
+              <button
+                type="button"
+                className="secondary-button"
+                disabled={loadingMore}
+                onClick={() => void fetchPage(page + 1, true)}
+              >
+                {loadingMore
+                  ? "加载中…"
+                  : `加载更多（已显示 ${rows.length} / ${totalFiltered} 条）`}
+              </button>
+            </div>
+          )}
+        </>
       )}
 
-      {/* 折叠区：统计范围、官方渠道完整度与技术说明（置于公告列表下方） */}
       <details className="updates-meta-disclosure">
         <summary>
           收录说明与待补充渠道
@@ -603,7 +671,7 @@ export function UpdatesFeedClient() {
 
         <div className="updates-disclosure-body">
           <p className="subtle-meta">
-            统计范围：全库已收录 {totalInDb} 条公开公告（北京时间 {todayKey}）。首次打开仅将当前历史公告建立为已读基线，后续新收录且命中你关注学校的公告才会在导航显示红点。<strong>未收录不代表高校未发布。</strong>
+            覆盖分层说明：院校库 431 所 ≠ 自动公告监测 <strong>{configuredTargets} 所</strong> ≠ 当前有公开公告 <strong>{monitoredInDb} 所</strong>（北京时间 {todayKey}）。全库服务端分页检索，不再受 200 条前端上限限制。<strong>未收录不代表高校未发布。</strong>
           </p>
 
           {channelSummary && (
@@ -650,7 +718,7 @@ export function UpdatesFeedClient() {
           )}
 
           <p className="subtle-meta">
-            技术说明：仅检查允许公开访问的研招页面；部分站点开启防火墙拦截（如 403/412 或 TLS 校验受限）或仅通过微信公众号发布，本站不绕过访问限制。具体报考要求与截止时间请以原文为准。
+            说明：关注筛选按学校 ID 匹配（校级公告无法自动归属具体二级学院时均按校级展示）；遇 WAF/403/412 或仅在公众号发布的站点不绕过限制。具体要求请以原文为准。
           </p>
         </div>
       </details>

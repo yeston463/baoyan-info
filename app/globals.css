@@ -4990,6 +4990,8 @@ main {
   background: var(--surface);
   display: grid;
   gap: 8px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .home-context-card h2 {
@@ -5038,6 +5040,12 @@ main {
   font-size: 13.5px;
   border-bottom: 1px solid var(--line);
   padding-bottom: 6px;
+  min-width: 0;
+}
+
+.home-updates-mini li > .subtle-meta {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .home-updates-mini li:last-child {
@@ -5047,6 +5055,7 @@ main {
 
 .home-update-link {
   display: flex;
+  flex: 1 1 auto;
   gap: 6px;
   min-width: 0;
   overflow: hidden;
@@ -5059,6 +5068,8 @@ main {
 }
 
 .home-update-title {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -18,7 +18,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 import httpx
-from sqlalchemy import func, select
+from sqlalchemy import func, inspect, select
 
 from .db import configure_database, get_session_factory
 from .models import SourceFeedUpdate
@@ -28,11 +28,19 @@ DATA_DIR = REPO_ROOT / "public" / "data"
 TIMEOUT = httpx.Timeout(6.0, connect=4.0)
 SSL_CTX = ssl.create_default_context()
 
+# 从 public/data/schools/*.json 中真实拥有 tuimianColumns 的院校选取前 100 所
+# 覆盖全部 39 所 985 + 优先 211 + 双一流/热门非211 与国科大（不绕过任何受限站点）
 TARGET_SCHOOL_IDS = [
-    "001", "002", "003", "006", "007", "008", "009", "014", "021", "024",
-    "031", "037", "041", "042", "043", "045", "046", "051", "053", "062",
-    "064", "066", "068", "069", "073", "074", "081", "084", "088", "089",
-    "092", "093", "094", "100", "101", "113", "116", "117", "118", "119",
+    "001", "002", "003", "004", "005", "006", "007", "008", "009", "010",
+    "011", "014", "016", "021", "022", "024", "025", "026", "031", "032",
+    "034", "035", "037", "038", "041", "042", "043", "045", "046", "050",
+    "051", "053", "055", "056", "059", "060", "061", "062", "064", "065",
+    "066", "068", "069", "070", "072", "073", "074", "076", "077", "078",
+    "080", "081", "083", "084", "086", "088", "089", "090", "091", "092",
+    "093", "094", "095", "097", "099", "100", "101", "102", "104", "105",
+    "107", "108", "110", "111", "112", "113", "114", "118", "125", "127",
+    "132", "173", "176", "179", "200", "233", "237", "238", "243", "248",
+    "274", "277", "296", "297", "301", "346", "354", "367", "368", "381",
 ]
 
 KEYWORD_RE = re.compile(
@@ -90,7 +98,10 @@ def _stable_id(iid: str, article_url: str) -> str:
     return hashlib.sha1(f"feed|{iid}|{article_url}".encode()).hexdigest()[:32]
 
 
-def _extract_from_source(item: tuple[str, str]) -> list[dict[str, str | None]]:
+def _extract_from_source(
+    item: tuple[str, str],
+) -> tuple[str, str, str, list[dict[str, str | None]]]:
+    """返回 (institution_id, source_url, status, rows)。status ∈ ok/restricted/error/empty。"""
     iid, source_url = item
     found: list[dict[str, str | None]] = []
     try:
@@ -98,23 +109,25 @@ def _extract_from_source(item: tuple[str, str]) -> list[dict[str, str | None]]:
             timeout=TIMEOUT,
             follow_redirects=True,
             verify=SSL_CTX,
-            headers={"User-Agent": "BaoyanInfoFeedWatch/0.1 (public announcements only)"},
+            headers={"User-Agent": "BaoyanInfoFeedWatch/0.2 (public announcements only)"},
         ) as client:
             r = client.get(source_url)
+            if r.status_code in (401, 403, 412, 418, 429):
+                return iid, source_url, "restricted", []
             if r.status_code >= 400:
-                return []
+                return iid, source_url, "error", []
             ctype = r.headers.get("content-type", "")
             if "html" not in ctype.lower() and ctype:
-                return []
+                return iid, source_url, "empty", []
             raw_html = r.text[:400_000]
     except Exception:
-        return []
+        return iid, source_url, "error", []
 
     parser = _LinkExtractor()
     try:
         parser.feed(raw_html)
     except Exception:
-        return []
+        return iid, source_url, "error", []
 
     base_host = (urlparse(source_url).hostname or "").lower()
     seen_urls: set[str] = set()
@@ -131,7 +144,6 @@ def _extract_from_source(item: tuple[str, str]) -> list[dict[str, str | None]]:
         parsed = urlparse(abs_url)
         if parsed.scheme not in ("http", "https"):
             continue
-        # 仅保留校内或教育网链接
         host = (parsed.hostname or "").lower()
         root_tail = ".".join(base_host.split(".")[-3:])
         if root_tail and root_tail not in host and not host.endswith(".edu.cn"):
@@ -156,16 +168,35 @@ def _extract_from_source(item: tuple[str, str]) -> list[dict[str, str | None]]:
         )
         if len(found) >= 6:
             break
-    return found
+    return iid, source_url, ("ok" if found else "empty"), found
 
 
-def upsert_feed_updates(session, rows: list[dict[str, str | None]], now: datetime) -> int:
-    """幂等写入官网动态：重复巡检仅更新 last_checked_at，绝不覆盖 first_seen_at。"""
+def _table_has_b6_columns(session) -> bool:
+    """检查目标数据库是否已应用 b6updatesdate01 迁移（避免未迁移时写入崩溃）。"""
+    try:
+        cols = {c["name"] for c in inspect(session.bind).get_columns("source_feed_update")}
+        return "published_date" in cols and "last_checked_at" in cols
+    except Exception:
+        return False
+
+
+def upsert_feed_updates(
+    session,
+    rows: list[dict[str, str | None]],
+    now: datetime,
+) -> tuple[int, bool]:
+    """幂等写入官网动态：重复巡检仅更新 last_checked_at，绝不覆盖 first_seen_at。
+    若目标库尚未执行 b6updatesdate01，自动降级仅写入基础列避免定时任务崩溃。
+    """
     if not rows:
-        return 0
+        return 0, _table_has_b6_columns(session)
+
+    has_b6 = _table_has_b6_columns(session)
     before = int(session.scalar(select(func.count()).select_from(SourceFeedUpdate)) or 0)
-    payload = [
-        {
+
+    payload: list[dict[str, object]] = []
+    for r in rows:
+        rec: dict[str, object] = {
             "id": _stable_id(str(r["institution_id"]), str(r["article_url"])),
             "institution_id": str(r["institution_id"]),
             "source_url": str(r["source_url"]),
@@ -173,52 +204,66 @@ def upsert_feed_updates(session, rows: list[dict[str, str | None]], now: datetim
             "article_url": str(r["article_url"]),
             "title_hash": hashlib.sha256(str(r["title"]).encode()).hexdigest(),
             "published_at_raw": r["published_at_raw"],
-            "published_date": r.get("published_date")
-            or parse_official_date_key(r["published_at_raw"]),
             "first_seen_at": now,
-            "last_checked_at": now,
         }
-        for r in rows
-    ]
+        if has_b6:
+            rec["published_date"] = r.get("published_date") or parse_official_date_key(
+                r["published_at_raw"]
+            )
+            rec["last_checked_at"] = now
+        payload.append(rec)
+
+    table = SourceFeedUpdate.__table__
     if session.bind.dialect.name == "postgresql":
         from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-        stmt = pg_insert(SourceFeedUpdate).values(payload)
-        stmt = stmt.on_conflict_do_update(
-            index_elements=["institution_id", "article_url"],
-            set_={
-                "last_checked_at": stmt.excluded.last_checked_at,
-                "published_date": func.coalesce(
-                    SourceFeedUpdate.published_date,
-                    stmt.excluded.published_date,
-                ),
-            },
-        )
+        stmt = pg_insert(table).values(payload)
+        if has_b6:
+            stmt = stmt.on_conflict_do_update(
+                index_elements=["institution_id", "article_url"],
+                set_={
+                    "last_checked_at": stmt.excluded.last_checked_at,
+                    "published_date": func.coalesce(
+                        table.c.published_date,
+                        stmt.excluded.published_date,
+                    ),
+                },
+            )
+        else:
+            stmt = stmt.on_conflict_do_nothing(
+                index_elements=["institution_id", "article_url"]
+            )
         session.execute(stmt)
     else:
         from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
-        stmt = sqlite_insert(SourceFeedUpdate).values(payload)
-        stmt = stmt.on_conflict_do_update(
-            index_elements=["institution_id", "article_url"],
-            set_={
-                "last_checked_at": stmt.excluded.last_checked_at,
-                "published_date": func.coalesce(
-                    SourceFeedUpdate.published_date,
-                    stmt.excluded.published_date,
-                ),
-            },
-        )
+        stmt = sqlite_insert(table).values(payload)
+        if has_b6:
+            stmt = stmt.on_conflict_do_update(
+                index_elements=["institution_id", "article_url"],
+                set_={
+                    "last_checked_at": stmt.excluded.last_checked_at,
+                    "published_date": func.coalesce(
+                        table.c.published_date,
+                        stmt.excluded.published_date,
+                    ),
+                },
+            )
+        else:
+            stmt = stmt.on_conflict_do_nothing(
+                index_elements=["institution_id", "article_url"]
+            )
         session.execute(stmt)
     session.commit()
     total = int(session.scalar(select(func.count()).select_from(SourceFeedUpdate)) or 0)
-    return total - before
+    return total - before, has_b6
 
 
 def main() -> None:
     schools_dir = DATA_DIR / "schools"
     targets: list[tuple[str, str]] = []
     seen_src: set[tuple[str, str]] = set()
+    configured_schools: set[str] = set()
 
     for iid in TARGET_SCHOOL_IDS:
         sp = schools_dir / f"{iid}.json"
@@ -237,17 +282,31 @@ def main() -> None:
                     school_urls.append(u)
         if not school_urls and blk["institution"].get("officialPortalUrl"):
             school_urls.append(blk["institution"]["officialPortalUrl"])
+        if school_urls:
+            configured_schools.add(iid)
         for u in school_urls:
             key = (iid, u)
             if key not in seen_src:
                 seen_src.add(key)
                 targets.append(key)
 
-    print(f"Checking {len(targets)} public announcement sources...")
+    reachable_schools: set[str] = set()
+    notice_schools: set[str] = set()
+    restricted_sources = 0
+    error_sources = 0
     discovered: list[dict[str, str | None]] = []
+
     with ThreadPoolExecutor(max_workers=12) as pool:
-        for batch in pool.map(_extract_from_source, targets):
-            discovered.extend(batch)
+        for iid, _src, status, batch in pool.map(_extract_from_source, targets):
+            if status in ("ok", "empty"):
+                reachable_schools.add(iid)
+            elif status == "restricted":
+                restricted_sources += 1
+            else:
+                error_sources += 1
+            if batch:
+                notice_schools.add(iid)
+                discovered.extend(batch)
 
     deduped: dict[tuple[str, str], dict[str, str | None]] = {}
     for row in discovered:
@@ -255,18 +314,43 @@ def main() -> None:
         if key not in deduped:
             deduped[key] = row
     rows = list(deduped.values())
-    print(f"Discovered {len(rows)} real public announcement links (no deadline guessing).")
+
+    checked_at = datetime.now(UTC)
+    summary = {
+        "checked_at": checked_at.isoformat(),
+        "configured_targets": len(configured_schools),
+        "checked_sources": len(targets),
+        "reachable_schools": len(reachable_schools),
+        "schools_with_notices": len(notice_schools),
+        "skipped_restricted_sources": restricted_sources,
+        "failed_sources": error_sources,
+        "discovered_links": len(rows),
+        "db_written": False,
+        "schema_has_b6_cols": None,
+        "inserted": 0,
+        "total_feed_updates": None,
+    }
 
     db_url = os.getenv("DATABASE_URL")
     if not db_url:
         print("DATABASE_URL not set; skipping DB write.")
+        print("FEED_WATCH_SUMMARY=" + json.dumps(summary, ensure_ascii=False))
         return
 
     configure_database(db_url)
     with get_session_factory()() as session:
-        inserted = upsert_feed_updates(session, rows, datetime.now(UTC))
+        inserted, has_b6 = upsert_feed_updates(session, rows, checked_at)
         total = int(session.scalar(select(func.count()).select_from(SourceFeedUpdate)) or 0)
-    print(f"DONE: inserted={inserted}, total_feed_updates={total}")
+        summary["db_written"] = True
+        summary["schema_has_b6_cols"] = has_b6
+        summary["inserted"] = inserted
+        summary["total_feed_updates"] = total
+        if not has_b6:
+            print(
+                "WARNING: source_feed_update missing b6updatesdate01 columns; "
+                "ran safe base-column insert. Please run `alembic upgrade head`."
+            )
+    print("FEED_WATCH_SUMMARY=" + json.dumps(summary, ensure_ascii=False))
 
 
 if __name__ == "__main__":

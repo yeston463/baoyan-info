@@ -2,19 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { toBeijingDateKey } from "@/lib/domain";
 import { getNeonSql, isNeonConfigured } from "@/lib/neon";
 import { cacheGetJson, cacheSetJson } from "@/lib/redis";
+import { normalizeTimestampIso, type UpdateFilterTab, type UpdateSortMode } from "@/lib/updates-date";
 import {
-  classifyUpdateDates,
-  normalizeTimestampIso,
-  sortUpdates,
-  type UpdateFilterTab,
-  type UpdateSortMode,
-} from "@/lib/updates-date";
+  CONFIGURED_MONITOR_SCHOOL_COUNT,
+  queryUpdatesCollection,
+  type UpdateRecordInput,
+} from "@/lib/updates-query";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const TUIMIAN_RE = /推免|推荐免试|接收.*免试|预推免/;
-const CAMP_RE = /夏令营|暑期学校|暑期研学|开放日/;
 const VALID_TABS = new Set<UpdateFilterTab>([
   "all",
   "followed",
@@ -28,12 +25,22 @@ const VALID_TABS = new Set<UpdateFilterTab>([
 ]);
 
 export async function GET(request: NextRequest) {
+  const todayKey = toBeijingDateKey(new Date());
+
   if (!isNeonConfigured()) {
     return NextResponse.json({
       data: [],
       total: 0,
       totalInDb: 0,
+      page: 1,
+      limit: 30,
+      totalPages: 1,
+      hasMore: false,
       hasRecent: false,
+      availableYears: [],
+      monitoredSchoolsInDb: 0,
+      configuredTargetCount: CONFIGURED_MONITOR_SCHOOL_COUNT,
+      latestSeenAt: null,
       counts: {
         all: 0,
         publishedToday: 0,
@@ -49,21 +56,35 @@ export async function GET(request: NextRequest) {
 
   const params = request.nextUrl.searchParams;
   const institutionId = (params.get("institutionId") ?? "").trim();
+  const institutionIdsRaw = (params.get("institutionIds") ?? "").trim();
+  const institutionIds = institutionIdsRaw
+    ? Array.from(
+        new Set(
+          institutionIdsRaw
+            .split(",")
+            .map((s) => s.trim())
+            .filter((s) => /^\d{3}$/.test(s)),
+        ),
+      ).slice(0, 200)
+    : undefined;
   const q = (params.get("q") ?? "").trim().toLowerCase();
   const rawTab = (params.get("tab") ?? "all").trim();
   const tab: UpdateFilterTab = VALID_TABS.has(rawTab as UpdateFilterTab)
     ? (rawTab as UpdateFilterTab)
     : "all";
+  const rawType = (params.get("type") ?? "all").trim();
+  const type = rawType === "tuimian" || rawType === "camp" ? rawType : "all";
+  const year = (params.get("year") ?? "all").trim();
   const sortMode: UpdateSortMode =
     params.get("sort") === "collected" ? "collected" : "official";
   const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
   const limit = Math.min(
     200,
-    Math.max(1, Number.parseInt(params.get("limit") ?? "120", 10) || 120),
+    Math.max(1, Number.parseInt(params.get("limit") ?? "30", 10) || 30),
   );
-  const todayKey = toBeijingDateKey(new Date());
 
-  const cacheKey = `upd:v2:${todayKey}:${institutionId}:${q}:${tab}:${sortMode}:${page}:${limit}`;
+  const idsSig = institutionIds ? [...institutionIds].sort().join(",") : "";
+  const cacheKey = `upd:v3:${todayKey}:${institutionId}:${idsSig}:${q}:${tab}:${type}:${year}:${sortMode}:${page}:${limit}`;
   const cached = await cacheGetJson<Record<string, unknown>>(cacheKey);
   if (cached) {
     return NextResponse.json(cached, { headers: { "X-Cache": "HIT" } });
@@ -71,10 +92,19 @@ export async function GET(request: NextRequest) {
 
   const sql = getNeonSql();
   if (!sql) {
-    return NextResponse.json({ data: [], total: 0, totalInDb: 0, hasRecent: false });
+    return NextResponse.json({
+      data: [],
+      total: 0,
+      totalInDb: 0,
+      page: 1,
+      limit,
+      totalPages: 1,
+      hasMore: false,
+      hasRecent: false,
+    });
   }
 
-  // 查询全量公告（先在服务端完整分类、统计、筛选、排序，最后再分页，避免截断误差）
+  // 读取全库公告（在服务端全量过滤/排序后再分页，彻底避免 200 条静默截断）
   const rows = (await sql`
     SELECT u.id, u.institution_id, i.canonical_name, i.current_display_name,
            i.moe_211, i.moe_985, i.double_first_class,
@@ -83,97 +113,40 @@ export async function GET(request: NextRequest) {
     JOIN institution i ON i.id = u.institution_id
   `) as Array<Record<string, unknown>>;
 
-  const enriched = rows.map((r) => {
-    const firstSeenIso = normalizeTimestampIso(r.first_seen_at as string | Date | null);
-    const publishedAtRaw = r.published_at_raw ? String(r.published_at_raw) : null;
-    const flags = classifyUpdateDates({ publishedAtRaw, firstSeenAt: firstSeenIso }, todayKey);
-    return {
-      id: String(r.id),
-      institutionId: String(r.institution_id),
-      schoolName: r.current_display_name
-        ? String(r.current_display_name)
-        : String(r.canonical_name),
-      moe211: Boolean(r.moe_211),
-      moe985: Boolean(r.moe_985),
-      doubleFirstClass: Boolean(r.double_first_class),
-      sourceUrl: String(r.source_url),
-      title: String(r.title),
-      articleUrl: String(r.article_url),
-      publishedAtRaw,
-      publishedDateKey: flags.publishedDateKey,
-      firstSeenAt: firstSeenIso,
-      lastCheckedAt: firstSeenIso,
-      isPublishedToday: flags.isPublishedToday,
-      isPublished7d: flags.isPublished7d,
-      isCollectedToday: flags.isCollectedToday,
-      isHistorical: flags.isHistorical,
-      isDateUnknown: flags.isDateUnknown,
-    };
-  });
+  const mapped: UpdateRecordInput[] = rows.map((r) => ({
+    id: String(r.id),
+    institutionId: String(r.institution_id),
+    schoolName: r.current_display_name
+      ? String(r.current_display_name)
+      : String(r.canonical_name),
+    moe211: Boolean(r.moe_211),
+    moe985: Boolean(r.moe_985),
+    doubleFirstClass: Boolean(r.double_first_class),
+    sourceUrl: String(r.source_url),
+    title: String(r.title),
+    articleUrl: String(r.article_url),
+    publishedAtRaw: r.published_at_raw ? String(r.published_at_raw) : null,
+    firstSeenAt: normalizeTimestampIso(r.first_seen_at as string | Date | null),
+  }));
 
-  // 按学校与关键词过滤出统计基线范围
-  const baseScoped = enriched.filter((r) => {
-    if (institutionId && r.institutionId !== institutionId) return false;
-    if (q) {
-      const hay = `${r.institutionId} ${r.schoolName} ${r.title}`.toLowerCase();
-      if (!q.split(/\s+/).filter(Boolean).every((t) => hay.includes(t))) return false;
-    }
-    return true;
-  });
-
-  let publishedToday = 0;
-  let published7d = 0;
-  let collectedToday = 0;
-  let tuimian = 0;
-  let camp = 0;
-  let unknownDate = 0;
-  for (const r of baseScoped) {
-    if (r.isPublishedToday) publishedToday += 1;
-    if (r.isPublished7d) published7d += 1;
-    if (r.isCollectedToday) collectedToday += 1;
-    if (TUIMIAN_RE.test(r.title)) tuimian += 1;
-    if (CAMP_RE.test(r.title)) camp += 1;
-    if (r.isDateUnknown) unknownDate += 1;
-  }
-
-  // 按筛选 tab 过滤（先筛选再排序再分页）
-  const filtered = baseScoped.filter((r) => {
-    if (tab === "publishedToday") return r.isPublishedToday;
-    if (tab === "published7d") return r.isPublished7d;
-    if (tab === "collectedToday") return r.isCollectedToday;
-    if (tab === "tuimian") return TUIMIAN_RE.test(r.title);
-    if (tab === "camp") return CAMP_RE.test(r.title);
-    if (tab === "unknownDate") return r.isDateUnknown;
-    return true;
-  });
-
-  const sorted = sortUpdates(filtered, sortMode);
-  const start = (page - 1) * limit;
-  const pageData = sorted.slice(start, start + limit);
-
-  const payload = {
-    data: pageData,
-    total: sorted.length,
-    totalInDb: enriched.length,
+  const result = queryUpdatesCollection(mapped, {
+    todayKey,
+    institutionId,
+    institutionIds,
+    q,
+    tab,
+    type,
+    year,
+    sort: sortMode,
     page,
     limit,
-    totalPages: Math.max(1, Math.ceil(sorted.length / limit)),
-    hasRecent: published7d > 0,
-    todayKey,
-    sort: sortMode,
-    tab,
-    counts: {
-      all: baseScoped.length,
-      publishedToday,
-      published7d,
-      collectedToday,
-      tuimian,
-      camp,
-      unknownDate,
-    },
+  });
+
+  const payload = {
+    ...result,
     meta: {
       live: true,
-      scope: `已统计全库 ${enriched.length} 条公开收录公告（北京时间 ${todayKey}）；未收录不代表高校未发布`,
+      scope: `全库共 ${result.totalInDb} 条公开收录公告（配置监测 ${result.configuredTargetCount} 所 · 当前有公告 ${result.monitoredSchoolsInDb} 所）；未收录不代表高校未发布`,
       disclaimer:
         "官网发布日期、本站首次发现与最近检查彼此独立；不补猜缺少年份或模糊日期，不根据历史通知标注正在报名。",
     },

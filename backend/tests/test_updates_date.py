@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import sessionmaker
 
 from app.check_updates import parse_official_date_key, upsert_feed_updates
@@ -50,8 +50,9 @@ def test_duplicate_crawl_preserves_first_seen_at():
             "published_at_raw": "2026/09/14",
             "published_date": None,
         }
-        inserted1 = upsert_feed_updates(session, [row], t1)
+        inserted1, has_b6 = upsert_feed_updates(session, [row], t1)
         assert inserted1 == 1
+        assert has_b6 is True
 
         rec = session.scalar(select(SourceFeedUpdate))
         assert rec is not None
@@ -59,10 +60,48 @@ def test_duplicate_crawl_preserves_first_seen_at():
         first_seen_initial = rec.first_seen_at
 
         # Repeat crawl 12h later must NOT overwrite first_seen_at
-        inserted2 = upsert_feed_updates(session, [row], t2)
+        inserted2, _ = upsert_feed_updates(session, [row], t2)
         assert inserted2 == 0
         session.expire_all()
         rec2 = session.scalar(select(SourceFeedUpdate))
         assert rec2 is not None
         assert rec2.first_seen_at == first_seen_initial
         assert rec2.last_checked_at.replace(tzinfo=None) == t2.replace(tzinfo=None)
+
+
+def test_upsert_adapts_safely_when_b6_columns_not_yet_migrated():
+    engine = create_engine("sqlite:///:memory:")
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                """
+                CREATE TABLE source_feed_update (
+                    id VARCHAR(64) PRIMARY KEY,
+                    institution_id VARCHAR(16) NOT NULL,
+                    source_url VARCHAR(1024) NOT NULL,
+                    title VARCHAR(320) NOT NULL,
+                    article_url VARCHAR(1024) NOT NULL,
+                    title_hash VARCHAR(64) NOT NULL,
+                    published_at_raw VARCHAR(64),
+                    first_seen_at DATETIME NOT NULL,
+                    UNIQUE (institution_id, article_url)
+                )
+                """
+            )
+        )
+    Session = sessionmaker(bind=engine)
+    now = datetime(2026, 12, 29, 4, 0, tzinfo=UTC)
+    with Session() as session:
+        row = {
+            "institution_id": "062",
+            "source_url": "https://yjsy.zju.edu.cn/zs",
+            "title": "浙江大学2027年推免招生简章",
+            "article_url": "https://yjsy.zju.edu.cn/zs/123.htm",
+            "published_at_raw": "2026-09-10",
+            "published_date": "2026-09-10",
+        }
+        inserted, has_b6 = upsert_feed_updates(session, [row], now)
+        assert has_b6 is False
+        assert inserted == 1
+        inserted_dup, _ = upsert_feed_updates(session, [row], now + timedelta(hours=1))
+        assert inserted_dup == 0
