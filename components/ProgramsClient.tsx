@@ -3,14 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { buildProgramSourceKey } from "@/lib/application-match";
 import type { CuratedProgram } from "@/lib/curated-programs";
 import { useFollowedColleges } from "@/lib/followed-store";
 import { useUserStore } from "@/lib/user-store";
 import { SchoolEmblem } from "./SchoolEmblem";
-
-function getProgramSourceKey(programId: string): string {
-  return `program:${programId}`;
-}
 
 export function ProgramsClient({
   programs,
@@ -39,6 +36,7 @@ export function ProgramsClient({
         p.schoolName,
         p.collegeName,
         p.title,
+        p.announcementTitle ?? "",
         p.programType,
         p.majors.join(" "),
         p.englishRequirement,
@@ -51,14 +49,16 @@ export function ProgramsClient({
   }, [programs, keyword, tierFilter]);
 
   const handleAddOrView = (p: CuratedProgram) => {
-    const sourceKey = getProgramSourceKey(p.id);
-    const existing = findBySource(p.institutionId, p.officialUrl, sourceKey);
+    const sourceKey = buildProgramSourceKey(p.id);
+    const entryId = `prog-${p.id}`;
+    const targetUrl = p.announcementUrl || p.portalUrl || p.officialUrl;
+    const existing = findBySource(p.institutionId, targetUrl, sourceKey, entryId);
     if (existing) {
       router.push(`/saved?focus=${encodeURIComponent(existing.id)}`);
       return;
     }
     const res = addApplication({
-      id: `prog-${p.id}`,
+      id: entryId,
       institutionId: p.institutionId,
       schoolName: p.schoolName,
       moe985: p.tags.includes("985"),
@@ -66,18 +66,18 @@ export function ProgramsClient({
       doubleFirstClass: p.tags.includes("双一流"),
       campusName: p.collegeName,
       unitName: p.collegeName,
-      unitType: "tuimian_column",
+      unitType: p.level === "college" ? "college" : "tuimian_column",
       isTuimianColumn: true,
-      batchLabel: "预推免",
+      batchLabel: p.programType || "预推免",
       sourceKey,
-      url: p.officialUrl,
+      url: targetUrl,
       tierTag: "",
       appStatus: "待关注",
-      announcementYear: p.activityYear,
+      announcementYear: p.publishedAt ? p.publishedAt.slice(0, 4) : p.activityYear,
       activityYear: p.activityYear,
       admissionYear: p.admissionYear,
       graduationCohort: p.cohort,
-      note: `${p.title}；官方窗口参考：${p.applyWindowText}`,
+      note: `${p.announcementTitle || p.title}；官方窗口参考：${p.applyWindowText}`,
       materials: {},
     });
     if (res.created) {
@@ -132,8 +132,10 @@ export function ProgramsClient({
 
       <div className="programs-grid">
         {visible.map((p) => {
-          const sourceKey = getProgramSourceKey(p.id);
-          const existing = findBySource(p.institutionId, p.officialUrl, sourceKey);
+          const sourceKey = buildProgramSourceKey(p.id);
+          const entryId = `prog-${p.id}`;
+          const targetUrl = p.announcementUrl || p.portalUrl || p.officialUrl;
+          const existing = findBySource(p.institutionId, targetUrl, sourceKey, entryId);
           const isOpen = expandedId === p.id;
           return (
             <article key={p.id} className="program-card">
@@ -153,6 +155,7 @@ export function ProgramsClient({
                           {t}
                         </span>
                       ))}
+                      <span className="tag">{p.level === "college" ? "学院级" : "校级"}</span>
                       <span className="tag">{p.admissionYear}入学</span>
                       <span className="tag">时间参考</span>
                     </div>
@@ -170,6 +173,28 @@ export function ProgramsClient({
               </div>
 
               <dl className="program-meta-dl">
+                {p.announcementTitle && (
+                  <div>
+                    <dt>官方通知</dt>
+                    <dd>
+                      {p.announcementUrl ? (
+                        <a
+                          href={p.announcementUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="update-school-link"
+                        >
+                          {p.announcementTitle} ↗
+                        </a>
+                      ) : (
+                        p.announcementTitle
+                      )}
+                      {p.publishedAt && (
+                        <span className="subtle-meta">（发布 {p.publishedAt}）</span>
+                      )}
+                    </dd>
+                  </div>
+                )}
                 <div>
                   <dt>报名窗口</dt>
                   <dd>{p.applyWindowText}</dd>
@@ -223,6 +248,16 @@ export function ProgramsClient({
                   </button>
                 </div>
                 <div className="school-detail-actions">
+                  {p.announcementUrl && (
+                    <a
+                      href={p.announcementUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="subtle-link program-primary-link"
+                    >
+                      查看官方原文 ↗
+                    </a>
+                  )}
                   {p.portalUrl && (
                     <a
                       href={p.portalUrl}
@@ -230,7 +265,7 @@ export function ProgramsClient({
                       rel="noreferrer"
                       className="subtle-link"
                     >
-                      报名系统 ↗
+                      进入报名系统 ↗
                     </a>
                   )}
                   <a
@@ -239,7 +274,7 @@ export function ProgramsClient({
                     rel="noreferrer"
                     className="subtle-link"
                   >
-                    官方研招 ↗
+                    研招官网 ↗
                   </a>
                 </div>
               </div>

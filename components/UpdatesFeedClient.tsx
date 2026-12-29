@@ -31,12 +31,17 @@ type UpdateItem = {
   lastCheckedAt?: string;
   isHistorical?: boolean;
   isDateUnknown?: boolean;
+  collegeUnitId?: string | null;
+  collegeName?: string | null;
+  attributionLevel?: "college" | "school";
+  attributionMethod?: "url_host" | "title_exact" | "school_default";
 };
 
 type UpdatesApiPayload = {
   data?: UpdateItem[];
   total?: number;
   totalInDb?: number;
+  collegeAttributedCount?: number;
   page?: number;
   totalPages?: number;
   hasMore?: boolean;
@@ -107,12 +112,14 @@ export function UpdatesFeedClient() {
   const [rows, setRows] = useState<UpdateItem[]>([]);
   const [totalFiltered, setTotalFiltered] = useState<number>(0);
   const [totalInDb, setTotalInDb] = useState<number>(0);
+  const [collegeAttrCount, setCollegeAttrCount] = useState<number>(0);
   const [page, setPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState<boolean>(false);
   const [availableYears, setAvailableYears] = useState<string[]>([]);
   const [monitoredInDb, setMonitoredInDb] = useState<number>(0);
   const [configuredTargets, setConfiguredTargets] = useState<number>(100);
   const [latestSeenAt, setLatestSeenAt] = useState<string | null>(null);
+  const [includeSchoolLevel, setIncludeSchoolLevel] = useState<boolean>(true);
   const [serverCounts, setServerCounts] = useState({
     all: 0,
     publishedToday: 0,
@@ -145,19 +152,38 @@ export function UpdatesFeedClient() {
 
   const todayKey = useMemo(() => toBeijingDateKey(new Date()), []);
 
-  const followedSchoolIds = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          followedItems
-            .map((i) => i.institutionId)
-            .filter((id) => /^\d{3}$/.test(id)),
-        ),
-      ).sort(),
-    [followedItems],
-  );
+  // 区分整校关注 vs 指定二级学院关注（精准匹配目标学院，不把无关学院公告混进来）
+  const { followTargets, followedSchoolIds, followedCollegeCount } = useMemo(() => {
+    const targets = new Set<string>();
+    const schools = new Set<string>();
+    const colleges = new Set<string>();
+    const isSchoolWideUnit = (unitType: string, unitName: string) =>
+      unitType === "graduate_school" ||
+      unitType === "campus_graduate_office" ||
+      unitType === "tuimian_column" ||
+      !unitName.trim() ||
+      /校本部|研究生院|校级|官方公告|研招办|学院待定/.test(unitName);
+
+    for (const item of followedItems) {
+      if (!/^\d{3}$/.test(item.institutionId)) continue;
+      schools.add(item.institutionId);
+      if (isSchoolWideUnit(item.unitType, item.unitName)) {
+        targets.add(`${item.institutionId}:*`);
+      } else {
+        const cleanUnitId = item.id.split("::b-")[0];
+        targets.add(`${item.institutionId}:u:${cleanUnitId}`);
+        targets.add(`${item.institutionId}:n:${item.unitName.trim()}`);
+        colleges.add(`${item.institutionId}:${item.unitName.trim()}`);
+      }
+    }
+    return {
+      followTargets: Array.from(targets).sort(),
+      followedSchoolIds: Array.from(schools).sort(),
+      followedCollegeCount: colleges.size,
+    };
+  }, [followedItems]);
   const followedSet = useMemo(() => new Set(followedSchoolIds), [followedSchoolIds]);
-  const followedQueryKey = followedSchoolIds.join(",");
+  const followTargetsKey = followTargets.join(",");
 
   useEffect(() => {
     const t = window.setTimeout(() => setDebouncedQ(keyword.trim()), 220);
@@ -187,8 +213,9 @@ export function UpdatesFeedClient() {
       if (typeFilter !== "all") sp.set("type", typeFilter);
       if (yearFilter !== "all") sp.set("year", yearFilter);
       if (debouncedQ) sp.set("q", debouncedQ);
-      if (scope === "followed" && followedQueryKey) {
-        sp.set("institutionIds", followedQueryKey);
+      if (scope === "followed" && followTargetsKey) {
+        sp.set("followTargets", followTargetsKey);
+        sp.set("includeSchoolLevel", includeSchoolLevel ? "1" : "0");
       }
 
       try {
@@ -209,6 +236,9 @@ export function UpdatesFeedClient() {
         setPage(payload.page ?? targetPage);
         setTotalFiltered(payload.total ?? incoming.length);
         setTotalInDb(payload.totalInDb ?? incoming.length);
+        if (typeof payload.collegeAttributedCount === "number") {
+          setCollegeAttrCount(payload.collegeAttributedCount);
+        }
         setHasMore(Boolean(payload.hasMore));
         if (Array.isArray(payload.availableYears)) setAvailableYears(payload.availableYears);
         if (typeof payload.monitoredSchoolsInDb === "number") {
@@ -237,7 +267,8 @@ export function UpdatesFeedClient() {
     [
       scope,
       followedSchoolIds.length,
-      followedQueryKey,
+      followTargetsKey,
+      includeSchoolLevel,
       sortMode,
       timeFilter,
       typeFilter,
@@ -303,10 +334,10 @@ export function UpdatesFeedClient() {
       moe211: item.moe211,
       moe985: item.moe985,
       doubleFirstClass: item.doubleFirstClass,
-      campusName: "官方公告",
-      unitName: "校级研招公告",
-      unitType: "tuimian_column",
-      isTuimianColumn: true,
+      campusName: item.collegeName ? item.collegeName : "官方公告",
+      unitName: item.collegeName ? item.collegeName : "校级研招公告",
+      unitType: item.attributionLevel === "college" ? "college" : "tuimian_column",
+      isTuimianColumn: item.attributionLevel !== "college",
       batchLabel: batch || undefined,
       sourceKey,
       url: item.articleUrl,
@@ -385,7 +416,8 @@ export function UpdatesFeedClient() {
             className={`pill-btn ${scope === "followed" ? "active" : ""}`}
             onClick={() => setScope("followed")}
           >
-            我的关注 ({followedSchoolIds.length} 校)
+            我的关注 ({followedSchoolIds.length} 校
+            {followedCollegeCount > 0 ? ` · ${followedCollegeCount} 院` : ""})
           </button>
           <button
             type="button"
@@ -467,6 +499,17 @@ export function UpdatesFeedClient() {
             <option value="official">官网发布日期 ↓</option>
             <option value="collected">本站新收录 ↓</option>
           </select>
+
+          {scope === "followed" && followedCollegeCount > 0 && (
+            <label className="inline-toggle-label subtle-meta">
+              <input
+                type="checkbox"
+                checked={includeSchoolLevel}
+                onChange={(e) => setIncludeSchoolLevel(e.target.checked)}
+              />
+              含整校通知
+            </label>
+          )}
 
           {(scope !== "all" ||
             timeFilter !== "all" ||
@@ -569,9 +612,13 @@ export function UpdatesFeedClient() {
                       >
                         <strong>{item.schoolName}</strong>
                       </Link>
-                      <span className="tag">校级公告</span>
+                      {item.attributionLevel === "college" && item.collegeName ? (
+                        <span className="tag tag-accent">学院：{item.collegeName}</span>
+                      ) : (
+                        <span className="tag">校级公告</span>
+                      )}
                       {isFollowedSchool && (
-                        <span className="tag tag-status-open">已关注学校</span>
+                        <span className="tag tag-status-open">已关注</span>
                       )}
                       {item.isHistorical && <span className="tag">历史参考</span>}
                       {item.isDateUnknown && <span className="tag">日期未明确</span>}
@@ -675,7 +722,7 @@ export function UpdatesFeedClient() {
 
         <div className="updates-disclosure-body">
           <p className="subtle-meta">
-            覆盖分层说明：院校库 431 所 ≠ 自动公告监测 <strong>{configuredTargets} 所</strong> ≠ 当前有公开公告 <strong>{monitoredInDb} 所</strong>（北京时间 {todayKey}）。全库服务端分页检索，不再受 200 条前端上限限制。<strong>未收录不代表高校未发布。</strong>
+            覆盖分层说明：院校库 431 所 ≠ 自动公告监测 <strong>{configuredTargets} 所</strong> ≠ 当前有公开公告 <strong>{monitoredInDb} 所</strong>（其中可靠识别二级学院 <strong>{collegeAttrCount} 条</strong>，北京时间 {todayKey}）。全库服务端分页检索，不再受 200 条前端上限限制。<strong>未收录不代表高校未发布。</strong>
           </p>
 
           {channelSummary && (
@@ -722,7 +769,7 @@ export function UpdatesFeedClient() {
           )}
 
           <p className="subtle-meta">
-            说明：关注筛选按学校 ID 匹配（校级公告无法自动归属具体二级学院时均按校级展示）；遇 WAF/403/412 或仅在公众号发布的站点不绕过限制。具体要求请以原文为准。
+            说明：关注筛选支持区分整校与指定二级学院（仅当公告来自二级学院独立域名或标题唯一命中该院全称时标注学院归属，其余按校级公告展示）；遇 WAF/403/412 或仅在公众号发布的站点不绕过限制。具体要求请以原文为准。
           </p>
         </div>
       </details>

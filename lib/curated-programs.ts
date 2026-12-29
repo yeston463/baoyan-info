@@ -1,11 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
+import { buildProgramSourceKey } from "./application-match";
+
+export { buildProgramSourceKey };
+
+export type CuratedProgramLevel = "school" | "college";
 
 export type CuratedProgram = {
   id: string;
   institutionId: string;
   schoolName: string;
+  collegeUnitId?: string | null;
   collegeName: string;
+  level: CuratedProgramLevel;
   title: string;
   programType: string;
   tags: string[];
@@ -20,6 +27,9 @@ export type CuratedProgram = {
   assessmentMode: string;
   materials: string[];
   officialUrl: string;
+  announcementUrl: string | null;
+  announcementTitle: string | null;
+  publishedAt: string | null;
   portalUrl: string | null;
   verifiedAt: string;
   sourceNote: string;
@@ -41,8 +51,4 @@ export function loadCuratedPrograms(
     pilotScope: raw.pilotScope ?? "",
     programs: Array.isArray(raw.programs) ? raw.programs : [],
   };
-}
-
-export function buildProgramSourceKey(programId: string): string {
-  return `program:${programId.trim()}`;
 }

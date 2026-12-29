@@ -1,12 +1,13 @@
 {
   "updatedAt": "2026-12-29",
-  "pilotScope": "精选试点：14 所头部高校与国科大 2027 年入学季（2026 年开展）校级接收推免生官方信息汇总；各二级学院截止时间与细则请以官网原文为准。",
+  "pilotScope": "精选试点：14 所头部高校与国科大 2027 年入学季（2026 年开展）校级接收推免生官方信息汇总；其中 12 所附校级公告/PDF 原文直链、1 所为官方推免专栏（SPA）、1 所待补直链，各二级学院截止时间与细则请以官网原文为准。",
   "programs": [
     {
       "id": "prog-003-2027-tm",
       "institutionId": "003",
       "schoolName": "清华大学",
       "collegeName": "校本部（各院系分流）",
+      "level": "school",
       "title": "清华大学 2027 年接收优秀应届本科毕业生免试攻读研究生（直硕/直博）",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -28,15 +29,19 @@
         "本科成绩单及学业排名证明（校内生免）"
       ],
       "officialUrl": "https://yz.tsinghua.edu.cn/",
+      "announcementUrl": "https://yz.tsinghua.edu.cn/info/1024/3234.htm",
+      "announcementTitle": "清华大学2027年接收推免生报名通知",
+      "publishedAt": null,
       "portalUrl": "https://yzbm.tsinghua.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自清华大学研招网 2027 年接收推免生报名通知，复试费 100 元/人；最终须在教育部推免服务系统确认。"
+      "sourceNote": "摘自清华大学研招网 2027 年接收推免生报名通知（yz.tsinghua.edu.cn/info/1024/3234.htm；接收办法另见 info/1008/3250.htm），复试费 100 元/人；最终须在教育部推免服务系统确认。"
     },
     {
       "id": "prog-001-2027-tm",
       "institutionId": "001",
       "schoolName": "北京大学",
       "collegeName": "校本部（医学部另行通知）",
+      "level": "school",
       "title": "北京大学 2027 年接收推荐免试研究生办法（校本部）",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -58,15 +63,19 @@
         "外语水平证明"
       ],
       "officialUrl": "https://admission.pku.edu.cn/",
+      "announcementUrl": "https://admission.pku.edu.cn/docs/20260831123041610549.pdf",
+      "announcementTitle": "北京大学2027年接收推荐免试研究生办法（校本部）",
+      "publishedAt": "2026-08-31",
       "portalUrl": "https://admission.pku.edu.cn/applications/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自北京大学研招网 2027 年校本部推免接收办法；跨院系及外校考生须提交全部纸质材料。"
+      "sourceNote": "摘自北京大学研招网 2027 年校本部推免接收办法 PDF 原文（栏目页：admission.pku.edu.cn/zsxx/sszs/tjms/index.htm）；跨院系及外校考生须按各院系通知提交材料。"
     },
     {
       "id": "prog-002-2027-tm",
       "institutionId": "002",
       "schoolName": "中国人民大学",
       "collegeName": "校级工作办法（各院系分批报名）",
+      "level": "school",
       "title": "中国人民大学 2027 年接收优秀应届本科毕业生免试攻读研究生",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -87,15 +96,19 @@
         "直博需2封教授专家推荐信"
       ],
       "officialUrl": "https://pgs.ruc.edu.cn/",
+      "announcementUrl": "https://pgs.ruc.edu.cn/info/1053/3624.htm",
+      "announcementTitle": "中国人民大学2027年接收优秀应届本科毕业生免试攻读研究生工作办法",
+      "publishedAt": "2026-09-15",
       "portalUrl": "http://yjsfs.ruc.edu.cn/tp/zs/login/toLogin/tm",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "学校总办法于 2026-09-15 发布；具体报名截止时间按学院各自通知执行。"
+      "sourceNote": "学校总办法于 2026-09-15 在人大研招网发布；具体报名截止时间按各学院通知执行。"
     },
     {
       "id": "prog-062-2027-tm",
       "institutionId": "062",
       "schoolName": "浙江大学",
       "collegeName": "校级统一系统（院系自定细则）",
+      "level": "school",
       "title": "浙江大学 2027 年接收外校推荐免试研究生工作安排",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -115,15 +128,19 @@
         "个人简历与学术成果材料"
       ],
       "officialUrl": "https://yjsy.zju.edu.cn/zs",
+      "announcementUrl": "http://www.grs.zju.edu.cn/yjszs/2026/0805/c28498a3193539/page.htm",
+      "announcementTitle": "浙江大学关于2027年接收外校推荐免试研究生工作安排的通知",
+      "publishedAt": "2026-08-05",
       "portalUrl": "https://yjsy.zju.edu.cn/grsinfo/zs/user/login",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自浙江大学 2027 年接收外校推免生工作安排通知；最终须经教育部推免系统录取。"
+      "sourceNote": "摘自浙江大学研究生招生网 2026-08-05 发布的 2027 年接收外校推免生工作安排通知；最终须经教育部推免系统录取。"
     },
     {
       "id": "prog-043-2027-tm",
       "institutionId": "043",
       "schoolName": "上海交通大学",
       "collegeName": "校本部（各学院分批组织）",
+      "level": "school",
       "title": "上海交通大学 2027 年招收优秀应届本科毕业生免试攻读研究生（含直博）",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -144,15 +161,19 @@
         "科研成果及诚信承诺书"
       ],
       "officialUrl": "https://yzb.sjtu.edu.cn/",
+      "announcementUrl": "https://yzb.sjtu.edu.cn/post/3775",
+      "announcementTitle": "上海交通大学2027年招收优秀应届本科毕业生免试攻读研究生（含直博）办法",
+      "publishedAt": "2026-09-15",
       "portalUrl": null,
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自上海交通大学研招网 2027 年推免办法；不同学院预推免截止时间不一。"
+      "sourceNote": "摘自上海交通大学研招网 2026-09-15 推免办法原文（post/3775）；各学院预推免截止时间不一，暂未收录统一校级预报名系统单页链接。"
     },
     {
       "id": "prog-041-2027-tm",
       "institutionId": "041",
       "schoolName": "复旦大学",
       "collegeName": "校级报考服务系统（临床医学院另行）",
+      "level": "school",
       "title": "复旦大学 2027 级接收推荐免试研究生（含预推免与直博）",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -174,15 +195,19 @@
         "直博另需2封教授专家推荐信与研究计划"
       ],
       "officialUrl": "https://gsao.fudan.edu.cn/",
+      "announcementUrl": "https://gsao.fudan.edu.cn/fb/0b/c15014a785163/page.htm",
+      "announcementTitle": "复旦大学招收2027级推荐免试研究生报名通知",
+      "publishedAt": "2026-07-03",
       "portalUrl": null,
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自复旦大学研究生招生网 2027 级推免预报名说明，各院系开放期略有差异。"
+      "sourceNote": "摘自复旦大学研招网 2026-07-03 报名通知原文；须从研招网进入复旦大学研究生报考服务系统，各院系开放期略有差异。"
     },
     {
       "id": "prog-051-2027-tm",
       "institutionId": "051",
       "schoolName": "南京大学",
       "collegeName": "校级预报名系统（院系自定截止）",
+      "level": "school",
       "title": "南京大学 2027 年接收推荐免试研究生预报名",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -204,15 +229,19 @@
         "直博需2封教授专家推荐意见"
       ],
       "officialUrl": "https://yzb.nju.edu.cn/",
+      "announcementUrl": "https://yzb.nju.edu.cn/d4/57/c47868a840791/page.htm",
+      "announcementTitle": "南京大学2027年接收推荐免试研究生预报名通知",
+      "publishedAt": "2026-08-03",
       "portalUrl": "https://gs.nju.edu.cn/geapp/sys/yjsbmxsd/entrance.do",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自南京大学研究生院 2027 年预报名通知；校内未预报名视为无效申请。"
+      "sourceNote": "摘自南京大学研招网 2026-08-03 预报名通知原文（工作办法另见 yzb.nju.edu.cn/dd/df/c47868a843231/page.htm）；校内未预报名视为无效申请。"
     },
     {
       "id": "prog-064-2027-tm",
       "institutionId": "064",
       "schoolName": "中国科学技术大学",
       "collegeName": "各院系（例：纳米科学技术学院等）",
+      "level": "school",
       "title": "中国科学技术大学 2027 年接收推荐免试研究生（含硕士与直博）",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -232,15 +261,19 @@
         "论文/专利/竞赛获奖证明（可选）"
       ],
       "officialUrl": "https://yz.ustc.edu.cn/",
+      "announcementUrl": "https://yz.ustc.edu.cn/column/184",
+      "announcementTitle": "中国科学技术大学研招在线 · 推免专栏（SPA 动态页面）",
+      "publishedAt": null,
       "portalUrl": "https://tqms.ustc.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自中国科大研招在线与相关院系 2027 年推免预报名通知。"
+      "sourceNote": "中科大研招在线为前端动态渲染站点，此处指向官方推免专栏入口；各院系 2027 年推免接收细则请于该专栏与院系官网查阅。"
     },
     {
       "id": "prog-073-2027-tm",
       "institutionId": "073",
       "schoolName": "武汉大学",
       "collegeName": "各培养单位（例：信管/国问院等）",
+      "level": "school",
       "title": "武汉大学 2027 年接收推荐免试研究生预报名",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -260,15 +293,19 @@
         "获奖及科研成果证明"
       ],
       "officialUrl": "https://yz.whu.edu.cn/",
-      "portalUrl": "https://yz.whu.edu.cn/",
+      "announcementUrl": "https://wdyz.whu.edu.cn/info/1031/8093.htm",
+      "announcementTitle": "武汉大学2027年接收优秀应届本科毕业生免试攻读研究生公告",
+      "publishedAt": "2026-09-17",
+      "portalUrl": "https://ehall.whu.edu.cn/gsapp/sys/wdyjsbm/entrance.do",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "非校园网用户通常仅 6:00–24:00 可访问武大预报名系统；最终须经国家推免系统确认。"
+      "sourceNote": "摘自武汉大学研究生招生信息网 2026-09-17 公告原文；非校园网用户通常仅 6:00–24:00 可访问武大预报名系统，最终须经国家推免系统确认。"
     },
     {
       "id": "prog-074-2027-tm",
       "institutionId": "074",
       "schoolName": "华中科技大学",
       "collegeName": "校级预报名系统（各院系分批考核）",
+      "level": "school",
       "title": "华中科技大学 2027 年接收推荐免试研究生（含直博生）预报名",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -290,15 +327,19 @@
         "二级甲等以上医院体检证明（复试/录取阶段）"
       ],
       "officialUrl": "https://gszs.hust.edu.cn/",
+      "announcementUrl": "https://gszs.hust.edu.cn/info/1106/4142.htm",
+      "announcementTitle": "华中科技大学关于开展2027年接收推荐免试研究生（含直博生）预报名及复试工作安排的通知",
+      "publishedAt": "2026-09-09",
       "portalUrl": null,
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自华中科技大学研招网 2027 年推免预报名及复试安排通知。"
+      "sourceNote": "摘自华科研招网 2026-09-09 预报名通知原文（工作办法另见 gszs.hust.edu.cn/info/1106/4150.htm，2026-09-16 发布）。"
     },
     {
       "id": "prog-084-2027-tm",
       "institutionId": "084",
       "schoolName": "中山大学",
       "collegeName": "校级预推免平台（各院系自定截止）",
+      "level": "school",
       "title": "中山大学 2027 年接收推荐免试研究生（含直博）预报名",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -320,15 +361,19 @@
         "直博需2封副高及以上专家推荐信"
       ],
       "officialUrl": "https://graduate.sysu.edu.cn/zsw/",
+      "announcementUrl": "https://graduate.sysu.edu.cn/zsw/article/540",
+      "announcementTitle": "中山大学2027年推荐优秀应届本科毕业生招生录取工作办法",
+      "publishedAt": "2026-09-10",
       "portalUrl": "https://enroll.sysu.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自中山大学研究生招生网及各院系 2027 年推免接收办法。"
+      "sourceNote": "摘自中山大学研招网 2026-09-10 发布的 2027 年工作办法原文及各院系通知。"
     },
     {
       "id": "prog-101-2027-tm",
       "institutionId": "101",
       "schoolName": "西安交通大学",
       "collegeName": "校级推免系统（各院部执行）",
+      "level": "school",
       "title": "西安交通大学 2027 年推荐免试研究生招生章程",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -348,15 +393,19 @@
         "获奖证书与科研成果"
       ],
       "officialUrl": "https://yz.xjtu.edu.cn/",
+      "announcementUrl": "https://yz.xjtu.edu.cn/xjtutjms_2027.pdf",
+      "announcementTitle": "西安交通大学2027年推荐免试研究生招生章程",
+      "publishedAt": "2026-09-02",
       "portalUrl": "https://yzbm.xjtu.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自西安交通大学 2027 年推荐免试研究生招生章程，最终须在教育部推免系统确认。"
+      "sourceNote": "摘自西安交通大学研招网 2026-09-02 发布的章程 PDF 原文（各院系实施细则汇总见 yz.xjtu.edu.cn/info/1086/4391.htm），最终须在教育部推免系统确认。"
     },
     {
       "id": "prog-037-2027-tm",
       "institutionId": "037",
       "schoolName": "哈尔滨工业大学",
       "collegeName": "校本部（各学部学院分批审核）",
+      "level": "school",
       "title": "哈尔滨工业大学 2027 年接收推免生（含直博）信息采集预报名",
       "programType": "预推免/推免",
       "tags": ["985", "211", "双一流"],
@@ -376,15 +425,19 @@
         "直博通常另需2封专家推荐信及导师知情同意"
       ],
       "officialUrl": "https://yzb.hit.edu.cn/",
+      "announcementUrl": null,
+      "announcementTitle": "校本部 2027 推免信息采集通知（直链待补，请从研招官网进入）",
+      "publishedAt": null,
       "portalUrl": "https://hityzb.hit.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自哈工大研招网 2027 年推免信息采集系统通知，支持跨学科申请。"
+      "sourceNote": "校本部研招网主页已提供推免生信息采集系统入口；当前暂未取得稳定公告原文直链，深圳校区推免栏目见 yzb.hitsz.edu.cn。"
     },
     {
       "id": "prog-113-2027-tm",
       "institutionId": "113",
       "schoolName": "中国科学院大学",
       "collegeName": "校部院系与各中科院院所",
+      "level": "school",
       "title": "中国科学院大学 2027 年接收推荐免试研究生（招生代码 14430）",
       "programType": "预推免/推免",
       "tags": ["双一流", "科研院所"],
@@ -406,9 +459,12 @@
         "部分研究所需2封副教授及以上专家推荐信"
       ],
       "officialUrl": "https://admission.ucas.ac.cn/",
-      "portalUrl": "https://admission.ucas.ac.cn/",
+      "announcementUrl": "https://admission.ucas.ac.cn/ShowArticle/Article/1beb211c-ea0d-4c97-b5ce-61efa7addfcd/1ce07edb-44cc-4973-a974-a5b84626e5e5",
+      "announcementTitle": "中国科学院大学2027年接收推荐免试生章程",
+      "publishedAt": "2026-09-20",
+      "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自国科大 2027 年推免总章程及下属院所公告；不同研究所截止与材料要求差异较大。"
+      "sourceNote": "摘自国科大招生信息网 2026-09-20 章程原文及官方推免申请系统；不同研究所截止与材料要求差异较大。"
     }
   ]
 }

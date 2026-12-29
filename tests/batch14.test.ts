@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildProgramSourceKey, loadCuratedPrograms } from "../lib/curated-programs";
 
-test("B14-1: curated-programs.json holds >=12 real verified programs with honest unknowns and valid URLs", () => {
+test("B14-1: curated-programs.json holds >=12 real verified programs with announcement URLs and honest unknowns", () => {
   const { programs, updatedAt, pilotScope } = loadCuratedPrograms();
   assert.ok(programs.length >= 12, `expected >=12 programs, got ${programs.length}`);
   assert.ok(updatedAt.length >= 10);
@@ -10,6 +10,8 @@ test("B14-1: curated-programs.json holds >=12 real verified programs with honest
 
   const seenIds = new Set<string>();
   const seenKeys = new Set<string>();
+  let directNoticeCount = 0;
+
   for (const p of programs) {
     assert.equal(seenIds.has(p.id), false, `duplicate id ${p.id}`);
     seenIds.add(p.id);
@@ -18,7 +20,25 @@ test("B14-1: curated-programs.json holds >=12 real verified programs with honest
     seenKeys.add(key);
 
     assert.match(p.institutionId, /^\d{3}$/);
-    assert.match(p.officialUrl, /^https:\/\/.+\.(edu|ac)\.cn/);
+    assert.ok(p.level === "school" || p.level === "college");
+    assert.match(p.officialUrl, /^https?:\/\/.+\.(edu|ac)\.cn/);
+    if (p.announcementUrl) {
+      assert.match(
+        p.announcementUrl,
+        /^https?:\/\/.+\.(edu|ac)\.cn/,
+        `invalid announcementUrl on ${p.id}`,
+      );
+      assert.equal(
+        p.announcementUrl.includes("vertexaisearch"),
+        false,
+        `redirect proxy URL not allowed on ${p.id}`,
+      );
+      directNoticeCount += 1;
+    }
+    assert.ok((p.announcementTitle ?? "").length > 0, `missing announcementTitle on ${p.id}`);
+    if (p.publishedAt) {
+      assert.match(p.publishedAt, /^\d{4}-\d{2}-\d{2}$/, `invalid publishedAt on ${p.id}`);
+    }
     if (p.portalUrl) {
       assert.match(p.portalUrl, /^https?:\/\/.+\.(edu|ac)\.cn/);
     }
@@ -29,4 +49,5 @@ test("B14-1: curated-programs.json holds >=12 real verified programs with honest
     assert.ok(p.materials.length >= 1);
     assert.match(p.verifiedAt, /^\d{4}-\d{2}-\d{2}$/);
   }
+  assert.ok(directNoticeCount >= 12, `expected >=12 direct announcement URLs, got ${directNoticeCount}`);
 });

@@ -6165,6 +6165,27 @@ main {
   border-top: 1px solid var(--line);
 }
 
+.program-primary-link {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.channel-source-trace {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.inline-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 4px 6px;
+}
+
 @media (max-width: 720px) {
   .programs-grid {
     grid-template-columns: 1fr;

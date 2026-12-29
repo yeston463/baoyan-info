@@ -631,6 +631,13 @@ class OfficialChannelMeta(Base):
     label: Mapped[str] = mapped_column(String(128), nullable=False)
     value: Mapped[str] = mapped_column(String(512), nullable=False)
     source_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
+    source_title: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    verified_at: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    verification_method: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    availability: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    wechat_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
 

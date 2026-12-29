@@ -14,6 +14,7 @@ from pathlib import Path
 
 from sqlalchemy import select
 
+from .channel_trace_data import CHANNEL_TRACE, VERIFIED_AT_DEFAULT
 from .db import configure_database, get_session_factory
 from .models import OfficialChannelMeta
 
@@ -407,16 +408,28 @@ def _stable_id(iid: str, kind: str, value: str) -> str:
     return hashlib.sha1(f"ch|{iid}|{kind}|{value}".encode()).hexdigest()[:32]
 
 
-def write_static_json() -> dict[str, list[dict[str, str]]]:
-    grouped: dict[str, list[dict[str, str]]] = {}
+def write_static_json() -> dict[str, list[dict[str, object]]]:
+    grouped: dict[str, list[dict[str, object]]] = {}
     for iid, kind, label, val, note in VERIFIED_CHANNELS:
+        cid = _stable_id(iid, kind, val)
+        trace = CHANNEL_TRACE.get(cid)
+        src_url, src_title, ver_method, avail, wxid = (
+            trace if trace else (None, None, "manual_reference", "pending_recheck", None)
+        )
         grouped.setdefault(iid, []).append(
             {
-                "id": _stable_id(iid, kind, val),
+                "id": cid,
                 "channelKind": kind,
                 "label": label,
                 "value": val,
                 "sourceNote": note,
+                "sourceUrl": src_url,
+                "sourceTitle": src_title,
+                "verifiedAt": VERIFIED_AT_DEFAULT,
+                "lastCheckedAt": VERIFIED_AT_DEFAULT,
+                "verificationMethod": ver_method,
+                "availability": avail,
+                "wechatId": wxid,
             }
         )
     out = DATA_DIR / "official-channels.json"
@@ -440,6 +453,11 @@ def seed_db(database_url: str | None = None) -> int:
     with get_session_factory()() as session:
         count = 0
         for iid, kind, label, val, note in VERIFIED_CHANNELS:
+            cid = _stable_id(iid, kind, val)
+            trace = CHANNEL_TRACE.get(cid)
+            src_url, src_title, ver_method, avail, wxid = (
+                trace if trace else (None, None, "manual_reference", "pending_recheck", None)
+            )
             existing = session.scalar(
                 select(OfficialChannelMeta).where(
                     OfficialChannelMeta.institution_id == iid,
@@ -450,16 +468,30 @@ def seed_db(database_url: str | None = None) -> int:
             if existing:
                 existing.label = label
                 existing.source_note = note
+                existing.source_url = src_url
+                existing.source_title = src_title
+                existing.verified_at = VERIFIED_AT_DEFAULT
+                existing.last_checked_at = now
+                existing.verification_method = ver_method
+                existing.availability = avail
+                existing.wechat_id = wxid
                 existing.updated_at = now
             else:
                 session.add(
                     OfficialChannelMeta(
-                        id=_stable_id(iid, kind, val),
+                        id=cid,
                         institution_id=iid,
                         channel_kind=kind,
                         label=label,
                         value=val,
                         source_note=note,
+                        source_url=src_url,
+                        source_title=src_title,
+                        verified_at=VERIFIED_AT_DEFAULT,
+                        last_checked_at=now,
+                        verification_method=ver_method,
+                        availability=avail,
+                        wechat_id=wxid,
                         updated_at=now,
                     )
                 )

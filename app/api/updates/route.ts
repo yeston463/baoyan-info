@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { loadCollegeLookup } from "@/lib/college-attribution";
 import { toBeijingDateKey } from "@/lib/domain";
 import { getNeonSql, isNeonConfigured } from "@/lib/neon";
 import { cacheGetJson, cacheSetJson } from "@/lib/redis";
@@ -32,6 +33,7 @@ export async function GET(request: NextRequest) {
       data: [],
       total: 0,
       totalInDb: 0,
+      collegeAttributedCount: 0,
       page: 1,
       limit: 30,
       totalPages: 1,
@@ -67,6 +69,19 @@ export async function GET(request: NextRequest) {
         ),
       ).slice(0, 200)
     : undefined;
+  const followTargetsRaw = (params.get("followTargets") ?? "").trim();
+  const followTargets = followTargetsRaw
+    ? Array.from(
+        new Set(
+          followTargetsRaw
+            .split(",")
+            .map((s) => s.trim())
+            .filter((s) => /^\d{3}:(\*|u:.+|n:.+)$/.test(s)),
+        ),
+      ).slice(0, 300)
+    : undefined;
+  const includeSchoolLevel = params.get("includeSchoolLevel") !== "0";
+
   const q = (params.get("q") ?? "").trim().toLowerCase();
   const rawTab = (params.get("tab") ?? "all").trim();
   const tab: UpdateFilterTab = VALID_TABS.has(rawTab as UpdateFilterTab)
@@ -84,7 +99,8 @@ export async function GET(request: NextRequest) {
   );
 
   const idsSig = institutionIds ? [...institutionIds].sort().join(",") : "";
-  const cacheKey = `upd:v3:${todayKey}:${institutionId}:${idsSig}:${q}:${tab}:${type}:${year}:${sortMode}:${page}:${limit}`;
+  const tgtSig = followTargets ? [...followTargets].sort().join(",") : "";
+  const cacheKey = `upd:v4:${todayKey}:${institutionId}:${idsSig}:${tgtSig}:${includeSchoolLevel ? 1 : 0}:${q}:${tab}:${type}:${year}:${sortMode}:${page}:${limit}`;
   const cached = await cacheGetJson<Record<string, unknown>>(cacheKey);
   if (cached) {
     return NextResponse.json(cached, { headers: { "X-Cache": "HIT" } });
@@ -96,6 +112,7 @@ export async function GET(request: NextRequest) {
       data: [],
       total: 0,
       totalInDb: 0,
+      collegeAttributedCount: 0,
       page: 1,
       limit,
       totalPages: 1,
@@ -104,7 +121,6 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  // 读取全库公告（在服务端全量过滤/排序后再分页，彻底避免 200 条静默截断）
   const rows = (await sql`
     SELECT u.id, u.institution_id, i.canonical_name, i.current_display_name,
            i.moe_211, i.moe_985, i.double_first_class,
@@ -133,6 +149,9 @@ export async function GET(request: NextRequest) {
     todayKey,
     institutionId,
     institutionIds,
+    followTargets,
+    includeSchoolLevel,
+    collegeLookup: loadCollegeLookup(),
     q,
     tab,
     type,
@@ -146,9 +165,9 @@ export async function GET(request: NextRequest) {
     ...result,
     meta: {
       live: true,
-      scope: `全库共 ${result.totalInDb} 条公开收录公告（配置监测 ${result.configuredTargetCount} 所 · 当前有公告 ${result.monitoredSchoolsInDb} 所）；未收录不代表高校未发布`,
+      scope: `全库共 ${result.totalInDb} 条公开收录公告（配置监测 ${result.configuredTargetCount} 所 · 当前有公告 ${result.monitoredSchoolsInDb} 所 · 可靠识别学院 ${result.collegeAttributedCount} 条）；未收录不代表高校未发布`,
       disclaimer:
-        "官网发布日期、本站首次发现与最近检查彼此独立；不补猜缺少年份或模糊日期，不根据历史通知标注正在报名。",
+        "官网发布日期、本站首次发现与最近检查彼此独立；仅在二级学院独立域名或标题唯一命中全称时标注学院归属，其余保持校级公告。",
     },
   };
   await cacheSetJson(cacheKey, payload, 120);

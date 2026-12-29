@@ -8,6 +8,13 @@ export type ChannelMetaEntry = {
   label: string;
   value: string;
   sourceNote: string | null;
+  sourceUrl?: string | null;
+  sourceTitle?: string | null;
+  verifiedAt?: string | null;
+  lastCheckedAt?: string | null;
+  verificationMethod?: string | null;
+  availability?: "ok" | "restricted" | "invalid" | "pending_recheck" | string | null;
+  wechatId?: string | null;
 };
 
 export type ChannelSummaryPayload = {

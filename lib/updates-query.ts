@@ -1,4 +1,10 @@
 import {
+  attributeUpdateToCollege,
+  type AttributionLevel,
+  type AttributionMethod,
+  type CollegeLookupMap,
+} from "./college-attribution";
+import {
   classifyUpdateDates,
   sortUpdates,
   type UpdateFilterTab,
@@ -35,12 +41,27 @@ export type EnrichedUpdateRecord = UpdateRecordInput & {
   isCollectedToday: boolean;
   isHistorical: boolean;
   isDateUnknown: boolean;
+  collegeUnitId: string | null;
+  collegeName: string | null;
+  attributionLevel: AttributionLevel;
+  attributionMethod: AttributionMethod;
 };
 
 export type UpdatesQueryParams = {
   todayKey: string;
   institutionId?: string;
   institutionIds?: string[];
+  /**
+   * 精准关注目标列表（学校级或学院级）：
+   * - `"062:*"` 关注整所大学（匹配该校全部公告）
+   * - `"062:u:<unitId>"` 关注指定学院 unitId
+   * - `"062:n:<collegeName>"` 关注指定学院名称
+   */
+  followTargets?: string[];
+  /** 当按学院级 followTargets 筛选时，是否同时保留所属学校的校级通用公告（默认 true） */
+  includeSchoolLevel?: boolean;
+  /** 可选：静态学院归属词典（未传时所有公告诚实标记为 school_default） */
+  collegeLookup?: CollegeLookupMap;
   q?: string;
   tab?: UpdateFilterTab;
   type?: "all" | "tuimian" | "camp";
@@ -58,10 +79,67 @@ export function extractUpdateYear(publishedDateKey: string | null, raw: string |
   return m ? m[1] : "unknown";
 }
 
+type ParsedFollowTargets = {
+  wholeSchools: Set<string>;
+  unitIdsBySchool: Map<string, Set<string>>;
+  unitNamesBySchool: Map<string, Set<string>>;
+  anySchools: Set<string>;
+};
+
+export function parseFollowTargets(targets: string[]): ParsedFollowTargets {
+  const wholeSchools = new Set<string>();
+  const unitIdsBySchool = new Map<string, Set<string>>();
+  const unitNamesBySchool = new Map<string, Set<string>>();
+  const anySchools = new Set<string>();
+
+  for (const raw of targets) {
+    const s = raw.trim();
+    const m = s.match(/^(\d{3}):(\*|u:.+|n:.+)$/);
+    if (!m) continue;
+    const iid = m[1];
+    const spec = m[2];
+    anySchools.add(iid);
+    if (spec === "*") {
+      wholeSchools.add(iid);
+    } else if (spec.startsWith("u:")) {
+      const uid = spec.slice(2).trim();
+      if (!uid) continue;
+      if (!unitIdsBySchool.has(iid)) unitIdsBySchool.set(iid, new Set());
+      unitIdsBySchool.get(iid)!.add(uid);
+    } else if (spec.startsWith("n:")) {
+      const uname = spec.slice(2).trim();
+      if (!uname) continue;
+      if (!unitNamesBySchool.has(iid)) unitNamesBySchool.set(iid, new Set());
+      unitNamesBySchool.get(iid)!.add(uname);
+    }
+  }
+  return { wholeSchools, unitIdsBySchool, unitNamesBySchool, anySchools };
+}
+
+function matchesFollowTargets(
+  r: EnrichedUpdateRecord,
+  parsed: ParsedFollowTargets,
+  includeSchoolLevel: boolean,
+): boolean {
+  if (!parsed.anySchools.has(r.institutionId)) return false;
+  if (parsed.wholeSchools.has(r.institutionId)) return true;
+
+  if (r.attributionLevel === "school") {
+    return includeSchoolLevel;
+  }
+
+  const uidSet = parsed.unitIdsBySchool.get(r.institutionId);
+  if (r.collegeUnitId && uidSet?.has(r.collegeUnitId)) return true;
+
+  const nameSet = parsed.unitNamesBySchool.get(r.institutionId);
+  if (r.collegeName && nameSet?.has(r.collegeName)) return true;
+
+  return false;
+}
+
 /**
- * 全库服务端筛选、排序与分页（解决 200 条截断问题）。
- * 支持关键词、单校/多校（我的关注）、类型、年份与时间维度组合筛选，
- * 同时分离全库总量 `totalInDb` 与当前筛选总量 `total`。
+ * 全库服务端筛选、排序、学院级归属与分页（解决 200 条截断问题）。
+ * 支持整校 / 指定学院精准关注，无法可靠判断学院时诚实保持 school_default。
  */
 export function queryUpdatesCollection(
   rows: UpdateRecordInput[],
@@ -73,6 +151,13 @@ export function queryUpdatesCollection(
     params.institutionIds && params.institutionIds.length > 0
       ? new Set(params.institutionIds.map((x) => x.trim()).filter(Boolean))
       : null;
+  const parsedTargets =
+    params.followTargets && params.followTargets.length > 0
+      ? parseFollowTargets(params.followTargets)
+      : null;
+  const includeSchoolLevel = params.includeSchoolLevel !== false;
+  const collegeLookup = params.collegeLookup ?? {};
+
   const qTokens = (params.q ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
   const tab = params.tab ?? "all";
   const typeFilter = params.type ?? "all";
@@ -82,6 +167,7 @@ export function queryUpdatesCollection(
   const limit = Math.min(200, Math.max(1, params.limit ?? 30));
 
   let latestSeenAt: string | null = null;
+  let collegeAttributedCount = 0;
   const monitoredSchools = new Set<string>();
   const yearSet = new Set<string>();
 
@@ -94,6 +180,8 @@ export function queryUpdatesCollection(
     );
     const noticeYear = extractUpdateYear(flags.publishedDateKey, r.publishedAtRaw);
     if (noticeYear !== "unknown") yearSet.add(noticeYear);
+    const attr = attributeUpdateToCollege(r, collegeLookup);
+    if (attr.attributionLevel === "college") collegeAttributedCount += 1;
     return {
       ...r,
       publishedDateKey: flags.publishedDateKey,
@@ -105,18 +193,27 @@ export function queryUpdatesCollection(
       isCollectedToday: flags.isCollectedToday,
       isHistorical: flags.isHistorical,
       isDateUnknown: flags.isDateUnknown,
+      collegeUnitId: attr.collegeUnitId,
+      collegeName: attr.collegeName,
+      attributionLevel: attr.attributionLevel,
+      attributionMethod: attr.attributionMethod,
     };
   });
 
-  // 按学校范围 + 关键词 + 类型 + 年份筛选出统计基线
+  // 按学校/学院范围 + 关键词 + 类型 + 年份筛选出统计基线
   const baseScoped = enriched.filter((r) => {
     if (institutionId && r.institutionId !== institutionId) return false;
-    if (instIdSet && !instIdSet.has(r.institutionId)) return false;
+    if (parsedTargets) {
+      if (!matchesFollowTargets(r, parsedTargets, includeSchoolLevel)) return false;
+    } else if (instIdSet && !instIdSet.has(r.institutionId)) {
+      return false;
+    }
     if (typeFilter === "tuimian" && !TUIMIAN_RE.test(r.title)) return false;
     if (typeFilter === "camp" && !CAMP_RE.test(r.title)) return false;
     if (yearFilter !== "all" && r.noticeYear !== yearFilter) return false;
     if (qTokens.length > 0) {
-      const hay = `${r.institutionId} ${r.schoolName} ${r.title}`.toLowerCase();
+      const hay =
+        `${r.institutionId} ${r.schoolName} ${r.collegeName ?? ""} ${r.title}`.toLowerCase();
       if (!qTokens.every((t) => hay.includes(t))) return false;
     }
     return true;
@@ -155,6 +252,7 @@ export function queryUpdatesCollection(
     data: pageData,
     total: sorted.length,
     totalInDb: enriched.length,
+    collegeAttributedCount,
     page,
     limit,
     totalPages: Math.max(1, Math.ceil(sorted.length / limit)),

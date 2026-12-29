@@ -1,6 +1,11 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
+import {
+  buildAnnouncementSourceKey,
+  matchApplicationBySource,
+  normalizeSourceUrl,
+} from "./application-match";
 import { toBeijingDateKey } from "./domain";
 import {
   type AppStatus,
@@ -12,27 +17,7 @@ import {
 } from "./validation";
 
 export type { FollowTierTag, FollowedCollegeItem };
-
-export function normalizeSourceUrl(raw: string): string {
-  const s = raw.trim();
-  if (!s) return "";
-  try {
-    const u = new URL(s);
-    u.hash = "";
-    const cleanedPath = u.pathname.replace(/\/+$/, "");
-    u.pathname = cleanedPath || "/";
-    return u.toString();
-  } catch {
-    return s.replace(/#.*$/, "").replace(/\/+$/, "");
-  }
-}
-
-export function buildAnnouncementSourceKey(
-  institutionId: string,
-  articleUrl: string,
-): string {
-  return `update:${institutionId.trim()}:${normalizeSourceUrl(articleUrl)}`;
-}
+export { buildAnnouncementSourceKey, normalizeSourceUrl };
 
 const STORAGE_KEY = "baoyan-info.followed-colleges.v1";
 const SYNC_CODE_STORAGE_KEY = "baoyan-info.sync-code.v1";
@@ -134,22 +119,14 @@ export function useFollowedColleges() {
       institutionId: string,
       url: string,
       sourceKey?: string,
-    ): FollowedCollegeItem | undefined => {
-      const normUrl = normalizeSourceUrl(url);
-      const key = sourceKey || (normUrl ? buildAnnouncementSourceKey(institutionId, normUrl) : "");
-      return items.find((item) => {
-        if (key && item.sourceKey && item.sourceKey === key) return true;
-        if (
-          normUrl &&
-          item.institutionId === institutionId &&
-          normalizeSourceUrl(item.url) === normUrl &&
-          !item.id.includes("::b-")
-        ) {
-          return true;
-        }
-        return false;
-      });
-    },
+      entryId?: string,
+    ): FollowedCollegeItem | undefined =>
+      matchApplicationBySource(items, {
+        entryId,
+        institutionId,
+        url,
+        sourceKey,
+      }),
     [items],
   );
 
@@ -158,22 +135,11 @@ export function useFollowedColleges() {
       entry: Omit<FollowedCollegeItem, "lastCheckedDate" | "savedAt">,
     ): { id: string; created: boolean } => {
       const current = readSnapshot();
-      const normUrl = normalizeSourceUrl(entry.url);
-
-      // 优先按稳定 ID 或 sourceKey（或旧数据中同校同规范 URL）去重，绝不靠时间戳自动生成重复项
-      const existing = current.find((i) => {
-        if (i.id === entry.id) return true;
-        if (entry.sourceKey && i.sourceKey === entry.sourceKey) return true;
-        if (
-          entry.sourceKey &&
-          normUrl &&
-          i.institutionId === entry.institutionId &&
-          normalizeSourceUrl(i.url) === normUrl &&
-          !i.id.includes("::b-")
-        ) {
-          return true;
-        }
-        return false;
+      const existing = matchApplicationBySource(current, {
+        entryId: entry.id,
+        institutionId: entry.institutionId,
+        url: entry.url,
+        sourceKey: entry.sourceKey,
       });
 
       if (existing) {
