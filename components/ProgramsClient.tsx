@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { buildProgramSourceKey } from "@/lib/application-match";
 import type { CuratedProgram } from "@/lib/curated-programs";
 import { toBeijingDateKey } from "@/lib/domain";
@@ -20,15 +20,6 @@ import { SchoolEmblem } from "./SchoolEmblem";
 
 type ViewMode = "card" | "table";
 const VIEW_KEY = "baoyan-info.programs-view.v1";
-
-function readInitialView(): ViewMode {
-  if (typeof window === "undefined") return "card";
-  try {
-    return window.localStorage.getItem(VIEW_KEY) === "table" ? "table" : "card";
-  } catch {
-    return "card";
-  }
-}
 
 export function ProgramsClient({
   programs,
@@ -53,8 +44,18 @@ export function ProgramsClient({
   const [province, setProvince] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortMode, setSortMode] = useState<ProgramSortMode>("default");
-  const [viewMode, setViewMode] = useState<ViewMode>(readInitialView);
+  const [viewMode, setViewMode] = useState<ViewMode>("card");
   const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(VIEW_KEY) === "table") {
+        window.setTimeout(() => setViewMode("table"), 0);
+      }
+    } catch {
+      // 忽略隐私模式限制
+    }
+  }, []);
 
   const changeView = (next: ViewMode) => {
     setViewMode(next);
@@ -168,7 +169,7 @@ export function ProgramsClient({
           <input
             type="search"
             className="toolbar-search"
-            placeholder="搜学校、学院、方向、英语要求（如：清华、国科大、直博、CET-6）"
+            placeholder="搜学校、学院、方向（如：清华、直博、CET-6）"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             aria-label="检索招生项目库"

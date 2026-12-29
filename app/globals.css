@@ -6275,6 +6275,10 @@ main {
   white-space: nowrap;
 }
 
+.programs-table td:nth-child(3) {
+  white-space: nowrap;
+}
+
 .programs-tbl-window {
   display: block;
   max-width: 220px;
@@ -6327,6 +6331,12 @@ main {
   .programs-grid,
   .program-detail-grid {
     grid-template-columns: 1fr;
+  }
+
+  .programs-facet-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .programs-result-count {
