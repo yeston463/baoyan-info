@@ -7,7 +7,8 @@ import { buildProgramSourceKey } from "@/lib/application-match";
 import type { CuratedProgram } from "@/lib/curated-programs";
 import { toBeijingDateKey } from "@/lib/domain";
 import { useFollowedColleges } from "@/lib/followed-store";
-import { computeProgramStatus } from "@/lib/program-status";
+import { resolveProgramMaterials, REQUIREMENT_LEVEL_META } from "@/lib/program-materials";
+import { computeProgramStatus, formatDeadlineDisplay } from "@/lib/program-status";
 import { useUserStore } from "@/lib/user-store";
 import { FeedbackModal } from "./FeedbackModal";
 import { SchoolEmblem } from "./SchoolEmblem";
@@ -26,6 +27,7 @@ export function ProgramDetailClient({
 
   const todayKey = useMemo(() => toBeijingDateKey(new Date()), []);
   const status = useMemo(() => computeProgramStatus(program, todayKey), [program, todayKey]);
+  const resolvedMaterials = useMemo(() => resolveProgramMaterials(program), [program]);
 
   const sourceKey = buildProgramSourceKey(program.id);
   const entryId = `prog-${program.id}`;
@@ -186,13 +188,27 @@ export function ProgramDetailClient({
               <dd>{program.applyWindowText}</dd>
             </div>
             <div>
-              <dt>开始日期</dt>
-              <dd>{program.applyStartDate ?? "未明确"}</dd>
+              <dt>开始时间</dt>
+              <dd>
+                {program.applyStartDate
+                  ? `${program.applyStartDate}${program.applyStartTime ? ` ${program.applyStartTime}（北京时间）` : ""}`
+                  : "未明确"}
+              </dd>
             </div>
             <div>
-              <dt>截止日期</dt>
-              <dd>{program.applyEndDate ?? "未明确（各学院自定或非单一日期）"}</dd>
+              <dt>截止时间</dt>
+              <dd>
+                {program.applyEndDate
+                  ? formatDeadlineDisplay(program)
+                  : "未明确（各学院/批次自定或非单一日期）"}
+              </dd>
             </div>
+            {program.stageLabel && (
+              <div>
+                <dt>所属阶段</dt>
+                <dd>{program.stageLabel}</dd>
+              </div>
+            )}
             <div>
               <dt>入学 / 届别</dt>
               <dd>
@@ -226,14 +242,31 @@ export function ProgramDetailClient({
 
         <section className="program-detail-card">
           <h2>主要申请材料</h2>
-          <ul className="program-materials-list">
-            {program.materials.map((m) => (
-              <li key={m}>{m}</li>
-            ))}
-          </ul>
-          <p className="subtle-meta" style={{ margin: "10px 0 0" }}>
-            材料清单摘自官方总通知；具体二级学院可能要求额外表格、邮寄或系统上传，请以学院细则为准。
-          </p>
+          {resolvedMaterials.items.length > 0 ? (
+            <ul className="program-materials-list">
+              {resolvedMaterials.items.map((m) => {
+                const meta = REQUIREMENT_LEVEL_META[m.requirement];
+                return (
+                  <li key={m.label}>
+                    <span className={`tag ${meta.badgeClass}`} style={{ marginRight: 6 }}>
+                      {meta.label}
+                    </span>
+                    <span>{m.label}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="subtle-meta" style={{ margin: "0 0 8px" }}>
+              当前通知尚未拆解出可勾选的具体材料项，请直接查阅官方原文及附件，切勿以说明文字充当必交项。
+            </p>
+          )}
+          {resolvedMaterials.notice && (
+            <p className="program-material-notice subtle-meta" style={{ margin: "10px 0 0" }}>
+              <strong>核验提示：</strong>
+              {resolvedMaterials.notice}
+            </p>
+          )}
         </section>
 
         <section className="program-detail-card">
@@ -243,7 +276,7 @@ export function ProgramDetailClient({
               <dt>信息层级</dt>
               <dd>
                 {program.level === "college"
-                  ? "学院级项目（以该学院细则优先）"
+                  ? `学院级项目（以该学院细则优先 · ${program.collegeUnitId ? "已关联院系目录" : "待关联院系目录"}）`
                   : "校级总办法（最终以目标二级学院通知为准）"}
               </dd>
             </div>
@@ -283,6 +316,43 @@ export function ProgramDetailClient({
           )}
         </section>
       </div>
+
+      {program.batches && program.batches.length > 0 && (
+        <section className="program-detail-card" style={{ marginTop: 14 }}>
+          <h2>分批次时间安排（{program.batches.length} 批）</h2>
+          <div className="programs-table-wrap">
+            <table className="programs-table">
+              <thead>
+                <tr>
+                  <th>批次</th>
+                  <th>报名截止</th>
+                  <th>材料截止</th>
+                  <th>考核/面试日期</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                {program.batches.map((b) => (
+                  <tr key={b.id}>
+                    <td><strong>{b.label}</strong></td>
+                    <td className="nowrap-date">
+                      {b.applyEndDate
+                        ? `${b.applyEndDate}${b.applyEndTime ? ` ${b.applyEndTime}` : ""}`
+                        : "未明确"}
+                    </td>
+                    <td className="nowrap-date">{b.materialDeadlineDate ?? "未明确"}</td>
+                    <td className="nowrap-date">{b.interviewDate ?? "未明确"}</td>
+                    <td>{b.note ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="subtle-meta" style={{ margin: "8px 0 0" }}>
+            多批次项目彼此独立，请仅按实际报考批次参考日期，切勿将最后一批日期套用于所有批次。
+          </p>
+        </section>
+      )}
 
       {program.relatedLinks && program.relatedLinks.length > 0 && (
         <section className="program-detail-card" style={{ marginTop: 14 }}>

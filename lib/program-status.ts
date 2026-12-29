@@ -9,11 +9,21 @@ export type ProgramStatusKey =
 
 export type ProgramSortMode = "default" | "deadline_asc" | "published_desc" | "school_id";
 
+export type ProgramContentVerification =
+  | "verified_content"
+  | "link_readable"
+  | "pending_link";
+
 export type ProgramStatusInput = {
   applyStartDate?: string | null;
+  applyStartTime?: string | null;
   applyEndDate?: string | null;
+  applyEndTime?: string | null;
+  timezone?: string | null;
   applyWindowText: string;
-  sourceStatus?: "verified" | "needs_verify" | null;
+  sourceStatus?: "verified" | "needs_verify" | "conflict" | null;
+  announcementUrl?: string | null;
+  contentVerification?: ProgramContentVerification | null;
 };
 
 export type ProgramFilterable = ProgramStatusInput & {
@@ -49,6 +59,7 @@ export const PROGRAM_STATUS_META: Record<
 };
 
 const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_HM_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 function dateKeyToUtcDay(dateKey: string): number {
   const [y, m, d] = dateKey.split("-").map(Number);
@@ -59,66 +70,241 @@ export function diffDateKeys(fromKey: string, toKey: string): number {
   return dateKeyToUtcDay(toKey) - dateKeyToUtcDay(fromKey);
 }
 
+function parseBeijingNow(nowOrDateKey: string | Date): {
+  dateKey: string;
+  instantMs: number | null;
+} {
+  if (nowOrDateKey instanceof Date) {
+    const ms = nowOrDateKey.getTime();
+    const bj = new Date(ms + 8 * 3600_000);
+    return { dateKey: bj.toISOString().slice(0, 10), instantMs: ms };
+  }
+  const s = nowOrDateKey.trim();
+  if (DATE_KEY_RE.test(s)) {
+    return { dateKey: s, instantMs: null };
+  }
+  const parsed = Date.parse(s);
+  if (!Number.isNaN(parsed)) {
+    const bj = new Date(parsed + 8 * 3600_000);
+    return { dateKey: bj.toISOString().slice(0, 10), instantMs: parsed };
+  }
+  return { dateKey: s.slice(0, 10), instantMs: null };
+}
+
+function parseBeijingTimeInstant(
+  dateKey: string,
+  timeHm?: string | null,
+  role: "start" | "end" = "end",
+): number | null {
+  if (!DATE_KEY_RE.test(dateKey)) return null;
+  const clean = (timeHm ?? "").trim();
+  if (clean === "24:00" && role === "end") {
+    return Date.parse(`${dateKey}T00:00:00+08:00`) + 86_400_000;
+  }
+  if (TIME_HM_RE.test(clean)) {
+    return Date.parse(`${dateKey}T${clean}:00+08:00`);
+  }
+  return null;
+}
+
 /**
- * 基于已核验日期诚实计算项目状态，绝不伪造“正在报名”：
- * - sourceStatus=needs_verify -> 待重新核验
- * - applyStartDate > todayKey -> 尚未开始
- * - applyEndDate 已明确：
- *     - todayKey > applyEndDate -> 已经截止（往期可作下届参考）
- *     - 0 <= daysLeft <= 3 -> 即将截止
- *     - 其余（且无未到的开始日期）-> 正在报名
- * - 无单一截止日期但有时间范围说明 -> 时间参考
- * - 其余 -> 时间未明确
+ * 基于已核验日期与精确时刻（Asia/Shanghai）诚实计算项目状态，绝不虚标「正在报名」：
+ * - sourceStatus=needs_verify/conflict -> 待重新核验
+ * - 无单一截止日期但有时间范围说明 -> 时间参考（否则时间未明确）
+ * - 原文写明具体时刻（如 15:00）则精确按北京时间该时刻判定；只写日期则按北京自然日判定，绝不补 23:59
+ * - 只有截止日、缺少开放日期时，若尚未截止仍不得虚标“正在报名”，统一归为“时间参考”
  */
 export function computeProgramStatus(
   program: ProgramStatusInput,
-  todayKey: string,
-): { key: ProgramStatusKey; label: string; badgeClass: string; daysLeft: number | null; hint: string | null } {
-  if (program.sourceStatus === "needs_verify") {
+  nowOrDateKey: string | Date,
+): {
+  key: ProgramStatusKey;
+  label: string;
+  badgeClass: string;
+  daysLeft: number | null;
+  hint: string | null;
+  isHistorical: boolean;
+} {
+  if (program.sourceStatus === "needs_verify" || program.sourceStatus === "conflict") {
     const meta = PROGRAM_STATUS_META.needs_verify;
-    return { key: "needs_verify", ...meta, daysLeft: null, hint: "来源有变动，请回官网复核" };
+    return {
+      key: "needs_verify",
+      ...meta,
+      daysLeft: null,
+      hint: program.sourceStatus === "conflict" ? "来源存在冲突，请回官网复核" : "原文待补或待复核",
+      isHistorical: false,
+    };
   }
 
-  const start = program.applyStartDate && DATE_KEY_RE.test(program.applyStartDate)
-    ? program.applyStartDate
-    : null;
-  const end = program.applyEndDate && DATE_KEY_RE.test(program.applyEndDate)
-    ? program.applyEndDate
-    : null;
+  const { dateKey: todayKey, instantMs } = parseBeijingNow(nowOrDateKey);
+  const start =
+    program.applyStartDate && DATE_KEY_RE.test(program.applyStartDate)
+      ? program.applyStartDate
+      : null;
+  const end =
+    program.applyEndDate && DATE_KEY_RE.test(program.applyEndDate)
+      ? program.applyEndDate
+      : null;
 
-  if (start && todayKey < start) {
-    const daysToStart = diffDateKeys(todayKey, start);
-    const meta = PROGRAM_STATUS_META.upcoming;
-    return { key: "upcoming", ...meta, daysLeft: daysToStart, hint: `${daysToStart} 天后开放` };
+  // 检查是否尚未开放（精确时刻优先，否则按自然日）
+  if (start) {
+    const startMs = parseBeijingTimeInstant(start, program.applyStartTime, "start");
+    const isBeforeStart =
+      instantMs !== null && startMs !== null ? instantMs < startMs : todayKey < start;
+    if (isBeforeStart) {
+      const daysToStart = Math.max(0, diffDateKeys(todayKey, start));
+      const meta = PROGRAM_STATUS_META.upcoming;
+      return {
+        key: "upcoming",
+        ...meta,
+        daysLeft: daysToStart,
+        hint:
+          daysToStart === 0 && program.applyStartTime
+            ? `今日 ${program.applyStartTime} 开放`
+            : `${daysToStart} 天后开放`,
+        isHistorical: false,
+      };
+    }
   }
 
   if (end) {
+    const endMs = parseBeijingTimeInstant(end, program.applyEndTime, "end");
     const daysLeft = diffDateKeys(todayKey, end);
-    if (daysLeft < 0) {
+    const isClosedByInstant =
+      instantMs !== null && endMs !== null ? instantMs > endMs : daysLeft < 0;
+
+    if (isClosedByInstant) {
       const meta = PROGRAM_STATUS_META.closed;
-      return { key: "closed", ...meta, daysLeft, hint: "往期截止 · 可作下届参考" };
+      return {
+        key: "closed",
+        ...meta,
+        daysLeft: Math.min(daysLeft, 0),
+        hint:
+          daysLeft === 0 && program.applyEndTime
+            ? `已于今日 ${program.applyEndTime} 截止`
+            : "往期截止 · 可作下届参考",
+        isHistorical: true,
+      };
     }
+
+    // 关键语义约束：只有截止日、没有明确开放日期时，不足以确认已开放
+    if (!start) {
+      const meta = PROGRAM_STATUS_META.reference;
+      return {
+        key: "reference",
+        ...meta,
+        daysLeft,
+        hint: "仅明确截止日，开放时间未明确，请核对原文",
+        isHistorical: false,
+      };
+    }
+
     if (daysLeft <= 3) {
       const meta = PROGRAM_STATUS_META.closing_soon;
       return {
         key: "closing_soon",
         ...meta,
         daysLeft,
-        hint: daysLeft === 0 ? "今日截止" : `剩余 ${daysLeft} 天`,
+        hint:
+          daysLeft === 0
+            ? program.applyEndTime
+              ? `今日 ${program.applyEndTime} 截止`
+              : "今日截止（具体时刻以原文为准）"
+            : `剩余 ${daysLeft} 天`,
+        isHistorical: false,
       };
     }
     const meta = PROGRAM_STATUS_META.open;
-    return { key: "open", ...meta, daysLeft, hint: `距截止 ${daysLeft} 天` };
+    return {
+      key: "open",
+      ...meta,
+      daysLeft,
+      hint: `距截止 ${daysLeft} 天`,
+      isHistorical: false,
+    };
   }
 
   const win = (program.applyWindowText ?? "").trim();
   if (!win || /^(未明确|待公布|待定)$/.test(win)) {
     const meta = PROGRAM_STATUS_META.unknown_time;
-    return { key: "unknown_time", ...meta, daysLeft: null, hint: "官方未明确统一时间" };
+    return {
+      key: "unknown_time",
+      ...meta,
+      daysLeft: null,
+      hint: "官方未明确统一时间",
+      isHistorical: false,
+    };
   }
 
   const meta = PROGRAM_STATUS_META.reference;
-  return { key: "reference", ...meta, daysLeft: null, hint: "分院系或往期时间参考" };
+  return {
+    key: "reference",
+    ...meta,
+    daysLeft: null,
+    hint: "分院系/分批次或往期时间参考",
+    isHistorical: true,
+  };
+}
+
+export function formatDeadlineDisplay(program: {
+  applyEndDate?: string | null;
+  applyEndTime?: string | null;
+  timezone?: string | null;
+}): string {
+  if (!program.applyEndDate) return "未明确";
+  const tzSuffix = program.applyEndTime ? "（北京时间）" : "";
+  return program.applyEndTime
+    ? `${program.applyEndDate} ${program.applyEndTime}${tzSuffix}`
+    : program.applyEndDate;
+}
+
+export function getProgramVerificationState(
+  program: Pick<ProgramStatusInput, "announcementUrl" | "contentVerification" | "sourceStatus">,
+): ProgramContentVerification {
+  if (!program.announcementUrl) return "pending_link";
+  if (program.contentVerification) return program.contentVerification;
+  if (program.sourceStatus === "needs_verify" || program.sourceStatus === "conflict") {
+    return "link_readable";
+  }
+  return "verified_content";
+}
+
+export function computeCatalogIntegrityStats(
+  programs: ReadonlyArray<
+    Pick<ProgramStatusInput, "announcementUrl" | "contentVerification" | "sourceStatus">
+  >,
+): {
+  total: number;
+  withLink: number;
+  readableContent: number;
+  verifiedContent: number;
+  pendingLink: number;
+} {
+  let withLink = 0;
+  let readableContent = 0;
+  let verifiedContent = 0;
+  let pendingLink = 0;
+  for (const p of programs) {
+    const st = getProgramVerificationState(p);
+    if (st === "pending_link") {
+      pendingLink += 1;
+    } else {
+      withLink += 1;
+      if (st === "verified_content") {
+        readableContent += 1;
+        verifiedContent += 1;
+      } else {
+        readableContent += 1;
+      }
+    }
+  }
+  return {
+    total: programs.length,
+    withLink,
+    readableContent,
+    verifiedContent,
+    pendingLink,
+  };
 }
 
 export type ProgramFilterState = {
@@ -134,7 +320,7 @@ export type ProgramFilterState = {
 export function filterPrograms<T extends ProgramFilterable>(
   programs: readonly T[],
   filters: ProgramFilterState,
-  todayKey: string,
+  nowOrDateKey: string | Date,
 ): T[] {
   const tokens = (filters.keyword ?? "")
     .trim()
@@ -154,7 +340,7 @@ export function filterPrograms<T extends ProgramFilterable>(
     if (tier !== "all" && !p.tags.includes(tier)) return false;
     if (level !== "all" && p.level !== level) return false;
     if (province !== "all" && (p.province ?? "") !== province) return false;
-    if (status !== "all" && computeProgramStatus(p, todayKey).key !== status) return false;
+    if (status !== "all" && computeProgramStatus(p, nowOrDateKey).key !== status) return false;
     if (tokens.length === 0) return true;
     const hay = [
       p.institutionId,
@@ -178,7 +364,7 @@ export function filterPrograms<T extends ProgramFilterable>(
 export function sortPrograms<T extends ProgramFilterable>(
   programs: readonly T[],
   mode: ProgramSortMode,
-  todayKey: string,
+  nowOrDateKey: string | Date,
 ): T[] {
   const copy = [...programs];
   if (mode === "school_id") {
@@ -196,8 +382,8 @@ export function sortPrograms<T extends ProgramFilterable>(
   }
   if (mode === "deadline_asc") {
     return copy.sort((a, b) => {
-      const sa = computeProgramStatus(a, todayKey);
-      const sb = computeProgramStatus(b, todayKey);
+      const sa = computeProgramStatus(a, nowOrDateKey);
+      const sb = computeProgramStatus(b, nowOrDateKey);
       const oa = PROGRAM_STATUS_META[sa.key].order;
       const ob = PROGRAM_STATUS_META[sb.key].order;
       if (oa !== ob) return oa - ob;

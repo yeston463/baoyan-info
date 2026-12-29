@@ -1,10 +1,30 @@
 import fs from "node:fs";
 import path from "node:path";
 import { buildProgramSourceKey } from "./application-match";
+import type { ProgramContentVerification } from "./program-status";
 
 export { buildProgramSourceKey };
 
 export type CuratedProgramLevel = "school" | "college";
+
+export type MaterialRequirementLevel = "required" | "optional" | "conditional" | "verify";
+
+export type ProgramMaterialItem = {
+  label: string;
+  requirement: MaterialRequirementLevel;
+  condition?: string | null;
+  originalText?: string | null;
+};
+
+export type ProgramBatchOption = {
+  id: string;
+  label: string;
+  applyEndDate: string | null;
+  applyEndTime?: string | null;
+  materialDeadlineDate?: string | null;
+  interviewDate: string | null;
+  note?: string | null;
+};
 
 export type ProgramRelatedLink = {
   title: string;
@@ -29,20 +49,28 @@ export type CuratedProgram = {
   admissionYear: string;
   activityYear: string;
   cohort: string;
+  timezone?: string;
   applyStartDate?: string | null;
+  applyStartTime?: string | null;
   applyWindowText: string;
   applyEndDate: string | null;
+  applyEndTime?: string | null;
+  stageLabel?: string | null;
+  batches?: ProgramBatchOption[];
   englishRequirement: string;
   rankingRequirement: string;
   assessmentMode: string;
   materials: string[];
+  materialItems?: ProgramMaterialItem[];
+  materialNotice?: string | null;
   officialUrl: string;
   announcementUrl: string | null;
   announcementTitle: string | null;
   publishedAt: string | null;
   portalUrl: string | null;
   verifiedAt: string;
-  sourceStatus?: "verified" | "needs_verify";
+  sourceStatus?: "verified" | "needs_verify" | "conflict";
+  contentVerification?: ProgramContentVerification;
   sourceNote: string;
   relatedLinks?: ProgramRelatedLink[];
 };
@@ -85,6 +113,7 @@ export function loadCuratedPrograms(
       ...p,
       province: p.province ?? geo?.province ?? "",
       city: p.city ?? geo?.city ?? "",
+      timezone: p.timezone ?? "Asia/Shanghai",
       sourceStatus: p.sourceStatus ?? "verified",
     };
   });

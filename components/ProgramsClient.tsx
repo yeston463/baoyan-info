@@ -7,6 +7,7 @@ import { buildProgramSourceKey } from "@/lib/application-match";
 import type { CuratedProgram } from "@/lib/curated-programs";
 import { toBeijingDateKey } from "@/lib/domain";
 import { useFollowedColleges } from "@/lib/followed-store";
+import { resolveProgramMaterials } from "@/lib/program-materials";
 import {
   computeProgramStatus,
   filterPrograms,
@@ -499,22 +500,33 @@ export function ProgramsClient({
                   </div>
                 </dl>
 
-                {isOpen && (
-                  <div className="program-expand-body">
-                    <p className="subtle-meta" style={{ margin: "0 0 6px" }}>
-                      <strong>招生范围：</strong>
-                      {p.majors.join("；")}
-                    </p>
-                    <p className="subtle-meta" style={{ margin: "0 0 6px" }}>
-                      <strong>主要材料（核对学院细则）：</strong>
-                      {p.materials.join("、")}
-                    </p>
-                    <p className="subtle-meta" style={{ margin: 0 }}>
-                      <strong>核验说明（{p.verifiedAt}）：</strong>
-                      {p.sourceNote}
-                    </p>
-                  </div>
-                )}
+                {isOpen && (() => {
+                  const rm = resolveProgramMaterials(p);
+                  return (
+                    <div className="program-expand-body">
+                      <p className="subtle-meta" style={{ margin: "0 0 6px" }}>
+                        <strong>招生范围：</strong>
+                        {p.majors.join("；")}
+                      </p>
+                      <p className="subtle-meta" style={{ margin: "0 0 6px" }}>
+                        <strong>主要材料：</strong>
+                        {rm.items.length > 0
+                          ? rm.items.map((mi) => mi.label).join("、")
+                          : "暂未拆解具体清单，请查阅官方原文"}
+                      </p>
+                      {rm.notice && (
+                        <p className="subtle-meta" style={{ margin: "0 0 6px" }}>
+                          <strong>核验提示：</strong>
+                          {rm.notice}
+                        </p>
+                      )}
+                      <p className="subtle-meta" style={{ margin: 0 }}>
+                        <strong>核验说明（{p.verifiedAt}）：</strong>
+                        {p.sourceNote}
+                      </p>
+                    </div>
+                  );
+                })()}
 
                 <div className="program-card-foot">
                   <div className="school-detail-actions">

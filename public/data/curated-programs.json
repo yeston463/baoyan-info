@@ -40,7 +40,52 @@
       "publishedAt": null,
       "portalUrl": "https://yzbm.tsinghua.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自清华大学研招网 2027 年接收推免生报名通知（yz.tsinghua.edu.cn/info/1024/3234.htm；接收办法另见 info/1008/3250.htm），复试费 100 元/人；最终须在教育部推免服务系统确认。"
+      "sourceNote": "摘自清华大学研招网 2027 年接收推免生报名通知（yz.tsinghua.edu.cn/info/1024/3234.htm；接收办法另见 info/1008/3250.htm），复试费 100 元/人；最终须在教育部推免服务系统确认。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": "2026-07-01",
+      "applyStartTime": "10:00",
+      "applyEndTime": "15:00",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "二代居民身份证",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "二代居民身份证"
+        },
+        {
+          "label": "学生证（校内生免）",
+          "requirement": "conditional",
+          "condition": "校内生免",
+          "originalText": "学生证（校内生免）"
+        },
+        {
+          "label": "本人自述",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本人自述"
+        },
+        {
+          "label": "外语水平证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明"
+        },
+        {
+          "label": "专家推荐信2封（副教授及以上，校内生免）",
+          "requirement": "conditional",
+          "condition": "副教授及以上，校内生免",
+          "originalText": "专家推荐信2封（副教授及以上，校内生免）"
+        },
+        {
+          "label": "本科成绩单及学业排名证明（校内生免）",
+          "requirement": "conditional",
+          "condition": "校内生免",
+          "originalText": "本科成绩单及学业排名证明（校内生免）"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-001-2027-tm",
@@ -80,7 +125,52 @@
       "publishedAt": "2026-08-31",
       "portalUrl": "https://admission.pku.edu.cn/applications/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自北京大学研招网 2027 年校本部推免接收办法 PDF 原文（栏目页：admission.pku.edu.cn/zsxx/sszs/tjms/index.htm）；跨院系及外校考生须按各院系通知提交材料。"
+      "sourceNote": "摘自北京大学研招网 2027 年校本部推免接收办法 PDF 原文（栏目页：admission.pku.edu.cn/zsxx/sszs/tjms/index.htm）；跨院系及外校考生须按各院系通知提交材料。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": "2026-09-01",
+      "applyStartTime": "10:00",
+      "applyEndTime": "10:00",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "推免申请表（系统下载）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "推免申请表（系统下载）"
+        },
+        {
+          "label": "个人陈述（系统下载）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人陈述（系统下载）"
+        },
+        {
+          "label": "专家推荐信2封（副教授及以上，密封骑缝签字）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "专家推荐信2封（副教授及以上，密封骑缝签字）"
+        },
+        {
+          "label": "本科成绩单（加盖教务处章密封）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单（加盖教务处章密封）"
+        },
+        {
+          "label": "获奖证书复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "获奖证书复印件"
+        },
+        {
+          "label": "外语水平证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-002-2027-tm",
@@ -119,7 +209,46 @@
       "publishedAt": "2026-09-15",
       "portalUrl": "http://yjsfs.ruc.edu.cn/tp/zs/login/toLogin/tm",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "学校总办法于 2026-09-15 在人大研招网发布；具体报名截止时间按各学院通知执行。"
+      "sourceNote": "学校总办法于 2026-09-15 在人大研招网发布；具体报名截止时间按各学院通知执行。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "身份证与学生证扫描件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证与学生证扫描件"
+        },
+        {
+          "label": "前5/6学期成绩单与排名证明（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "前5/6学期成绩单与排名证明（盖章）"
+        },
+        {
+          "label": "外语水平证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明"
+        },
+        {
+          "label": "个人简历与代表性成果",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人简历与代表性成果"
+        },
+        {
+          "label": "直博需2封教授专家推荐信",
+          "requirement": "conditional",
+          "condition": "满足特定条件时提交",
+          "originalText": "直博需2封教授专家推荐信"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-062-2027-tm",
@@ -157,7 +286,40 @@
       "publishedAt": "2026-08-05",
       "portalUrl": "https://yjsy.zju.edu.cn/grsinfo/zs/user/login",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自浙江大学研究生招生网 2026-08-05 发布的 2027 年接收外校推免生工作安排通知；最终须经教育部推免系统录取。"
+      "sourceNote": "摘自浙江大学研究生招生网 2026-08-05 发布的 2027 年接收外校推免生工作安排通知；最终须经教育部推免系统录取。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": "2026-08-10",
+      "applyStartTime": null,
+      "applyEndTime": "24:00",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "本科成绩单",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单"
+        },
+        {
+          "label": "专业/学业成绩排名证明（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "专业/学业成绩排名证明（盖章）"
+        },
+        {
+          "label": "外语水平证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明"
+        },
+        {
+          "label": "个人简历与学术成果材料",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人简历与学术成果材料"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-043-2027-tm",
@@ -196,7 +358,46 @@
       "publishedAt": "2026-09-15",
       "portalUrl": null,
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自上海交通大学研招网 2026-09-15 推免办法原文（post/3775）；各学院预推免截止时间不一，暂未收录统一校级预报名系统单页链接。"
+      "sourceNote": "摘自上海交通大学研招网 2026-09-15 推免办法原文（post/3775）；各学院预推免截止时间不一，暂未收录统一校级预报名系统单页链接。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "有效身份证与学生证",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "有效身份证与学生证"
+        },
+        {
+          "label": "前5/6学期成绩单与专业排名证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "前5/6学期成绩单与专业排名证明"
+        },
+        {
+          "label": "外语水平证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明"
+        },
+        {
+          "label": "学信网学籍在线验证报告",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "学信网学籍在线验证报告"
+        },
+        {
+          "label": "科研成果及诚信承诺书",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "科研成果及诚信承诺书"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-041-2027-tm",
@@ -236,7 +437,52 @@
       "publishedAt": "2026-07-03",
       "portalUrl": null,
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自复旦大学研招网 2026-07-03 报名通知原文；须从研招网进入复旦大学研究生报考服务系统，各院系开放期略有差异。"
+      "sourceNote": "摘自复旦大学研招网 2026-07-03 报名通知原文；须从研招网进入复旦大学研究生报考服务系统，各院系开放期略有差异。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": "2026-07-06",
+      "applyStartTime": "10:00",
+      "applyEndTime": "17:00",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "证件照（JPG）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "证件照（JPG）"
+        },
+        {
+          "label": "本科历年成绩单（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科历年成绩单（盖章）"
+        },
+        {
+          "label": "外语水平证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明"
+        },
+        {
+          "label": "个人自述（约 1000 字）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人自述（约 1000 字）"
+        },
+        {
+          "label": "考生诚信考核承诺书",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "考生诚信考核承诺书"
+        },
+        {
+          "label": "直博另需2封教授专家推荐信与研究计划",
+          "requirement": "conditional",
+          "condition": "满足特定条件时提交",
+          "originalText": "直博另需2封教授专家推荐信与研究计划"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-051-2027-tm",
@@ -276,7 +522,52 @@
       "publishedAt": "2026-08-03",
       "portalUrl": "https://gs.nju.edu.cn/geapp/sys/yjsbmxsd/entrance.do",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自南京大学研招网 2026-08-03 预报名通知原文（工作办法另见 yzb.nju.edu.cn/dd/df/c47868a843231/page.htm）；校内未预报名视为无效申请。"
+      "sourceNote": "摘自南京大学研招网 2026-08-03 预报名通知原文（工作办法另见 yzb.nju.edu.cn/dd/df/c47868a843231/page.htm）；校内未预报名视为无效申请。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": "2026-08-03",
+      "applyStartTime": "12:00",
+      "applyEndTime": "17:00",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "南京大学接收推免生申请表（教务盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "南京大学接收推免生申请表（教务盖章）"
+        },
+        {
+          "label": "本科成绩单（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单（盖章）"
+        },
+        {
+          "label": "外语能力证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语能力证明"
+        },
+        {
+          "label": "身份证与学生证复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证与学生证复印件"
+        },
+        {
+          "label": "代表性成果（跨专业需证明基础）",
+          "requirement": "conditional",
+          "condition": "跨专业需证明基础",
+          "originalText": "代表性成果（跨专业需证明基础）"
+        },
+        {
+          "label": "直博需2封教授专家推荐意见",
+          "requirement": "conditional",
+          "condition": "满足特定条件时提交",
+          "originalText": "直博需2封教授专家推荐意见"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-064-2027-tm",
@@ -314,7 +605,40 @@
       "publishedAt": null,
       "portalUrl": "https://tqms.ustc.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "中科大研招在线为前端动态渲染站点，此处指向官方推免专栏入口；各院系 2027 年推免接收细则请于该专栏与院系官网查阅。"
+      "sourceNote": "中科大研招在线为前端动态渲染站点，此处指向官方推免专栏入口；各院系 2027 年推免接收细则请于该专栏与院系官网查阅。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "link_readable",
+      "materialItems": [
+        {
+          "label": "身份证与学生证复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证与学生证复印件"
+        },
+        {
+          "label": "本科历年成绩单原件（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科历年成绩单原件（盖章）"
+        },
+        {
+          "label": "外语水平证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明"
+        },
+        {
+          "label": "论文/专利/竞赛获奖证明（可选）",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "论文/专利/竞赛获奖证明（可选）"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-073-2027-tm",
@@ -352,7 +676,40 @@
       "publishedAt": "2026-09-17",
       "portalUrl": "https://ehall.whu.edu.cn/gsapp/sys/wdyjsbm/entrance.do",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自武汉大学研究生招生信息网 2026-09-17 公告原文；非校园网用户通常仅 6:00–24:00 可访问武大预报名系统，最终须经国家推免系统确认。"
+      "sourceNote": "摘自武汉大学研究生招生信息网 2026-09-17 公告原文；非校园网用户通常仅 6:00–24:00 可访问武大预报名系统，最终须经国家推免系统确认。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "本科成绩单及专业排名证明（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单及专业排名证明（盖章）"
+        },
+        {
+          "label": "推免资格证明（可后补）",
+          "requirement": "conditional",
+          "condition": "可后补",
+          "originalText": "推免资格证明（可后补）"
+        },
+        {
+          "label": "外语水平证书",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证书"
+        },
+        {
+          "label": "获奖及科研成果证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "获奖及科研成果证明"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-074-2027-tm",
@@ -392,7 +749,52 @@
       "publishedAt": "2026-09-09",
       "portalUrl": null,
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自华科研招网 2026-09-09 预报名通知原文（工作办法另见 gszs.hust.edu.cn/info/1106/4150.htm，2026-09-16 发布）。"
+      "sourceNote": "摘自华科研招网 2026-09-09 预报名通知原文（工作办法另见 gszs.hust.edu.cn/info/1106/4150.htm，2026-09-16 发布）。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "身份证与学生证照片",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证与学生证照片"
+        },
+        {
+          "label": "个人简历/自述",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人简历/自述"
+        },
+        {
+          "label": "成绩单（盖章）与推免排名证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "成绩单（盖章）与推免排名证明"
+        },
+        {
+          "label": "思政品德考核表",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "思政品德考核表"
+        },
+        {
+          "label": "直博另需研究计划与2封专家推荐信",
+          "requirement": "conditional",
+          "condition": "满足特定条件时提交",
+          "originalText": "直博另需研究计划与2封专家推荐信"
+        },
+        {
+          "label": "二级甲等以上医院体检证明（复试/录取阶段）",
+          "requirement": "conditional",
+          "condition": "复试/录取阶段",
+          "originalText": "二级甲等以上医院体检证明（复试/录取阶段）"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-084-2027-tm",
@@ -432,7 +834,52 @@
       "publishedAt": "2026-09-10",
       "portalUrl": "https://enroll.sysu.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自中山大学研招网 2026-09-10 发布的 2027 年工作办法原文及各院系通知。"
+      "sourceNote": "摘自中山大学研招网 2026-09-10 发布的 2027 年工作办法原文及各院系通知。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "院系推免生申请表",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "院系推免生申请表"
+        },
+        {
+          "label": "身份证与学生证",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证与学生证"
+        },
+        {
+          "label": "本科成绩单及总评排名证明（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单及总评排名证明（盖章）"
+        },
+        {
+          "label": "外语水平证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明"
+        },
+        {
+          "label": "学术论文/获奖证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "学术论文/获奖证明"
+        },
+        {
+          "label": "直博需2封副高及以上专家推荐信",
+          "requirement": "conditional",
+          "condition": "满足特定条件时提交",
+          "originalText": "直博需2封副高及以上专家推荐信"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-101-2027-tm",
@@ -470,7 +917,40 @@
       "publishedAt": "2026-09-02",
       "portalUrl": "https://yzbm.xjtu.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自西安交通大学研招网 2026-09-02 发布的章程 PDF 原文（各院系实施细则汇总见 yz.xjtu.edu.cn/info/1086/4391.htm），最终须在教育部推免系统确认。"
+      "sourceNote": "摘自西安交通大学研招网 2026-09-02 发布的章程 PDF 原文（各院系实施细则汇总见 yz.xjtu.edu.cn/info/1086/4391.htm），最终须在教育部推免系统确认。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": "2026-09-01",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "申请表与证件照",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "申请表与证件照"
+        },
+        {
+          "label": "本科历年成绩单与排名证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科历年成绩单与排名证明"
+        },
+        {
+          "label": "外语水平证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明"
+        },
+        {
+          "label": "获奖证书与科研成果",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "获奖证书与科研成果"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-037-2027-tm",
@@ -508,7 +988,40 @@
       "publishedAt": null,
       "portalUrl": "https://hityzb.hit.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "校本部研招网主页已提供推免生信息采集系统入口；当前暂未取得稳定公告原文直链，深圳校区推免栏目见 yzb.hitsz.edu.cn。"
+      "sourceNote": "校本部研招网主页已提供推免生信息采集系统入口；当前暂未取得稳定公告原文直链，深圳校区推免栏目见 yzb.hitsz.edu.cn。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "needs_verify",
+      "contentVerification": "pending_link",
+      "materialItems": [
+        {
+          "label": "本科成绩单与专业排名证明（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单与专业排名证明（盖章）"
+        },
+        {
+          "label": "英语四六级成绩单",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "英语四六级成绩单"
+        },
+        {
+          "label": "个人简历与获奖证书",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人简历与获奖证书"
+        },
+        {
+          "label": "直博通常另需2封专家推荐信及导师知情同意",
+          "requirement": "conditional",
+          "condition": "满足特定条件时提交",
+          "originalText": "直博通常另需2封专家推荐信及导师知情同意"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-113-2027-tm",
@@ -547,7 +1060,52 @@
       "publishedAt": "2026-09-20",
       "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自国科大招生信息网 2026-09-20 章程原文及官方推免申请系统；不同研究所截止与材料要求差异较大。"
+      "sourceNote": "摘自国科大招生信息网 2026-09-20 章程原文及官方推免申请系统；不同研究所截止与材料要求差异较大。",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "国科大推免申请表（系统生成）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "国科大推免申请表（系统生成）"
+        },
+        {
+          "label": "本科成绩单（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单（盖章）"
+        },
+        {
+          "label": "学习成绩/综合排名证明（标明总人数）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "学习成绩/综合排名证明（标明总人数）"
+        },
+        {
+          "label": "身份证与学生证复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证与学生证复印件"
+        },
+        {
+          "label": "英语等级证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "英语等级证明"
+        },
+        {
+          "label": "部分研究所需2封副教授及以上专家推荐信",
+          "requirement": "conditional",
+          "condition": "满足特定条件时提交",
+          "originalText": "部分研究所需2封副教授及以上专家推荐信"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-003-2027-cs",
@@ -585,7 +1143,14 @@
       "publishedAt": "2026-08-27",
       "portalUrl": "https://yzbm.tsinghua.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自清华大学计算机系官网 2026-08-27 正文页（细则全文置于页面附件 PDF）。"
+      "sourceNote": "摘自清华大学计算机系官网 2026-08-27 正文页（细则全文置于页面附件 PDF）。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": "15:00",
+      "sourceStatus": "verified",
+      "contentVerification": "link_readable",
+      "materialItems": [],
+      "materialNotice": "具体必交与选交材料以清华大学计算机系官方办法附件 PDF 及研招系统要求为准。"
     },
     {
       "id": "prog-003-2027-ee",
@@ -623,7 +1188,14 @@
       "publishedAt": "2026-08-26",
       "portalUrl": "https://yzbm.tsinghua.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自清华大学电子工程系官网 2026-08-26 通知页，正文提供完整 PDF 附件下载。"
+      "sourceNote": "摘自清华大学电子工程系官网 2026-08-26 通知页，正文提供完整 PDF 附件下载。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": "15:00",
+      "sourceStatus": "verified",
+      "contentVerification": "link_readable",
+      "materialItems": [],
+      "materialNotice": "具体必交与选交材料以清华大学电子工程系官方办法附件 PDF 及研招系统要求为准。"
     },
     {
       "id": "prog-002-2027-eng",
@@ -663,7 +1235,33 @@
       "publishedAt": "2026-09-03",
       "portalUrl": "http://yjsfs.ruc.edu.cn/tp/zs/login/toLogin/tm",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自人大研招网 2026-09-03 专项通知原文（涉及信息学院 8 人及高瓴人工智能学院等合作企业方向）。"
+      "sourceNote": "摘自人大研招网 2026-09-03 专项通知原文（涉及信息学院 8 人及高瓴人工智能学院等合作企业方向）。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "前6学期本科学业成绩单原件（含学业排名证明）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "前6学期本科学业成绩单原件（含学业排名证明）"
+        },
+        {
+          "label": "身份证与学生证",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证与学生证"
+        },
+        {
+          "label": "外语水平与科研成果证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平与科研成果证明"
+        }
+      ],
+      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
     },
     {
       "id": "prog-041-2027-math",
@@ -701,7 +1299,14 @@
       "publishedAt": "2026-09-25",
       "portalUrl": null,
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自复旦大学数学科学学院官网 2026-09-25 通知（HTTP 200；校级常规期为 7–8 月，此为 9 月部分专业补充接收）。"
+      "sourceNote": "摘自复旦大学数学科学学院官网 2026-09-25 通知（HTTP 200；校级常规期为 7–8 月，此为 9 月部分专业补充接收）。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "link_readable",
+      "materialItems": [],
+      "materialNotice": "具体申请材料以复旦大学研究生报考服务系统及数学科学学院通知原文为准。"
     },
     {
       "id": "prog-043-2027-ene",
@@ -741,7 +1346,33 @@
       "publishedAt": "2026-09-15",
       "portalUrl": null,
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自上海交通大学研招网 2026-09-15 发布的能源前沿学院实施细则原文（post/3777）。"
+      "sourceNote": "摘自上海交通大学研招网 2026-09-15 发布的能源前沿学院实施细则原文（post/3777）。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "身份证与学生证",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证与学生证"
+        },
+        {
+          "label": "外语水平证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明"
+        },
+        {
+          "label": "成绩单及学院细则要求材料",
+          "requirement": "verify",
+          "condition": "请核对学院原文细则",
+          "originalText": "成绩单及学院细则要求材料"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-051-2027-cs",
@@ -781,7 +1412,33 @@
       "publishedAt": "2026-09-08",
       "portalUrl": "https://gs.nju.edu.cn/geapp/sys/yjsbmxsd/entrance.do",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自南京大学计算机学院官网 2026-09-08 公告（HTTP 200）；未在南大预报名系统提交者视为无效申请。"
+      "sourceNote": "摘自南京大学计算机学院官网 2026-09-08 公告（HTTP 200）；未在南大预报名系统提交者视为无效申请。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "link_readable",
+      "materialItems": [
+        {
+          "label": "南京大学推免申请表（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "南京大学推免申请表（盖章）"
+        },
+        {
+          "label": "成绩单及外语证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "成绩单及外语证明"
+        },
+        {
+          "label": "学院细则规定其他材料",
+          "requirement": "verify",
+          "condition": "请核对学院原文细则",
+          "originalText": "学院细则规定其他材料"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-051-2027-se",
@@ -821,7 +1478,33 @@
       "publishedAt": "2026-08-03",
       "portalUrl": "https://gs.nju.edu.cn/geapp/sys/yjsbmxsd/entrance.do",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自南京大学软件学院官网 2026-08-03 通知（HTTP 200）；参加暑校者仍须在预报名系统提交申请。"
+      "sourceNote": "摘自南京大学软件学院官网 2026-08-03 通知（HTTP 200）；参加暑校者仍须在预报名系统提交申请。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "link_readable",
+      "materialItems": [
+        {
+          "label": "南京大学推免申请表",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "南京大学推免申请表"
+        },
+        {
+          "label": "成绩单及外语证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "成绩单及外语证明"
+        },
+        {
+          "label": "科研成果或获奖证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "科研成果或获奖证明"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-062-2027-math",
@@ -861,7 +1544,33 @@
       "publishedAt": "2026-09-10",
       "portalUrl": "https://yjsy.zju.edu.cn/grsinfo/zs/user/login",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自浙江大学数学科学学院官网 2026-09-10 通知（HTTP 200）。"
+      "sourceNote": "摘自浙江大学数学科学学院官网 2026-09-10 通知（HTTP 200）。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "link_readable",
+      "materialItems": [
+        {
+          "label": "本科成绩单与排名证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单与排名证明"
+        },
+        {
+          "label": "外语水平证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明"
+        },
+        {
+          "label": "个人陈述及学术成果材料",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人陈述及学术成果材料"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-073-2027-cs",
@@ -901,7 +1610,33 @@
       "publishedAt": "2026-09-18",
       "portalUrl": "https://ehall.whu.edu.cn/gsapp/sys/wdyjsbm/entrance.do",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自武汉大学计算机学院官网 2026-09-18 实施细则（HTTP 200）。"
+      "sourceNote": "摘自武汉大学计算机学院官网 2026-09-18 实施细则（HTTP 200）。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "link_readable",
+      "materialItems": [
+        {
+          "label": "身份证与学生证",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证与学生证"
+        },
+        {
+          "label": "本科成绩单及排名证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单及排名证明"
+        },
+        {
+          "label": "外语证明及科研成果",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语证明及科研成果"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-073-2027-sim",
@@ -942,7 +1677,39 @@
       "publishedAt": "2026-09-18",
       "portalUrl": "https://ehall.whu.edu.cn/gsapp/sys/wdyjsbm/entrance.do",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自武汉大学信息管理学院官网 2026-09-18 实施细则（HTTP 200），参考计划约 95 人。"
+      "sourceNote": "摘自武汉大学信息管理学院官网 2026-09-18 实施细则（HTTP 200），参考计划约 95 人。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "成绩单及专业排名证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "成绩单及专业排名证明"
+        },
+        {
+          "label": "推免资格证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "推免资格证明"
+        },
+        {
+          "label": "外语水平证书",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证书"
+        },
+        {
+          "label": "获奖与科研成果",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "获奖与科研成果"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-101-2027-cs",
@@ -982,7 +1749,33 @@
       "publishedAt": "2026-09-04",
       "portalUrl": "https://yzbm.xjtu.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自西安交通大学计算机学院官网 2026-09-04 实施细则（HTTP 200）。"
+      "sourceNote": "摘自西安交通大学计算机学院官网 2026-09-04 实施细则（HTTP 200）。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "在校历年成绩单及成绩排名证明（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "在校历年成绩单及成绩排名证明（盖章）"
+        },
+        {
+          "label": "外语证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语证明"
+        },
+        {
+          "label": "论文/获奖/社会实践评价",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "论文/获奖/社会实践评价"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-101-2027-ai",
@@ -1023,7 +1816,39 @@
       "publishedAt": "2026-09-05",
       "portalUrl": "https://yzbm.xjtu.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自西安交通大学人工智能学院官网 2026-09-05 实施细则（HTTP 200）。"
+      "sourceNote": "摘自西安交通大学人工智能学院官网 2026-09-05 实施细则（HTTP 200）。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": "23:59",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "学习成绩单（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "学习成绩单（盖章）"
+        },
+        {
+          "label": "英语水平成绩证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "英语水平成绩证明"
+        },
+        {
+          "label": "成绩排名证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "成绩排名证明"
+        },
+        {
+          "label": "论文/获奖证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "论文/获奖证明"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-101-2027-se",
@@ -1063,7 +1888,33 @@
       "publishedAt": "2026-09-04",
       "portalUrl": "https://yzbm.xjtu.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自西安交通大学软件学院官网 2026-09-04 实施细则（HTTP 200）。"
+      "sourceNote": "摘自西安交通大学软件学院官网 2026-09-04 实施细则（HTTP 200）。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "link_readable",
+      "materialItems": [
+        {
+          "label": "在校历年成绩单及排名证明（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "在校历年成绩单及排名证明（盖章）"
+        },
+        {
+          "label": "外语成绩单",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语成绩单"
+        },
+        {
+          "label": "科研及获奖证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "科研及获奖证明"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-101-2027-ee",
@@ -1104,7 +1955,39 @@
       "publishedAt": "2026-09-05",
       "portalUrl": "https://yzbm.xjtu.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自西安交通大学电气工程学院官网 2026-09-05 实施方案（HTTP 200）。"
+      "sourceNote": "摘自西安交通大学电气工程学院官网 2026-09-05 实施方案（HTTP 200）。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": "18:00",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "学习成绩单（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "学习成绩单（盖章）"
+        },
+        {
+          "label": "英语水平成绩证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "英语水平成绩证明"
+        },
+        {
+          "label": "成绩排名证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "成绩排名证明"
+        },
+        {
+          "label": "论文/获奖证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "论文/获奖证明"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-101-2027-me",
@@ -1145,7 +2028,39 @@
       "publishedAt": "2026-09-05",
       "portalUrl": "https://yzbm.xjtu.edu.cn/",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自西安交通大学机械工程学院官网 2026-09-05 细则（HTTP 200）；专硕备注栏须填完整招生团队名称。"
+      "sourceNote": "摘自西安交通大学机械工程学院官网 2026-09-05 细则（HTTP 200）；专硕备注栏须填完整招生团队名称。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": "18:00",
+      "applyEndTime": "18:00",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "个人陈述",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人陈述"
+        },
+        {
+          "label": "成绩单及排名证明（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "成绩单及排名证明（盖章）"
+        },
+        {
+          "label": "外语证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语证明"
+        },
+        {
+          "label": "科研/获奖材料（合并 PDF≤20 页）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "科研/获奖材料（合并 PDF≤20 页）"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-113-2027-ict",
@@ -1188,7 +2103,57 @@
       "publishedAt": "2026-08-28",
       "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自中科院计算所官网 2026-08-28 简章原文（HTTP 200）；报名前须同步填报导师并联系确认。"
+      "sourceNote": "摘自中科院计算所官网 2026-08-28 简章原文（HTTP 200）；报名前须同步填报导师并联系确认。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": "24:00",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "国科大推免申请表",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "国科大推免申请表"
+        },
+        {
+          "label": "个人简历及本科成绩单（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人简历及本科成绩单（盖章）"
+        },
+        {
+          "label": "排名证明（标明总人数）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "排名证明（标明总人数）"
+        },
+        {
+          "label": "英语等级证书",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "英语等级证书"
+        },
+        {
+          "label": "身份证与学生证",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证与学生证"
+        },
+        {
+          "label": "正教授及以上专家推荐书2封",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "正教授及以上专家推荐书2封"
+        },
+        {
+          "label": "论文/专利/成果证明（合并1个 PDF）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "论文/专利/成果证明（合并1个 PDF）"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-113-2027-iscas",
@@ -1227,7 +2192,33 @@
       "publishedAt": "2026-08-11",
       "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自中科院软件所官网 2026-08-11 公告原文（HTTP 200）。"
+      "sourceNote": "摘自中科院软件所官网 2026-08-11 公告原文（HTTP 200）。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "国科大推免申请系统在线材料",
+          "requirement": "verify",
+          "condition": "请核对学院原文细则",
+          "originalText": "国科大推免申请系统在线材料"
+        },
+        {
+          "label": "成绩单与外语证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "成绩单与外语证明"
+        },
+        {
+          "label": "其他科研成果证明",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "其他科研成果证明"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-113-2027-igsnrr",
@@ -1266,13 +2257,39 @@
       "publishedAt": "2026-08-18",
       "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自中科院地理资源所官网 2026-08-18 公告原文（HTTP 200）；需提前征得意向导师接收意向，邮件报送 zhaosheng@igsnrr.ac.cn。"
+      "sourceNote": "摘自中科院地理资源所官网 2026-08-18 公告原文（HTTP 200）；需提前征得意向导师接收意向，邮件报送 zhaosheng@igsnrr.ac.cn。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "地理资源所接收推免申请表（附件2）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "地理资源所接收推免申请表（附件2）"
+        },
+        {
+          "label": "在校成绩单（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "在校成绩单（盖章）"
+        },
+        {
+          "label": "英语四、六级成绩单电子版（发招办邮箱）",
+          "requirement": "conditional",
+          "condition": "发招办邮箱",
+          "originalText": "英语四、六级成绩单电子版（发招办邮箱）"
+        }
+      ],
+      "materialNotice": null
     },
     {
       "id": "prog-113-2027-rcees",
       "institutionId": "113",
       "schoolName": "中国科学院大学",
-      "collegeUnitId": null,
+      "collegeUnitId": "a8b547376bc3cb06cf0d87005d06df51",
       "collegeName": "生态环境研究中心",
       "level": "college",
       "schoolReferenceId": "prog-113-2027-tm",
@@ -1290,7 +2307,7 @@
       "cohort": "2027届",
       "applyStartDate": null,
       "applyWindowText": "四批次面试：07-09 / 08-26（截止08-24）/ 09-11（截止09-10）/ 09-18（截止09-17）",
-      "applyEndDate": "2026-09-17",
+      "applyEndDate": null,
       "englishRequirement": "未明确（详见 2026-07-01 招生简章附件）",
       "rankingRequirement": "未明确（需获所在高校推免资格并提前联系导师）",
       "assessmentMode": "分批面试（须经教育处与拟接收导师审核后通知）",
@@ -1304,7 +2321,61 @@
       "publishedAt": "2026-08-07",
       "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
       "verifiedAt": "2026-12-29",
-      "sourceNote": "摘自中科院生态环境研究中心官网 2026-08-07 公告原文（HTTP 200）；直博生须先在国科大推免系统填报硕士推免。"
+      "sourceNote": "摘自中科院生态环境研究中心官网 2026-08-07 公告原文（HTTP 200）；直博生须先在国科大推免系统填报硕士推免。",
+      "timezone": "Asia/Shanghai",
+      "applyStartTime": null,
+      "applyEndTime": null,
+      "batches": [
+        {
+          "id": "rcees-b1",
+          "label": "第一批面试",
+          "applyEndDate": null,
+          "materialDeadlineDate": null,
+          "interviewDate": "2026-07-09",
+          "note": "官方公告标注已完成，未单独列出材料截止日"
+        },
+        {
+          "id": "rcees-b2",
+          "label": "第二批面试",
+          "applyEndDate": null,
+          "materialDeadlineDate": "2026-08-24",
+          "interviewDate": "2026-08-26",
+          "note": "报送材料截止 2026-08-24"
+        },
+        {
+          "id": "rcees-b3",
+          "label": "第三批面试",
+          "applyEndDate": null,
+          "materialDeadlineDate": "2026-09-10",
+          "interviewDate": "2026-09-11",
+          "note": "报送材料截止 2026-09-10"
+        },
+        {
+          "id": "rcees-b4",
+          "label": "第四批面试",
+          "applyEndDate": null,
+          "materialDeadlineDate": "2026-09-17",
+          "interviewDate": "2026-09-18",
+          "note": "报送材料截止 2026-09-17"
+        }
+      ],
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "materialItems": [
+        {
+          "label": "国科大推免系统报名表（首页注明意向导师）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "国科大推免系统报名表（首页注明意向导师）"
+        },
+        {
+          "label": "个人简历（可发教育处协助联系导师）",
+          "requirement": "conditional",
+          "condition": "可发教育处协助联系导师",
+          "originalText": "个人简历（可发教育处协助联系导师）"
+        }
+      ],
+      "materialNotice": null
     }
   ]
 }
