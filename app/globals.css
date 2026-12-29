@@ -3701,13 +3701,89 @@ main {
   font-size: 15px;
 }
 
+.mobile-only-label {
+  display: none;
+}
+
 @media (max-width: 640px) {
   .subject-bar {
     align-items: flex-start;
   }
 
+  .quality-toggle-row {
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .mobile-only-label {
+    display: inline;
+  }
+
   .saved-actions-row .toolbar-search {
     width: 100%;
     flex: 1 1 100%;
+  }
+}
+
+.drawer-panel-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.inst-card-footer-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Standalone shareable /schools/[id] page */
+.school-detail-page {
+  display: grid;
+  gap: 22px;
+}
+
+.school-detail-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.school-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.school-detail-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.school-detail-hero-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.school-detail-hero-text h1 {
+  margin: 8px 0 4px;
+  font-size: clamp(22px, 3vw, 30px);
+}
+
+@media (max-width: 640px) {
+  .school-detail-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
   }
 }

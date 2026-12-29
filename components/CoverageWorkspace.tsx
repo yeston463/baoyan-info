@@ -916,6 +916,7 @@ export function CoverageWorkspace() {
               })}
             </div>
             <div className="quality-toggle-row" aria-label="链接质量筛选">
+              <span className="quick-search-label mobile-only-label">筛选：</span>
               <button
                 type="button"
                 className={`toggle-chip ${onlyTuimianHits ? "active" : ""}`}
@@ -1222,16 +1223,21 @@ export function CoverageWorkspace() {
                       >
                         浏览院系与直链 →
                       </button>
-                      {inst.officialPortalUrl && (
-                        <a
-                          href={inst.officialPortalUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="subtle-link"
-                        >
-                          研招网 ↗
-                        </a>
-                      )}
+                      <div className="inst-card-footer-links">
+                        <Link href={`/schools/${inst.id}`} className="subtle-link">
+                          独立页
+                        </Link>
+                        {inst.officialPortalUrl && (
+                          <a
+                            href={inst.officialPortalUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="subtle-link"
+                          >
+                            研招网 ↗
+                          </a>
+                        )}
+                      </div>
                     </div>
                   )}
                   </article>

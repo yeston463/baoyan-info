@@ -1,0 +1,35 @@
+import fs from "node:fs";
+import path from "node:path";
+import type { MetadataRoute } from "next";
+import type { Institution } from "@/lib/types";
+
+const BASE_URL = "https://baoyan-info.vercel.app";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const covPath = path.join(process.cwd(), "public", "data", "coverage-index.json");
+  const parsed = JSON.parse(fs.readFileSync(covPath, "utf8")) as {
+    data: Institution[];
+  };
+  const now = new Date();
+  return [
+    { url: BASE_URL, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    {
+      url: `${BASE_URL}/saved`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: `${BASE_URL}/coverage`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    ...parsed.data.map((inst) => ({
+      url: `${BASE_URL}/schools/${inst.id}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: inst.moe985 ? 0.9 : inst.moe211 || inst.doubleFirstClass ? 0.8 : 0.7,
+    })),
+  ];
+}

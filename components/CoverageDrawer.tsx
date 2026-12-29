@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useFollowedColleges } from "@/lib/followed-store";
 import type { CoverageDetailResponse, Institution } from "@/lib/types";
@@ -168,13 +169,18 @@ export function CoverageDrawer({
             <p className="eyebrow">
               {institution.id} · {institution.province} · {institution.rootDomain ?? "官方域名待核"}
             </p>
-            {portalUrl ? (
-              <a href={portalUrl} target="_blank" rel="noreferrer" className="text-button">
-                打开校级研招入口 ↗
-              </a>
-            ) : (
-              <span className="subtle-meta">校级入口待核定</span>
-            )}
+            <div className="drawer-panel-links">
+              {portalUrl ? (
+                <a href={portalUrl} target="_blank" rel="noreferrer" className="text-button">
+                  打开校级研招入口 ↗
+                </a>
+              ) : (
+                <span className="subtle-meta">校级入口待核定</span>
+              )}
+              <Link href={`/schools/${institution.id}`} className="subtle-link">
+                独立详情页 / 分享 →
+              </Link>
+            </div>
           </div>
           <button type="button" className="close-button" onClick={onClose} aria-label="关闭详情">
             ×
