@@ -282,6 +282,9 @@ test("B19E-5: CSS keeps 360px bottom sheet specificity, z-index above mobile nav
   assert.ok(navMatch && modalMatch && toastMatch);
   assert.ok(Number(modalMatch[1]) > Number(navMatch[1]));
   assert.ok(Number(toastMatch[1]) > Number(modalMatch[1]));
+  assert.ok(css.includes(".tracker-grid-time"));
+  assert.match(css, /\.tracker-panel\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(css, /\.material-section\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
 });
 
 test("B19E-6: isolated two-session sync simulation handles 409, auto-merge, and mid-merge 409 retry without data loss", () => {

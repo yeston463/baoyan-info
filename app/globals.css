@@ -3948,17 +3948,28 @@ main {
   border-radius: var(--radius-sm);
   background: var(--paper);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
   gap: 12px;
+}
+
+.tracker-panel > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .tracker-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
   gap: 10px;
 }
 
 .material-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 8px;
 }
 
@@ -4730,10 +4741,15 @@ main {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  min-width: 0;
+  width: 100%;
 }
 
 .custom-material-add-row .sync-input {
-  flex: 1 1 220px;
+  flex: 1 1 160px;
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
 }
 
 .tag-status-warn {
