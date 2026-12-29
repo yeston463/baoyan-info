@@ -190,9 +190,16 @@ export function parseTimeRangeMinutes(
 export type ConflictInfo = {
   date: string;
   exactTimeOverlap: boolean;
+  level: "exact" | "possible";
   peers: string[];
 };
 
+/**
+ * 面试时间冲突检测：
+ * - 双方均有精确时段且区间实际重叠（startA < endB && startB < endA）=> exact（「时间冲突」）
+ * - 结束恰等于下一场开始（如 09:00-10:00 与 10:00-11:00）=> 不算冲突
+ * - 同日但至少一方未填精确时刻 => possible（「可能冲突」）
+ */
 export function detectInterviewConflicts(
   items: FollowedCollegeItem[],
 ): Map<string, ConflictInfo> {
@@ -210,23 +217,35 @@ export function detectInterviewConflicts(
     for (const item of list) {
       const myRange = parseTimeRangeMinutes(item.interviewTime);
       let exactOverlap = false;
+      let hasPossible = false;
       const peers: string[] = [];
       for (const other of list) {
         if (other.id === item.id) continue;
-        peers.push(
-          `${other.schoolName}·${other.unitName}${other.interviewTime ? `(${other.interviewTime})` : ""}`,
-        );
         const otherRange = parseTimeRangeMinutes(other.interviewTime);
-        if (
-          myRange &&
-          otherRange &&
-          myRange.startMin < otherRange.endMin &&
-          otherRange.startMin < myRange.endMin
-        ) {
-          exactOverlap = true;
+        if (myRange && otherRange) {
+          // 精确时段：仅真正重叠才计入冲突，首尾相接不算冲突
+          if (myRange.startMin < otherRange.endMin && otherRange.startMin < myRange.endMin) {
+            exactOverlap = true;
+            peers.push(
+              `${other.schoolName}·${other.unitName}${other.interviewTime ? `(${other.interviewTime})` : ""}`,
+            );
+          }
+        } else {
+          // 至少一方时间未明确：提示“可能冲突”
+          hasPossible = true;
+          peers.push(
+            `${other.schoolName}·${other.unitName}${other.interviewTime ? `(${other.interviewTime})` : "(时刻未填)"}`,
+          );
         }
       }
-      result.set(item.id, { date, exactTimeOverlap: exactOverlap, peers });
+      if (exactOverlap || hasPossible) {
+        result.set(item.id, {
+          date,
+          exactTimeOverlap: exactOverlap,
+          level: exactOverlap ? "exact" : "possible",
+          peers,
+        });
+      }
     }
   }
   return result;
@@ -263,6 +282,10 @@ export function buildCalendarEvents(
     if (hideEnded && ended) continue;
 
     if (item.personalDeadline) {
+      const cleanDlTime =
+        item.personalDeadlineTime && /^([01]\d|2[0-3]):[0-5]\d$/.test(item.personalDeadlineTime.trim())
+          ? item.personalDeadlineTime.trim()
+          : undefined;
       events.push({
         uid: `${item.id}:deadline`,
         itemId: item.id,
@@ -272,7 +295,8 @@ export function buildCalendarEvents(
         batchLabel: item.batchLabel,
         kind: "deadline",
         date: item.personalDeadline,
-        allDay: true,
+        timeRange: cleanDlTime,
+        allDay: !cleanDlTime,
         daysLeft: diffDaysBeijing(item.personalDeadline, todayKey),
         ended,
         url: item.url,

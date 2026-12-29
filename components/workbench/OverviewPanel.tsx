@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import type { FollowedCollegeItem } from "@/lib/followed-store";
+import type { FollowedCollegeItem } from "@/lib/validation";
 import {
   buildCalendarEvents,
   type ConflictInfo,
   diffDaysBeijing,
   getEffectiveMaterials,
   isEndedStatus,
+  isIntentStatus,
 } from "@/lib/workbench";
 import { SchoolEmblem } from "../SchoolEmblem";
 
@@ -18,6 +19,7 @@ type FeedUpdateRow = {
   schoolName: string;
   title: string;
   articleUrl: string;
+  publishedDateKey?: string | null;
   publishedAtRaw: string | null;
   firstSeenAt: string;
 };
@@ -34,18 +36,20 @@ export function OverviewPanel({
   conflicts,
   onJumpEdit,
   onSwitchView,
+  onStartApplication,
 }: {
   items: FollowedCollegeItem[];
   todayKey: string;
   conflicts: Map<string, ConflictInfo>;
   onJumpEdit: (itemId: string) => void;
   onSwitchView: (view: "cards" | "table" | "kanban" | "calendar") => void;
+  onStartApplication: (itemId: string) => void;
 }) {
   const [updates, setUpdates] = useState<FeedUpdateRow[]>([]);
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/updates?limit=80")
+    fetch("/api/updates?limit=60&sort=official")
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: { data?: FeedUpdateRow[] } | null) => {
         if (!cancelled && payload?.data) setUpdates(payload.data);
@@ -62,7 +66,7 @@ export function OverviewPanel({
   );
 
   const followedUpdates = useMemo(
-    () => updates.filter((u) => followedIds.has(u.institutionId)).slice(0, 6),
+    () => updates.filter((u) => followedIds.has(u.institutionId)).slice(0, 5),
     [updates, followedIds],
   );
 
@@ -71,38 +75,43 @@ export function OverviewPanel({
     [items],
   );
 
-  const urgentItems = useMemo(() => {
-    return activeItems
-      .map((item) => {
-        const daysLeft = item.personalDeadline
-          ? diffDaysBeijing(item.personalDeadline, todayKey)
-          : null;
-        const mat = getEffectiveMaterials(item);
-        return { item, daysLeft, mat };
-      })
-      .filter((x) => x.daysLeft !== null && x.daysLeft >= 0 && x.daysLeft <= 7)
-      .sort((a, b) => (a.daysLeft ?? 99) - (b.daysLeft ?? 99));
-  }, [activeItems, todayKey]);
-
-  const upcoming7Days = useMemo(() => {
-    const events = buildCalendarEvents(items, todayKey, { hideEnded: true });
-    return events.filter(
-      (ev) => ev.daysLeft !== null && ev.daysLeft >= 0 && ev.daysLeft <= 7,
+  const todayEvents = useMemo(() => {
+    return buildCalendarEvents(items, todayKey, { hideEnded: true }).filter(
+      (ev) => ev.date === todayKey,
     );
   }, [items, todayKey]);
 
-  const missingMaterialsSummary = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const item of activeItems) {
-      const mat = getEffectiveMaterials(item);
-      for (const label of mat.missingLabels) {
-        counts.set(label, (counts.get(label) ?? 0) + 1);
-      }
-    }
-    return Array.from(counts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6);
-  }, [activeItems]);
+  const nearestDeadlines = useMemo(() => {
+    return activeItems
+      .map((item) => ({
+        item,
+        daysLeft: item.personalDeadline
+          ? diffDaysBeijing(item.personalDeadline, todayKey)
+          : null,
+        mat: getEffectiveMaterials(item),
+      }))
+      .filter((x) => x.daysLeft !== null && x.daysLeft >= 0)
+      .sort((a, b) => (a.daysLeft ?? 999) - (b.daysLeft ?? 999))
+      .slice(0, 5);
+  }, [activeItems, todayKey]);
+
+  const undatedItems = useMemo(
+    () =>
+      activeItems
+        .filter((i) => !i.personalDeadline && !i.examDate && !i.interviewDate)
+        .slice(0, 5),
+    [activeItems],
+  );
+
+  const missingMatItems = useMemo(
+    () =>
+      activeItems
+        .filter((i) => !isIntentStatus(i.appStatus))
+        .map((item) => ({ item, mat: getEffectiveMaterials(item) }))
+        .filter((x) => x.mat.missingLabels.length > 0)
+        .slice(0, 5),
+    [activeItems],
+  );
 
   const conflictEntries = useMemo(
     () =>
@@ -112,46 +121,28 @@ export function OverviewPanel({
     [items, conflicts],
   );
 
-  const actionCount =
-    urgentItems.length + conflictEntries.length + followedUpdates.length;
+  const nextStepItem =
+    conflictEntries[0]?.item ??
+    nearestDeadlines[0]?.item ??
+    undatedItems[0] ??
+    activeItems[0];
 
   return (
     <div className="overview-grid">
-      <div className="overview-banner">
-        <div>
-          <h2>今日保研总览</h2>
-          <p className="subtle-meta">
-            北京时间 {todayKey} · 当前有 <strong>{activeItems.length}</strong> 个进行中申请，
-            <strong>{actionCount}</strong> 条值得优先关注的动态与日程（所有日期均为你本人填写）。
-          </p>
-        </div>
-        <div className="overview-quick-links">
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => onSwitchView("kanban")}
-          >
-            切到看板
-          </button>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => onSwitchView("calendar")}
-          >
-            打开月历
-          </button>
-        </div>
-      </div>
-
-      {/* 紧急事项 & 冲突 */}
-      <section className="overview-card">
+      {/* 首屏「下一步做什么」高优先级行动卡 */}
+      <section className="overview-card overview-card-full overview-next-card">
         <div className="overview-card-head">
-          <h3>⚠ 紧急事项与面试冲突</h3>
-          <span className="subtle-meta">7 天内自填截止 / 面试撞车</span>
+          <h2>接下来先处理</h2>
+          <span className="subtle-meta">北京时间 {todayKey} · 自填日期</span>
         </div>
-        {conflictEntries.length === 0 && urgentItems.length === 0 ? (
-          <p className="subtle-meta">
-            暂无 7 天内截止或面试撞车项目。展开任意申请的「台账/材料」填写截止与面试日期后会自动汇总在这里。
+
+        {conflictEntries.length === 0 &&
+        todayEvents.length === 0 &&
+        nearestDeadlines.length === 0 &&
+        undatedItems.length === 0 &&
+        missingMatItems.length === 0 ? (
+          <p className="subtle-meta" style={{ margin: 0 }}>
+            当前没有待处理截止、冲突或缺失材料。{nextStepItem ? "可继续关注官网最新通知。" : ""}
           </p>
         ) : (
           <ul className="overview-list">
@@ -159,84 +150,161 @@ export function OverviewPanel({
               <li key={`cf-${item.id}`} className="overview-row overview-row-danger">
                 <div>
                   <strong>
-                    {item.schoolName} · {item.unitName}
+                    {info.level === "exact" ? "时间冲突" : "可能冲突"} · {item.schoolName} {item.unitName}
                   </strong>
                   <span className="subtle-meta">
-                    {info.exactTimeOverlap ? "时段重叠" : "同日面试"}（{info.date}）：与{" "}
-                    {info.peers.join("、")}
+                    {info.date} · 与 {info.peers.join("、")}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  className="subtle-link"
-                  onClick={() => onJumpEdit(item.id)}
-                >
-                  调整日期 →
-                </button>
+                <div className="overview-row-actions">
+                  <button
+                    type="button"
+                    className="secondary-button compact-btn"
+                    onClick={() => onSwitchView("calendar")}
+                  >
+                    调日程
+                  </button>
+                </div>
               </li>
             ))}
-            {urgentItems.map(({ item, daysLeft, mat }) => (
-              <li key={`ug-${item.id}`} className="overview-row">
+
+            {todayEvents.map((ev) => (
+              <li key={`td-${ev.uid}`} className="overview-row">
+                <div>
+                  <strong>
+                    今日{KIND_LABELS[ev.kind]} · {ev.schoolName} {ev.unitName}
+                  </strong>
+                  <span className="subtle-meta">
+                    {ev.timeRange ?? "全天（未填具体时刻）"}
+                    {ev.batchLabel ? ` · ${ev.batchLabel}` : ""}
+                  </span>
+                </div>
+                <div className="overview-row-actions">
+                  <button
+                    type="button"
+                    className="secondary-button compact-btn"
+                    onClick={() => onJumpEdit(ev.itemId)}
+                  >
+                    查看
+                  </button>
+                </div>
+              </li>
+            ))}
+
+            {nearestDeadlines.slice(0, 3).map(({ item, daysLeft, mat }) => (
+              <li key={`dl-${item.id}`} className="overview-row">
                 <div>
                   <strong>
                     {item.schoolName} · {item.unitName}
                     {item.batchLabel ? `（${item.batchLabel}）` : ""}
                   </strong>
                   <span className="subtle-meta">
-                    {daysLeft === 0 ? "今天截止" : `剩余 ${daysLeft} 天`}（
-                    {item.personalDeadline}）·{" "}
+                    {daysLeft === 0 ? "今天截止" : `剩余 ${daysLeft} 天`}（{item.personalDeadline}
+                    {item.personalDeadlineTime ? ` ${item.personalDeadlineTime}` : ""}）·{" "}
                     {mat.missingLabels.length > 0
                       ? `缺 ${mat.missingLabels.slice(0, 2).join("、")}`
                       : "材料已齐"}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  className="subtle-link"
-                  onClick={() => onJumpEdit(item.id)}
-                >
-                  去核对 →
-                </button>
+                <div className="overview-row-actions">
+                  {mat.missingLabels.length > 0 && (
+                    <button
+                      type="button"
+                      className="secondary-button compact-btn"
+                      onClick={() => onJumpEdit(item.id)}
+                    >
+                      补材料
+                    </button>
+                  )}
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="subtle-link"
+                  >
+                    查看官网 ↗
+                  </a>
+                </div>
+              </li>
+            ))}
+
+            {undatedItems.slice(0, 3).map((item) => (
+              <li key={`ud-${item.id}`} className="overview-row">
+                <div>
+                  <strong>
+                    {item.schoolName} · {item.unitName}
+                    {isIntentStatus(item.appStatus) && (
+                      <span className="tag" style={{ marginLeft: "6px" }}>意向</span>
+                    )}
+                  </strong>
+                  <span className="subtle-meta">尚未填写截止或面试日期</span>
+                </div>
+                <div className="overview-row-actions">
+                  <button
+                    type="button"
+                    className="primary-button compact-btn"
+                    onClick={() => onJumpEdit(item.id)}
+                  >
+                    填日期
+                  </button>
+                  {isIntentStatus(item.appStatus) && (
+                    <button
+                      type="button"
+                      className="secondary-button compact-btn"
+                      onClick={() => onStartApplication(item.id)}
+                    >
+                      开始申请
+                    </button>
+                  )}
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="subtle-link"
+                  >
+                    查看官网 ↗
+                  </a>
+                </div>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      {/* 未来 7 天日程 */}
+      {/* 缺失材料 */}
       <section className="overview-card">
         <div className="overview-card-head">
-          <h3>📅 未来 7 天日程（{upcoming7Days.length}）</h3>
+          <h3>缺材料项目（{missingMatItems.length}）</h3>
           <button
             type="button"
             className="subtle-link"
-            onClick={() => onSwitchView("calendar")}
+            onClick={() => onSwitchView("cards")}
           >
-            完整月历与 ICS →
+            打开详情 →
           </button>
         </div>
-        {upcoming7Days.length === 0 ? (
-          <p className="subtle-meta">未来 7 天内暂无自填截止、笔试或面试安排。</p>
+        {missingMatItems.length === 0 ? (
+          <p className="subtle-meta" style={{ margin: 0 }}>
+            正式申请的材料均已齐备（或尚未开始正式申请）。
+          </p>
         ) : (
           <ul className="overview-list">
-            {upcoming7Days.map((ev) => (
-              <li key={ev.uid} className="overview-row">
+            {missingMatItems.map(({ item, mat }) => (
+              <li key={item.id} className="overview-row">
                 <div>
-                  <span className={`tag cal-pill-${ev.kind}`}>
-                    {KIND_LABELS[ev.kind]}
-                  </span>{" "}
                   <strong>
-                    {ev.date.slice(5)}
-                    {ev.timeRange ? ` ${ev.timeRange}` : " 全天"}
-                  </strong>{" "}
-                  · {ev.schoolName} {ev.unitName}
+                    {item.schoolName} · {item.unitName}
+                  </strong>
+                  <span className="subtle-meta">
+                    缺 {mat.missingLabels.slice(0, 3).join("、")}（{mat.done}/{mat.total}）
+                  </span>
                 </div>
                 <button
                   type="button"
-                  className="subtle-link"
-                  onClick={() => onJumpEdit(ev.itemId)}
+                  className="secondary-button compact-btn"
+                  onClick={() => onJumpEdit(item.id)}
                 >
-                  编辑
+                  补材料
                 </button>
               </li>
             ))}
@@ -244,17 +312,17 @@ export function OverviewPanel({
         )}
       </section>
 
-      {/* 关注的院校最新动态 */}
+      {/* 关注学校的最新官网动态 */}
       <section className="overview-card">
         <div className="overview-card-head">
-          <h3>📢 我关注的院校官网动态（{followedUpdates.length}）</h3>
+          <h3>关注学校官网动态（{followedUpdates.length}）</h3>
           <Link href="/updates" className="subtle-link">
-            查看全部动态 →
+            全部动态 →
           </Link>
         </div>
         {followedUpdates.length === 0 ? (
-          <p className="subtle-meta">
-            你关注的学校近期暂未监测到新的公开官网公告（部分校级站点启用 WAF 或仅发公众号，请以各校官网与公众号为准）。
+          <p className="subtle-meta" style={{ margin: 0 }}>
+            你关注的学校近期暂未收录到新的公开公告（未收录不代表未发布，请以官网与官微为准）。
           </p>
         ) : (
           <ul className="overview-list">
@@ -264,7 +332,7 @@ export function OverviewPanel({
                   <SchoolEmblem
                     institutionId={u.institutionId}
                     name={u.schoolName}
-                    size={24}
+                    size={22}
                   />
                   <div>
                     <a
@@ -276,30 +344,10 @@ export function OverviewPanel({
                       {u.schoolName}：{u.title} ↗
                     </a>
                     <span className="subtle-meta">
-                      {u.publishedAtRaw ?? `发现于 ${u.firstSeenAt.slice(0, 10)}`}
+                      官网：{u.publishedDateKey ?? u.publishedAtRaw ?? "未明确"}
                     </span>
                   </div>
                 </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* 待完成材料汇总 */}
-      <section className="overview-card">
-        <div className="overview-card-head">
-          <h3>📋 待完成材料汇总</h3>
-          <span className="subtle-meta">统计进行中申请（不含已结束）</span>
-        </div>
-        {missingMaterialsSummary.length === 0 ? (
-          <p className="subtle-meta">所有进行中申请的材料清单均已勾齐！</p>
-        ) : (
-          <ul className="overview-list">
-            {missingMaterialsSummary.map(([label, count]) => (
-              <li key={label} className="overview-row">
-                <strong>{label}</strong>
-                <span className="tag tag-status-warn">{count} 个项目待准备</span>
               </li>
             ))}
           </ul>

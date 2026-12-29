@@ -63,21 +63,28 @@ test("W02: Custom and skipped materials compute exact completion ratio", () => {
   assert.ok(!m.missingLabels.includes("政审/盖章"));
 });
 
-test("W03: Interview conflicts distinguish same-day vs exact time-range overlap", () => {
+test("W03: Interview conflicts distinguish disjoint, possible (unknown time), and exact overlap", () => {
   assert.deepEqual(parseTimeRangeMinutes("09:00-11:30"), { startMin: 540, endMin: 690 });
   assert.deepEqual(parseTimeRangeMinutes("14:00"), { startMin: 840, endMin: 900 });
 
   const a = makeItem({ id: "a", interviewDate: "2027-07-05", interviewTime: "09:00-11:00" });
   const b = makeItem({ id: "b", schoolName: "清华大学", interviewDate: "2027-07-05", interviewTime: "10:30-12:00" });
   const c = makeItem({ id: "c", schoolName: "复旦大学", interviewDate: "2027-07-05", interviewTime: "14:00-16:00" });
+  const d = makeItem({ id: "d", schoolName: "上海交大", interviewDate: "2027-07-05" });
 
   const overlapMap = detectInterviewConflicts([a, b]);
   assert.equal(overlapMap.get("a")?.exactTimeOverlap, true);
+  assert.equal(overlapMap.get("a")?.level, "exact");
   assert.equal(overlapMap.get("b")?.exactTimeOverlap, true);
 
-  const sameDayNoOverlap = detectInterviewConflicts([a, c]);
-  assert.equal(sameDayNoOverlap.get("a")?.exactTimeOverlap, false);
-  assert.equal(sameDayNoOverlap.get("a")?.peers.length, 1);
+  // Known disjoint slots do not trigger false conflict alerts
+  const disjointMap = detectInterviewConflicts([a, c]);
+  assert.equal(disjointMap.size, 0);
+
+  // Same-day unknown time triggers "possible" conflict
+  const possibleMap = detectInterviewConflicts([a, d]);
+  assert.equal(possibleMap.get("a")?.level, "possible");
+  assert.equal(possibleMap.get("a")?.peers.length, 1);
 });
 
 test("W04: ICS export handles Asia/Shanghai timed events, all-day exclusive DTEND, stable UID, and VALARM", () => {

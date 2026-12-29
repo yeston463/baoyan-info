@@ -5181,3 +5181,297 @@ main {
     width: 100%;
   }
 }
+
+
+/* ===== Batch 7: Compact /saved header, status strip, More menu, Mobile cards & agenda ===== */
+.home-common-chips {
+  scrollbar-width: none;
+}
+
+.home-common-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.home-context-grid:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+
+.saved-compact-page {
+  padding-top: 14px;
+}
+
+.saved-head-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.saved-head-compact h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.saved-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.more-menu-wrap {
+  position: relative;
+}
+
+.more-menu-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 2px;
+}
+
+.more-menu-popover button {
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.more-menu-popover button:hover {
+  background: var(--surface-soft);
+}
+
+.menu-divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 4px 0;
+}
+
+.more-menu-popover .menu-danger-item {
+  color: var(--danger);
+}
+
+.saved-status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.saved-status-strip strong {
+  color: var(--ink);
+}
+
+.status-strip-danger,
+.status-strip-danger strong {
+  color: var(--danger);
+}
+
+.sync-status-pill-btn {
+  margin-left: auto;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--accent-dark);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.overview-card-full {
+  grid-column: 1 / -1;
+}
+
+.overview-next-card {
+  border-color: var(--accent);
+}
+
+.overview-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Table sticky col & row click */
+.clickable-row {
+  cursor: pointer;
+}
+
+.clickable-row:hover {
+  background: var(--surface-soft);
+}
+
+.table-head-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.workbench-table-sticky .sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--surface);
+  box-shadow: 1px 0 0 var(--line);
+}
+
+.workbench-table-sticky thead .sticky-col {
+  background: var(--surface-soft);
+  z-index: 3;
+}
+
+/* Mobile compact cards & agenda */
+.mobile-compact-list,
+.mobile-agenda-list,
+.mobile-table-toggle {
+  display: none;
+}
+
+.mobile-compact-card {
+  list-style: none;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  display: grid;
+  gap: 8px;
+}
+
+.mobile-compact-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mobile-compact-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14.5px;
+}
+
+.mobile-compact-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mobile-date-field {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mobile-date-field input {
+  width: 100%;
+  max-width: none;
+}
+
+.mobile-compact-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.mobile-agenda-day {
+  display: grid;
+  gap: 6px;
+}
+
+.mobile-agenda-day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  color: var(--accent-dark);
+}
+
+.event-ended-row {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+
+.cal-pill-ended {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.is-selected-day {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.cal-day-detail-card {
+  margin-top: 12px;
+}
+
+.cal-add-for-day {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 720px) {
+  .saved-head-compact h1 {
+    font-size: 22px;
+  }
+
+  .sync-status-pill-btn {
+    margin-left: 0;
+  }
+
+  .mobile-table-toggle {
+    display: inline-flex;
+  }
+
+  .mobile-compact-list {
+    display: grid;
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+  }
+
+  .desktop-table-wrap {
+    display: none;
+  }
+
+  .desktop-table-wrap.show-on-mobile {
+    display: block;
+  }
+
+  .mobile-agenda-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .hide-grid-mobile {
+    display: none;
+  }
+}

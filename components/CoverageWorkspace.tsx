@@ -802,7 +802,7 @@ export function CoverageWorkspace() {
     <section className="page-section navigator-page home-compact-page">
       {/* 1. 简短主标题（360px 第一屏直接露出搜索框） */}
       <div className="home-head-compact">
-        <h1>找准学校和学院，直接进官网看。</h1>
+        <h1>找准学校和学院，直达官网。</h1>
       </div>
 
       {/* 2. 主搜索框 + 常用搜索 + 单行覆盖摘要 */}
@@ -833,7 +833,7 @@ export function CoverageWorkspace() {
               ref={inputRef}
               type="search"
               enterKeyHint="search"
-              placeholder="搜学校或学院，支持连写（如：浙大计算机、国科大计算所）"
+              placeholder="搜学校或学院（如：浙大计算机）"
               value={inputValue}
               onCompositionStart={() => {
                 isComposingRef.current = true;

@@ -115,7 +115,13 @@ export function generateIcsCalendar(
     lines.push(`DTSTAMP:${dtStamp}`);
 
     const parsedTime = !ev.allDay ? parseTimeRangeMinutes(ev.timeRange) : null;
-    if (parsedTime) {
+    if (parsedTime && ev.kind === "deadline") {
+      // 截止具体时刻（如 17:00）：使用精确时刻节点（不默填 00:00 或 23:59）
+      const ymd = compactDate(ev.date);
+      const stamp = `${ymd}T${minutesToHHMMSS(parsedTime.startMin)}`;
+      lines.push(`DTSTART;TZID=Asia/Shanghai:${stamp}`);
+      lines.push(`DTEND;TZID=Asia/Shanghai:${stamp}`);
+    } else if (parsedTime) {
       const ymd = compactDate(ev.date);
       lines.push(
         `DTSTART;TZID=Asia/Shanghai:${ymd}T${minutesToHHMMSS(parsedTime.startMin)}`,

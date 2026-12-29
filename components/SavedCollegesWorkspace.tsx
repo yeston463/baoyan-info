@@ -138,7 +138,8 @@ export function SavedCollegesWorkspace() {
   } = useFollowedColleges();
   const { notify } = useUserStore();
 
-  // 记住用户上次使用的视图（useSyncExternalStore 防止水合不一致）
+  // URL ?view=calendar 优先级高于 localStorage 视图记忆（/calendar 重定向过来直达日历）
+  const urlViewParam = searchParams.get("view") ?? "";
   const storedViewRaw = useSyncExternalStore(
     () => () => undefined,
     () => readStoredViewMode(),
@@ -147,13 +148,17 @@ export function SavedCollegesWorkspace() {
   const [viewOverride, setViewOverride] = useState<WorkbenchView | null>(null);
   const viewMode: WorkbenchView =
     viewOverride ??
-    (VALID_VIEWS.includes(storedViewRaw as WorkbenchView)
-      ? (storedViewRaw as WorkbenchView)
-      : "overview");
+    (VALID_VIEWS.includes(urlViewParam as WorkbenchView)
+      ? (urlViewParam as WorkbenchView)
+      : VALID_VIEWS.includes(storedViewRaw as WorkbenchView)
+        ? (storedViewRaw as WorkbenchView)
+        : "overview");
   const setViewMode = (next: WorkbenchView) => {
     setViewOverride(next);
     writeStoredViewMode(next);
   };
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [syncPanelOpen, setSyncPanelOpen] = useState(false);
 
   // 免注册跨端同步码与版本号状态
   const storedCode = useSyncExternalStore(
@@ -933,7 +938,20 @@ export function SavedCollegesWorkspace() {
               </label>
             </div>
 
-            <div className="tracker-grid" style={{ gridTemplateColumns: "1fr 2fr" }}>
+            <div className="tracker-grid" style={{ gridTemplateColumns: "1fr 1fr 2fr" }}>
+              <label className="field-block">
+                <span>截止具体时刻（可留空保留全天）</span>
+                <input
+                  type="time"
+                  value={item.personalDeadlineTime ?? ""}
+                  onChange={(event) =>
+                    updateTracker(item.id, {
+                      personalDeadlineTime: event.target.value || undefined,
+                    })
+                  }
+                />
+              </label>
+
               <label className="field-block">
                 <span>面试时段（如 09:00-11:00，留空为全天）</span>
                 <input
@@ -960,6 +978,21 @@ export function SavedCollegesWorkspace() {
                 />
               </label>
             </div>
+
+            {item.relatedLinks && item.relatedLinks.length > 0 && (
+              <div className="material-section">
+                <span className="quick-search-label">关联的补充/更正公告（{item.relatedLinks.length}）：</span>
+                <ul className="admin-mini-list">
+                  {item.relatedLinks.map((rl) => (
+                    <li key={rl.url}>
+                      <a href={rl.url} target="_blank" rel="noreferrer" className="subtle-link">
+                        {rl.title} ↗
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* 可自定义材料清单 */}
             <div className="material-section">
@@ -1076,7 +1109,7 @@ export function SavedCollegesWorkspace() {
         )}
 
         <label className="field-block note-block">
-          <span>个人巡检备注</span>
+          <span>个人备注</span>
           <input
             type="text"
             placeholder="例如：往年 6 月上旬发夏令营通知，重点看导师名单"
@@ -1089,66 +1122,199 @@ export function SavedCollegesWorkspace() {
   };
 
   return (
-    <section className="page-section">
-      <div className="page-intro-row">
-        <div>
-          <p className="eyebrow">保研申请工作台 · 五视图联动 · 免注册云同步</p>
-          <h1>我的申请工作台</h1>
-          <p className="section-lead">
-            支持总览、表格、看板、月历与卡片详情五种视图共享同一份数据，可自定义添加项目、管理多批次与材料清单、并排对比 2–5 个院系，并一键导出静态 .ics 日历与 Excel CSV。所有日期均为本人填写，不冒充官方抓取。
-          </p>
-        </div>
-        <div className="school-detail-actions">
+    <section className="page-section saved-compact-page">
+      {/* 精简头部：我的申请 + 添加申请 + 更多 */}
+      <div className="saved-head-compact">
+        <h1>我的申请</h1>
+        <div className="saved-head-actions">
           <button
             type="button"
-            className="primary-button"
+            className="primary-button compact-btn"
             onClick={() => setShowCustomModal(true)}
           >
             + 添加申请
           </button>
-          <Link href="/updates" className="secondary-button">
-            官网动态 →
-          </Link>
-          <Link href="/" className="secondary-button">
-            ← 院校导航
-          </Link>
+          <div className="more-menu-wrap">
+            <button
+              type="button"
+              className="secondary-button compact-btn"
+              aria-expanded={moreMenuOpen}
+              onClick={() => setMoreMenuOpen((v) => !v)}
+            >
+              更多 ▾
+            </button>
+            {moreMenuOpen && (
+              <div className="more-menu-popover" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    handleExportIcs({
+                      onlySelected: activeSelectedIds.size > 0,
+                      hideEnded: true,
+                      reminderDays: [1, 3],
+                    });
+                    setMoreMenuOpen(false);
+                  }}
+                >
+                  导出静态 .ics 日历{activeSelectedIds.size > 0 ? ` (${activeSelectedIds.size})` : ""}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    handleExportCsv(false);
+                    setMoreMenuOpen(false);
+                  }}
+                >
+                  导出 CSV（全部 {items.length} 条）
+                </button>
+                {visible.length !== items.length && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      handleExportCsv(true);
+                      setMoreMenuOpen(false);
+                    }}
+                  >
+                    导出 CSV（筛选 {visible.length} 条）
+                  </button>
+                )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    void exportMarkdown();
+                    setMoreMenuOpen(false);
+                  }}
+                >
+                  复制 Markdown 清单
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    exportJsonBackup();
+                    setMoreMenuOpen(false);
+                  }}
+                >
+                  导出 JSON 备份
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    fileInputRef.current?.click();
+                    setMoreMenuOpen(false);
+                  }}
+                >
+                  导入 JSON 恢复
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setSyncPanelOpen(true);
+                    setMoreMenuOpen(false);
+                  }}
+                >
+                  云同步设置…
+                </button>
+                {items.length > 0 && (
+                  <>
+                    <hr className="menu-divider" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="menu-danger-item"
+                      onClick={() => {
+                        setConfirmClear(true);
+                        setMoreMenuOpen(false);
+                      }}
+                    >
+                      清空全部记录…
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* 阶段统计 KPI（区分「全部记录」「意向关注」与「正式进行中」） */}
-      <div className="workbench-kpi-grid" aria-label="申请阶段统计">
-        <div className="kpi-card">
-          <span>全部记录</span>
-          <strong>{items.length}</strong>
-          <small>
-            意向 {stats.intent} · 正式申请 {stats.formal}
-          </small>
-        </div>
-        <div className="kpi-card">
-          <span>正式进行中</span>
-          <strong>{stats.inProgress}</strong>
-          <small>准备材料 / 已投递 / 候补</small>
-        </div>
-        <div className="kpi-card">
-          <span>考核 / 入营</span>
-          <strong>{stats.assessment}</strong>
-          <small>入营与待面试阶段</small>
-        </div>
-        <div className="kpi-card">
-          <span>优营 / 拟录取</span>
-          <strong>{stats.admitted}</strong>
-          <small>7天内自填截止 {stats.urgent}</small>
-        </div>
-        <div className="kpi-card">
-          <span>面试撞车提醒</span>
-          <strong className={stats.conflicts > 0 ? "kpi-pending" : undefined}>
-            {stats.conflicts}
-          </strong>
-          <small>自动检测同日与时段重叠</small>
-        </div>
+      {/* 紧凑单行状态统计 + 同步状态指示（替代 5 张大统计卡） */}
+      <div className="saved-status-strip" aria-label="申请状态摘要">
+        <span>
+          全部 <strong>{items.length}</strong>
+        </span>
+        <span>
+          意向 <strong>{stats.intent}</strong>
+        </span>
+        <span>
+          进行中 <strong>{stats.inProgress}</strong>
+        </span>
+        <span>
+          考核 <strong>{stats.assessment}</strong>
+        </span>
+        <span>
+          录取/优营 <strong>{stats.admitted}</strong>
+        </span>
+        {stats.conflicts > 0 && (
+          <span className="status-strip-danger">
+            冲突 <strong>{stats.conflicts}</strong>
+          </span>
+        )}
+        <button
+          type="button"
+          className="sync-status-pill-btn"
+          onClick={() => setSyncPanelOpen((v) => !v)}
+        >
+          {syncCode
+            ? `已同步${syncVersion ? ` v${syncVersion}` : ""} · 管理`
+            : "仅本机保存 · 设置同步"}
+        </button>
       </div>
 
-      {/* 免注册跨端同步码（含乐观锁冲突处理、轮换与彻底删除） */}
+      {confirmClear && (
+        <div className="sync-conflict-box" role="alertdialog" aria-label="确认清空">
+          <div>
+            <strong>确认清空全部 {items.length} 条记录？</strong>
+            <p>清空前建议先导出 JSON 备份，避免误删。</p>
+          </div>
+          <div className="sync-bar-controls">
+            <button
+              type="button"
+              className="secondary-button compact-btn"
+              onClick={exportJsonBackup}
+            >
+              先导出备份
+            </button>
+            <button
+              type="button"
+              className="danger-btn outline compact-btn"
+              onClick={() => {
+                clearAll();
+                setConfirmClear(false);
+                setSelectedIds(new Set());
+                notify("已清空全部记录");
+              }}
+            >
+              确认清空
+            </button>
+            <button
+              type="button"
+              className="subtle-link"
+              onClick={() => setConfirmClear(false)}
+            >
+              取消
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 免注册跨端同步面板（默认折叠，点「仅本机保存 · 设置同步」或「更多」展开） */}
+      {(syncPanelOpen || syncConflict) && (
       <section className="sync-bar-card" aria-label="跨端云同步">
         <div className="sync-bar-head">
           <div>
@@ -1310,6 +1476,7 @@ export function SavedCollegesWorkspace() {
           </div>
         )}
       </section>
+      )}
 
       <input
         ref={fileInputRef}
@@ -1366,65 +1533,17 @@ export function SavedCollegesWorkspace() {
             </div>
 
             <div className="workbench-export-actions">
-              <button
-                type="button"
-                className="secondary-button"
-                disabled={compareItems.length < 2}
-                onClick={() => setShowCompareModal(true)}
-                title="可先勾选 2–5 项，未勾选时默认对比当前前 4 项"
-              >
-                横向对比 ({activeSelectedIds.size >= 2 ? activeSelectedIds.size : compareItems.length})
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() =>
-                  handleExportIcs({
-                    onlySelected: activeSelectedIds.size > 0,
-                    hideEnded: true,
-                    reminderDays: [1, 3],
-                  })
-                }
-              >
-                导出静态 .ics{activeSelectedIds.size > 0 ? ` (${activeSelectedIds.size})` : ""}
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => handleExportCsv(false)}
-              >
-                导出 CSV (全部)
-              </button>
-              {visible.length !== items.length && (
+              {activeSelectedIds.size >= 2 && (
                 <button
                   type="button"
-                  className="secondary-button"
-                  onClick={() => handleExportCsv(true)}
+                  className="primary-button compact-btn"
+                  disabled={activeSelectedIds.size > 5}
+                  onClick={() => setShowCompareModal(true)}
+                  title="对比已勾选的 2–5 个院系"
                 >
-                  导出 CSV (筛选 {visible.length})
+                  对比选中 ({activeSelectedIds.size})
                 </button>
               )}
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => void exportMarkdown()}
-              >
-                复制 Markdown
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={exportJsonBackup}
-              >
-                导出 JSON
-              </button>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                导入 JSON
-              </button>
             </div>
           </div>
 
@@ -1530,30 +1649,8 @@ export function SavedCollegesWorkspace() {
                   className="secondary-button"
                   onClick={() => void copyUncheckedUrls()}
                 >
-                  复制待巡检链接
+                  复制待查官网链接
                 </button>
-                {confirmClear ? (
-                  <button
-                    type="button"
-                    className="danger-btn outline"
-                    onClick={() => {
-                      clearAll();
-                      setConfirmClear(false);
-                      setSelectedIds(new Set());
-                      notify("已清空全部关注院系");
-                    }}
-                  >
-                    确认清空
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="subtle-link"
-                    onClick={() => setConfirmClear(true)}
-                  >
-                    清空清单
-                  </button>
-                )}
               </div>
             </div>
           )}
@@ -1566,6 +1663,10 @@ export function SavedCollegesWorkspace() {
               conflicts={conflicts}
               onJumpEdit={jumpToCardEdit}
               onSwitchView={(v) => setViewMode(v)}
+              onStartApplication={(id) => {
+                startApplication(id);
+                notify("已转为正式申请（准备材料）");
+              }}
             />
           ) : viewMode === "calendar" ? (
             <CalendarPanel
@@ -1608,6 +1709,10 @@ export function SavedCollegesWorkspace() {
               onUpdateTier={updateTierTag}
               onUpdateTracker={updateTracker}
               onDuplicateBatch={handleDuplicateBatch}
+              onStartApplication={(id) => {
+                startApplication(id);
+                notify("已转为正式申请（准备材料）");
+              }}
               onOpenDetail={jumpToCardEdit}
               onRemove={(id) => {
                 removeFollow(id);
