@@ -141,7 +141,10 @@ export async function POST(request: NextRequest) {
   `) as Array<Record<string, unknown>>;
 
   const saved = rows[0];
-  await cacheDeleteKey(`ch:v1:${institutionId}`);
+  await Promise.all([
+    cacheDeleteKey(`ch:v1:${institutionId}`),
+    cacheDeleteKey("ch:summary:v1"),
+  ]);
 
   const auditId = crypto.randomBytes(16).toString("hex");
   await sql`
@@ -185,7 +188,10 @@ export async function DELETE(request: NextRequest) {
   }
 
   const row = deleted[0];
-  await cacheDeleteKey(`ch:v1:${String(row.institution_id)}`);
+  await Promise.all([
+    cacheDeleteKey(`ch:v1:${String(row.institution_id)}`),
+    cacheDeleteKey("ch:summary:v1"),
+  ]);
 
   const auditId = crypto.randomBytes(16).toString("hex");
   await sql`

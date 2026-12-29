@@ -2,57 +2,63 @@
 
 线上生产地址：**https://baoyan-info.vercel.app/**
 
-> 产品为静态优先、零假数据的 **「全国 431 所推免高校与科研院所官方入口导航 + 本地关注院系巡检」**。仓内自带全部静态快照（`public/data/coverage-index.json`、`public/data/directory-compact.json`、`public/data/schools/001.json`–`431.json` 及 430 枚本地校徽），**无需数据库、无需环境变量、无需常驻爬虫即可一键部署到 Vercel 免费版。**
+> 架构采用 **Next.js（Vercel Serverless）+ Neon PostgreSQL（HTTP 无长连接）+ Upstash Redis REST + GitHub Actions 定时合规巡检**。同时保留仓内全量静态快照（431 所院校与 430 枚本地校徽），即使断库仍可正常访问首页导航与本地申请工作台。
 
 ---
 
-## 方案 A：零数据库静态优先部署（当前线上模式）
+## 1. Vercel 环境变量清单
 
-1. 打开 [vercel.com](https://vercel.com) 并导入私有仓库 **`yeston463/baoyan-info`**。
-2. 构建配置保持默认（[vercel.json](vercel.json) 已声明 `Next.js`）：
-   - **Root Directory**：`.`
-   - **Install Command**：`npm ci`
-   - **Build Command**：`npm run build`
-   - **Node.js Version**：`22.x`
-3. 无需填写任何环境变量（客户端仅在 `NEXT_PUBLIC_DATA_MODE=live` 时才请求 `/api/coverage` 等后端接口，避免空库返回 `500`）。
-4. 主要路由：
-   - `/`：431 所高校与院所导航、11,146 条院系/推免专栏跨校秒搜
-   - `/schools/[id]`：431 个静态预渲染独立院校详情页（可直链分享）
-   - `/saved`：本地关注院系、梯队分级、过期提醒、按校分组、JSON 导出/导入
-   - `/?tier=schoolPortalOnly`：112 所「待补直链（仅校级入口）」清单
-   - `/manifest.webmanifest`、`/robots.txt`、`/sitemap.xml`、`/opengraph-image`
-   - `/calendar`、`/me` 重定向至 `/saved`；`/notices/[id]` 重定向至 `/`
-   - `/api/health`：健康检查
+在 Vercel 控制台 **Project Settings → Environment Variables** 中配置以下变量（严禁将真实密钥提交到 Git）：
+
+| 变量名 | 作用域 | 是否暴露给浏览器 | 来源与用途 |
+| --- | --- | --- | --- |
+| `DATABASE_URL` | Production / Preview | 否（仅服务端） | Neon 控制台 **Pooled** 连接串，供 Route Handlers 使用 |
+| `UPSTASH_REDIS_REST_URL`（或 `KV_REST_API_URL`） | Production / Preview | 否（仅服务端） | Upstash / Vercel KV REST 地址（不要用 `ioredis`） |
+| `UPSTASH_REDIS_REST_TOKEN`（或 `KV_REST_API_TOKEN`） | Production / Preview | 否（仅服务端） | Upstash / Vercel KV REST 令牌，用于缓存与限流 |
+| `NEXT_PUBLIC_DATA_MODE` | Production | 是 | 设为 `live` 启用 Neon 实时检索、动态监测与云同步 |
+| `ADMIN_TOKEN` | Production / Preview | **严禁加 `NEXT_PUBLIC_`** | 管理员后台 `/admin` 口令（建议 `openssl rand -hex 24`）。未配置时所有 `/api/admin/*` 接口默认锁定返回 `403` |
+| `SESSION_SECRET` | Production / Preview | 否（仅服务端） | 64 位十六进制随机串，用于后端会话签名 |
 
 ---
 
-## 方案 B（可选扩展）：接入 Neon PostgreSQL + Upstash Redis REST
+## 2. 数据库迁移（向后兼容增量迁移）
 
-未来若需多端同步或后台动态管理，可接入 Neon（Pooled 连接串填入 `DATABASE_URL`）与 Upstash REST（`UPSTASH_REDIS_REST_URL`、`UPSTASH_REDIS_REST_TOKEN`），并在 Vercel 设置 `NEXT_PUBLIC_DATA_MODE=live` 后重新部署。数据库迁移使用 **SQLAlchemy + Alembic**（参考 [.env.example](.env.example)）：
+使用 Neon **Direct（非 Pooled）** 连接串在本地执行：
 
 ```powershell
 cd backend
 $env:DATABASE_URL = '<Neon Direct 连接串>'
 .venv\Scripts\alembic.exe upgrade head
-.venv\Scripts\python.exe -m app.seed
 ```
 
----
-
-## 数据维护脚本与月度巡检
-
-- **HTTPS 校验升级**：`backend/.venv/Scripts/python.exe -m app.upgrade_https`（严格 `verify=True`，校验跳转后仍为 `https://`）
-- **重点高校官方直链补齐**：`backend/.venv/Scripts/python.exe -m app.enrich_top_institutions`（域名归属 + DNS + HEAD 校验）
-- **重建压缩搜索索引与统计**：`backend/.venv/Scripts/python.exe -m app.build_compact_index`
-- **月度死链审计**：GitHub Actions [`.github/workflows/link-audit.yml`](.github/workflows/link-audit.yml) 每月 1 号自动运行（也可手动 `workflow_dispatch`），生成 `link-audit-report.json` artifact。
+当前最新迁移版本：`b5p0p1sync01`（已包含 `link_feedback`、`follow_sync_space`、`official_channel_meta`、`source_feed_update`，以及基线 `audit_log`、`institution`、`academic_unit`、`official_source`；本轮工作台、后台审核与动态联动升级复用已有表结构，**无需额外破坏性表变更**）。
 
 ---
 
-## 上线后验证清单
+## 3. 主要路由与 API
 
-- [ ] `/`、`coverage-index.json`、`directory-compact.json` 均返回 `200 OK`，无 `/api/coverage` 或 `/api/directory/search` 报错请求，无 `directory-flat.json` 请求。
-- [ ] 搜索 `国科大 计算所`、`清华 计算机`、`西湖大学`、`地理所` 正常出直链与 `☆ 关注`；`116.webp` 与 `119.webp` 正常加载。
-- [ ] `/schools/113`、`/schools/062` 可独立打开且支持一键复制分享链接。
-- [ ] `/saved` 支持梯队标签、过期高亮、按校分组、导出/导入 JSON。
-- [ ] `/calendar` 与 `/me` 重定向到 `/saved`；`/robots.txt`、`/sitemap.xml`、`/manifest.webmanifest` 与 `/opengraph-image` 均返回 `200 OK`。
-- [ ] `360px` 手机视口下 **0px 水平溢出**，`仅看推免专栏` 与 `仅看院系直链` 与学科标签有清晰分隔。
+- `/`：431 所高校与院所导航、10,124 条院系/推免专栏跨校秒搜
+- `/schools/[id]`：431 个静态预渲染独立院校详情页
+- `/saved`：五视图保研申请工作台（总览/表格/看板/月历/卡片）、横向对比、静态 `.ics` 导出、UTF-8 BOM `.csv` 导出、免注册云同步
+- `/updates`：官网公开动态监测、未读跟踪、一键加入工作台与官方渠道完整度统计
+- `/admin`：服务端 `ADMIN_TOKEN` + `HttpOnly` 会话保护的后台控制台（数据概览 / 纠错审核 / 渠道维护 / 监测管理）
+- `/api/sync`、`/api/sync/[code]`：免注册跨端云同步（支持 `expectedVersion` 乐观锁 `409`、轮换新码 `POST`、彻底删除 `DELETE`）
+- `/api/admin/auth`、`/api/admin/overview`、`/api/admin/feedback`、`/api/admin/feedback/[id]`、`/api/admin/channels`：后台鉴权与审核接口
+- `/api/channels/[id]`、`/api/channels/summary`、`/api/updates`、`/api/feedback`、`/api/health`
+
+---
+
+## 4. 定时巡检工作流（GitHub Actions）
+
+- [`.github/workflows/feed-watch.yml`](.github/workflows/feed-watch.yml)：每 12 小时巡检允许公开访问的官网研招页，仅记录新公告标题与原文链接（绝不提取截止日期，遇 WAF 站点直接跳过）。需在 GitHub Repo Secrets 配置 `DATABASE_URL`（Direct 或 Pooled）。
+- [`.github/workflows/link-audit.yml`](.github/workflows/link-audit.yml)：每月 1 号礼貌 `HEAD` 审计 431 个校级入口并输出报告。
+
+---
+
+## 5. 上线后验收清单
+
+- [ ] `/api/health` 返回 `200`，Neon 与 Upstash 均显示可用。
+- [ ] 未登录访问 `/api/admin/feedback`、`/api/admin/overview`、`/api/admin/channels` 返回 `401`（已配 `ADMIN_TOKEN`）或 `403`（未配 `ADMIN_TOKEN`）；前端静态资源不包含任何 `ADMIN_TOKEN`。
+- [ ] `/saved` 五视图切换、刷新记忆、自定义添加、多批次、自定义材料、横向对比、静态 `.ics` 与 `.csv` 导出均无报错。
+- [ ] `/updates` 支持 7 个筛选标签、已读同步导航红点、一键加入申请工作台及渠道完整度展开。
+- [ ] `360px` 手机视口下 `/`、`/saved`、`/updates`、`/admin` 均保持 `0px` 页面级横向溢出。

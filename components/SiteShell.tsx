@@ -4,27 +4,33 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { useFollowedColleges } from "@/lib/followed-store";
+import { useReadUpdates } from "@/lib/updates-read-store";
 import { useUserStore } from "@/lib/user-store";
 
 function NavContent() {
   const pathname = usePathname() || "/";
   const searchParams = useSearchParams();
   const { count } = useFollowedColleges();
-  const [hasUpdates, setHasUpdates] = useState(false);
+  const { readIds } = useReadUpdates();
+  const [recentIds, setRecentIds] = useState<string[]>([]);
   const isPortalGap = searchParams.get("tier") === "schoolPortalOnly";
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/updates?limit=1")
+    fetch("/api/updates?limit=20")
       .then((res) => (res.ok ? res.json() : null))
-      .then((payload: { hasRecent?: boolean } | null) => {
-        if (!cancelled && payload?.hasRecent) setHasUpdates(true);
+      .then((payload: { hasRecent?: boolean; data?: Array<{ id: string }> } | null) => {
+        if (!cancelled && payload?.hasRecent && Array.isArray(payload.data)) {
+          setRecentIds(payload.data.map((d) => d.id));
+        }
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
   }, []);
+
+  const hasUnreadUpdates = recentIds.some((id) => !readIds.has(id));
 
   const isNavHome =
     (pathname === "/" || pathname.startsWith("/coverage")) && !isPortalGap;
@@ -46,16 +52,16 @@ function NavContent() {
         aria-current={isUpdates ? "page" : undefined}
       >
         <span>官网动态</span>
-        {hasUpdates && <span className="nav-dot" aria-label="近期有新增公告" />}
+        {hasUnreadUpdates && <span className="nav-dot" aria-label="有未读官网动态" />}
       </Link>
       <Link
         href="/saved"
         className={isSaved ? "active" : undefined}
         aria-current={isSaved ? "page" : undefined}
       >
-        <span>关注院系</span>
+        <span>申请工作台</span>
         {count > 0 && (
-          <span className="nav-badge" aria-label={`已关注 ${count} 个院系或专栏`}>
+          <span className="nav-badge" aria-label={`申请工作台共 ${count} 项`}>
             {count}
           </span>
         )}
@@ -101,7 +107,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               <nav className="main-nav" aria-label="主导航">
                 <Link href="/">院校导航</Link>
                 <Link href="/updates">官网动态</Link>
-                <Link href="/saved">关注院系</Link>
+                <Link href="/saved">申请工作台</Link>
                 <Link href="/?tier=schoolPortalOnly">待补直链</Link>
               </nav>
             }
@@ -139,7 +145,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <div className="footer-links">
           <Link href="/">院校导航</Link>
           <Link href="/updates">官网动态</Link>
-          <Link href="/saved">关注院系</Link>
+          <Link href="/saved">申请工作台</Link>
           <Link href="/?tier=schoolPortalOnly">待补直链</Link>
           <Link href="/coverage">覆盖明细</Link>
           <a href="https://github.com/yeston463/baoyan-info" target="_blank" rel="noreferrer">

@@ -192,7 +192,10 @@ export async function PATCH(
         RETURNING id, channel_kind, label, value, source_note
       `) as Array<Record<string, unknown>>;
       appliedChannel = upserted[0] ?? null;
-      await cacheDeleteKey(`ch:v1:${institutionId}`);
+      await Promise.all([
+        cacheDeleteKey(`ch:v1:${institutionId}`),
+        cacheDeleteKey("ch:summary:v1"),
+      ]);
     } else if (
       (kind === "portal_system" ||
         kind === "tuimian_column" ||
@@ -223,7 +226,10 @@ export async function PATCH(
         RETURNING id, channel_kind, label, value, source_note
       `) as Array<Record<string, unknown>>;
       appliedChannel = upserted[0] ?? null;
-      await cacheDeleteKey(`ch:v1:${institutionId}`);
+      await Promise.all([
+        cacheDeleteKey(`ch:v1:${institutionId}`),
+        cacheDeleteKey("ch:summary:v1"),
+      ]);
     }
   }
 

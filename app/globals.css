@@ -4808,3 +4808,56 @@ main {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ===== Batch 4: Updates Unread & Channel Completeness ===== */
+.channel-completeness-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.channel-completeness-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.channel-completeness-head p {
+  margin: 4px 0 0;
+}
+
+.pending-channels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.pending-channel-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-size: 13px;
+}
+
+.update-feed-unread {
+  border-left: 3px solid var(--accent);
+}
+
+.update-feed-read {
+  opacity: 0.86;
+}
