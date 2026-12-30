@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { buildProgramSourceKey } from "@/lib/application-match";
 import type { CuratedProgram } from "@/lib/curated-programs";
 import { toBeijingDateKey } from "@/lib/domain";
@@ -28,7 +28,20 @@ export function ProgramDetailClient({
   const { notify } = useUserStore();
   const [showFeedback, setShowFeedback] = useState(false);
   const [importMode, setImportMode] = useState<ImportMode | null>(null);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const importTriggerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    let baseH = vv.height;
+    const onResize = () => {
+      if (vv.height > baseH) baseH = vv.height;
+      setKeyboardOpen(baseH - vv.height > 150);
+    };
+    vv.addEventListener("resize", onResize);
+    return () => vv.removeEventListener("resize", onResize);
+  }, []);
 
   const todayKey = useMemo(() => toBeijingDateKey(new Date()), []);
   const status = useMemo(() => computeProgramStatus(program, todayKey), [program, todayKey]);
@@ -460,6 +473,58 @@ export function ProgramDetailClient({
           </Link>
         </div>
       </section>
+
+      {!keyboardOpen && (
+        <div
+          className="program-detail-mobile-bar"
+          role="region"
+          aria-label="项目快捷操作"
+        >
+          {program.announcementUrl ? (
+            <a
+              href={program.announcementUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="primary-button"
+            >
+              官方原文 ↗
+            </a>
+          ) : program.portalUrl ? (
+            <a
+              href={program.portalUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="primary-button"
+            >
+              报名系统 ↗
+            </a>
+          ) : (
+            <a
+              href={program.officialUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="primary-button"
+            >
+              研招官网 ↗
+            </a>
+          )}
+          <button
+            type="button"
+            className={existing ? "secondary-button" : "follow-btn"}
+            onClick={(e) =>
+              status.isHistorical && !existing
+                ? handleQuickReference()
+                : openImport(e.currentTarget, existing ? "supplement" : "apply")
+            }
+          >
+            {existing
+              ? "查看/补充申请"
+              : status.isHistorical
+                ? "收藏作参考"
+                : "+ 导入申请"}
+          </button>
+        </div>
+      )}
 
       {showFeedback && (
         <FeedbackModal

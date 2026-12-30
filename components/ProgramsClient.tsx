@@ -60,11 +60,40 @@ export function ProgramsClient({
   const [sortMode, setSortMode] = useState<ProgramSortMode>("default");
   const [viewMode, setViewMode] = useState<ViewMode>("card");
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [importDialog, setImportDialog] = useState<{
     program: CuratedProgram;
     initialMode?: ImportMode;
   } | null>(null);
   const importTriggerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!openMenuId) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest(".program-more-wrap")) {
+        setOpenMenuId(null);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenMenuId(null);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openMenuId]);
+
+  useEffect(() => {
+    if (!filterDrawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFilterDrawerOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [filterDrawerOpen]);
 
   useEffect(() => {
     try {
@@ -89,7 +118,13 @@ export function ProgramsClient({
     const years = Array.from(new Set(programs.map((p) => p.admissionYear))).sort((a, b) =>
       b.localeCompare(a),
     );
-    const types = Array.from(new Set(programs.map((p) => p.programType))).sort();
+    const typeCounts = new Map<string, number>();
+    for (const p of programs) {
+      typeCounts.set(p.programType, (typeCounts.get(p.programType) ?? 0) + 1);
+    }
+    const types = Array.from(typeCounts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-CN"))
+      .map(([t]) => t);
     const provinces = Array.from(
       new Set(programs.map((p) => p.province ?? "").filter(Boolean)),
     ).sort();
@@ -99,7 +134,7 @@ export function ProgramsClient({
     const statuses = Array.from(statusSet).sort(
       (a, b) => PROGRAM_STATUS_META[a].order - PROGRAM_STATUS_META[b].order,
     );
-    return { years, types, provinces, statuses };
+    return { years, types, typeCounts, provinces, statuses };
   }, [programs, todayKey]);
 
   const parsedQuery = useMemo(
@@ -125,14 +160,15 @@ export function ProgramsClient({
     return sortPrograms(filtered, sortMode, todayKey);
   }, [programs, keyword, admissionYear, programType, tier, level, province, statusFilter, sortMode, todayKey, searchSchools]);
 
-  const hasActiveFilters =
-    Boolean(keyword.trim()) ||
-    admissionYear !== "all" ||
-    programType !== "all" ||
-    tier !== "all" ||
-    level !== "all" ||
-    province !== "all" ||
-    statusFilter !== "all";
+  const activeDrawerFilterCount =
+    (admissionYear !== "all" ? 1 : 0) +
+    (programType !== "all" ? 1 : 0) +
+    (tier !== "all" ? 1 : 0) +
+    (level !== "all" ? 1 : 0) +
+    (province !== "all" ? 1 : 0) +
+    (statusFilter !== "all" ? 1 : 0);
+
+  const hasActiveFilters = Boolean(keyword.trim()) || activeDrawerFilterCount > 0;
 
   const resetFilters = () => {
     setKeyword("");
@@ -207,39 +243,60 @@ export function ProgramsClient({
   };
 
   return (
-    <section className="page-section programs-page">
-      <div className="page-intro-row">
-        <div>
-          <h1>招生项目库（精选试点）</h1>
-          <p className="section-lead">
-            {pilotScope} 更新核验：<strong>{updatedAt}</strong>。
-          </p>
-          <div className="programs-integrity-strip" aria-label="项目库完整性与核验状态统计">
-            <span className="tag">收录 {integrity.total}</span>
-            <span className="tag">已存原文链接 {integrity.withLink}</span>
-            <span className="tag">正文可读 {integrity.readableContent}</span>
-            <span className="tag tag-accent">内容已核验 {integrity.verifiedContent}</span>
-            {integrity.pendingLink > 0 && (
-              <span className="tag tag-status-warn">原文待补 {integrity.pendingLink}</span>
-            )}
-          </div>
+    <section className="page-section programs-page programs-page-v3">
+      <div className="programs-head-compact">
+        <div className="programs-head-top">
+          <h1>招生项目库</h1>
+          <Link href="/updates" className="subtle-link programs-head-updates-link">
+            官网动态 →
+          </Link>
         </div>
-        <Link href="/updates" className="secondary-button">
-          查看全库官网动态 →
-        </Link>
+        <p className="programs-lead-short">
+          已收录 <strong>{programs.length}</strong> 项结构化推免项目 · 核验于{" "}
+          <strong>{updatedAt}</strong>
+        </p>
+        <details className="programs-integrity-details">
+          <summary>
+            数据完整性与核验说明（内容已核验 {integrity.verifiedContent} / {integrity.total}
+            {integrity.pendingLink > 0 ? ` · 原文待补 ${integrity.pendingLink}` : ""}）
+          </summary>
+          <div className="programs-integrity-panel">
+            <p className="subtle-meta" style={{ margin: "0 0 8px" }}>
+              {pilotScope}
+            </p>
+            <div className="programs-integrity-strip" aria-label="项目库完整性与核验状态统计">
+              <span className="tag">收录 {integrity.total}</span>
+              <span className="tag">已存原文链接 {integrity.withLink}</span>
+              <span className="tag">正文可读 {integrity.readableContent}</span>
+              <span className="tag tag-accent">内容已核验 {integrity.verifiedContent}</span>
+              {integrity.pendingLink > 0 && (
+                <span className="tag tag-status-warn">原文待补 {integrity.pendingLink}</span>
+              )}
+            </div>
+          </div>
+        </details>
       </div>
 
-      <div className="toolbar-card programs-toolbar-v2">
+      <div className="toolbar-card programs-toolbar-v2 programs-toolbar-v3">
         <div className="programs-search-row">
           <input
             type="search"
             className="toolbar-search"
-            placeholder="搜学校、学院、方向（如：清华、直博、CET-6）"
+            placeholder="搜学校、简称或学院（如：中科大）"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             aria-label="检索招生项目库"
           />
-          <div className="programs-view-controls">
+          <button
+            type="button"
+            className={`toggle-chip programs-mobile-filter-btn ${activeDrawerFilterCount > 0 ? "active" : ""}`}
+            aria-expanded={filterDrawerOpen}
+            aria-controls="programs-filter-drawer"
+            onClick={() => setFilterDrawerOpen(true)}
+          >
+            筛选{activeDrawerFilterCount > 0 ? ` (${activeDrawerFilterCount})` : ""}
+          </button>
+          <div className="programs-view-controls programs-desktop-only">
             <select
               className="compact-filter-select"
               value={sortMode}
@@ -274,20 +331,46 @@ export function ProgramsClient({
           </div>
         </div>
 
+        {/* 高频招生类型快捷标签（桌面与手机均常驻一行可横滑） */}
+        <div className="programs-quick-types" role="tablist" aria-label="高频招生类型筛选">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={programType === "all"}
+            className={`pill-btn ${programType === "all" ? "active" : ""}`}
+            onClick={() => setProgramType("all")}
+          >
+            全部 ({programs.length})
+          </button>
+          {facetOptions.types.map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={programType === t}
+              className={`pill-btn ${programType === t ? "active" : ""}`}
+              onClick={() => setProgramType(programType === t ? "all" : t)}
+            >
+              {t} ({facetOptions.typeCounts.get(t) ?? 0})
+            </button>
+          ))}
+        </div>
+
         <SearchDisambigHint
           matches={ambiguousMatches}
           remainderTokens={parsedQuery?.remainderTokens ?? []}
           onSelect={(next) => setKeyword(next)}
         />
 
-        <div className="updates-select-row programs-facet-row">
+        {/* 桌面端 6 项细分筛选（手机端收纳到底部筛选抽屉） */}
+        <div className="updates-select-row programs-facet-row programs-desktop-only">
           <select
             className="compact-filter-select"
             value={admissionYear}
             onChange={(e) => setAdmissionYear(e.target.value)}
             aria-label="按入学年份筛选"
           >
-            <option value="all">年份：全部</option>
+            <option value="all">入学年份：全部</option>
             {facetOptions.years.map((y) => (
               <option key={y} value={y}>
                 {y} 级入学
@@ -301,7 +384,7 @@ export function ProgramsClient({
             onChange={(e) => setProgramType(e.target.value)}
             aria-label="按招生类型筛选"
           >
-            <option value="all">类型：全部</option>
+            <option value="all">招生类型：全部</option>
             {facetOptions.types.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -313,9 +396,9 @@ export function ProgramsClient({
             className="compact-filter-select"
             value={tier}
             onChange={(e) => setTier(e.target.value)}
-            aria-label="按院校层次筛选"
+            aria-label="按院校类别筛选"
           >
-            <option value="all">层次：全部</option>
+            <option value="all">院校类别：全部</option>
             <option value="985">985</option>
             <option value="211">211</option>
             <option value="双一流">双一流</option>
@@ -326,9 +409,9 @@ export function ProgramsClient({
             className="compact-filter-select"
             value={level}
             onChange={(e) => setLevel(e.target.value)}
-            aria-label="按信息层级筛选"
+            aria-label="按项目范围筛选"
           >
-            <option value="all">层级：全部</option>
+            <option value="all">项目范围：全部</option>
             <option value="school">校级总办法</option>
             <option value="college">学院级项目</option>
           </select>
@@ -353,7 +436,7 @@ export function ProgramsClient({
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="按项目状态筛选"
           >
-            <option value="all">状态：全部</option>
+            <option value="all">项目状态：全部</option>
             {facetOptions.statuses.map((st) => (
               <option key={st} value={st}>
                 {PROGRAM_STATUS_META[st].label}
@@ -371,7 +454,192 @@ export function ProgramsClient({
             </button>
           )}
         </div>
+
+        <div className="programs-mobile-summary-row">
+          <span className="subtle-meta">
+            匹配 <strong>{visible.length}</strong> / {programs.length} 项
+          </span>
+          {hasActiveFilters && (
+            <button type="button" className="subtle-link" onClick={resetFilters}>
+              清空筛选
+            </button>
+          )}
+        </div>
       </div>
+
+      {/* 手机端底部筛选抽屉 */}
+      {filterDrawerOpen && (
+        <div
+          className="modal-backdrop programs-drawer-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setFilterDrawerOpen(false);
+          }}
+        >
+          <div
+            id="programs-filter-drawer"
+            className="programs-filter-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="筛选招生项目"
+          >
+            <div className="programs-drawer-head">
+              <h3>筛选与排序</h3>
+              <button
+                type="button"
+                className="subtle-link"
+                onClick={() => setFilterDrawerOpen(false)}
+                aria-label="关闭筛选抽屉"
+              >
+                关闭 ×
+              </button>
+            </div>
+            <div className="programs-drawer-grid">
+              <label className="field-block">
+                <span>入学年份</span>
+                <select
+                  className="compact-filter-select"
+                  value={admissionYear}
+                  onChange={(e) => setAdmissionYear(e.target.value)}
+                >
+                  <option value="all">全部</option>
+                  {facetOptions.years.map((y) => (
+                    <option key={y} value={y}>
+                      {y} 级入学
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="field-block">
+                <span>招生类型</span>
+                <select
+                  className="compact-filter-select"
+                  value={programType}
+                  onChange={(e) => setProgramType(e.target.value)}
+                >
+                  <option value="all">全部</option>
+                  {facetOptions.types.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="field-block">
+                <span>院校类别</span>
+                <select
+                  className="compact-filter-select"
+                  value={tier}
+                  onChange={(e) => setTier(e.target.value)}
+                >
+                  <option value="all">全部</option>
+                  <option value="985">985</option>
+                  <option value="211">211</option>
+                  <option value="双一流">双一流</option>
+                  <option value="科研院所">科研院所</option>
+                </select>
+              </label>
+
+              <label className="field-block">
+                <span>项目范围</span>
+                <select
+                  className="compact-filter-select"
+                  value={level}
+                  onChange={(e) => setLevel(e.target.value)}
+                >
+                  <option value="all">全部</option>
+                  <option value="school">校级总办法</option>
+                  <option value="college">学院级项目</option>
+                </select>
+              </label>
+
+              <label className="field-block">
+                <span>地区</span>
+                <select
+                  className="compact-filter-select"
+                  value={province}
+                  onChange={(e) => setProvince(e.target.value)}
+                >
+                  <option value="all">全部</option>
+                  {facetOptions.provinces.map((prov) => (
+                    <option key={prov} value={prov}>
+                      {prov}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="field-block">
+                <span>项目状态</span>
+                <select
+                  className="compact-filter-select"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <option value="all">全部</option>
+                  {facetOptions.statuses.map((st) => (
+                    <option key={st} value={st}>
+                      {PROGRAM_STATUS_META[st].label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="field-block">
+                <span>排序方式</span>
+                <select
+                  className="compact-filter-select"
+                  value={sortMode}
+                  onChange={(e) => setSortMode(e.target.value as ProgramSortMode)}
+                >
+                  <option value="default">默认排序</option>
+                  <option value="deadline_asc">状态 / 截止时间</option>
+                  <option value="published_desc">官网发布日期 ↓</option>
+                  <option value="school_id">院校编号</option>
+                </select>
+              </label>
+
+              <div className="field-block">
+                <span>显示视图</span>
+                <div className="pill-filter-row" role="tablist" aria-label="移动端视图切换">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={viewMode === "card"}
+                    className={`pill-btn ${viewMode === "card" ? "active" : ""}`}
+                    onClick={() => changeView("card")}
+                  >
+                    卡片
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={viewMode === "table"}
+                    className={`pill-btn ${viewMode === "table" ? "active" : ""}`}
+                    onClick={() => changeView("table")}
+                  >
+                    表格
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div className="programs-drawer-actions">
+              <button type="button" className="secondary-button" onClick={resetFilters}>
+                重置
+              </button>
+              <button
+                type="button"
+                className="primary-button"
+                onClick={() => setFilterDrawerOpen(false)}
+              >
+                查看 {visible.length} 项结果
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {visible.length === 0 ? (
         <div className="empty-state">
@@ -502,30 +770,26 @@ export function ProgramsClient({
             const targetUrl = p.announcementUrl || p.portalUrl || p.officialUrl;
             const existing = findBySource(p.institutionId, targetUrl, sourceKey, entryId);
             const isOpen = expandedId === p.id;
+            const menuOpen = openMenuId === p.id;
             return (
-              <article key={p.id} className="program-card">
+              <article key={p.id} className="program-card program-card-v3">
                 <div className="program-card-head">
                   <div className="inst-title-row compact">
                     <SchoolEmblem
                       institutionId={p.institutionId}
                       name={p.schoolName}
-                      size={36}
+                      size={32}
                       priority
                     />
-                    <div>
+                    <div className="program-card-title-col">
                       <div className="detail-tags">
-                        <span className="tag">{p.institutionId}</span>
-                        {p.tags.slice(0, 2).map((t) => (
-                          <span key={t} className="tag tag-accent">
-                            {t}
-                          </span>
-                        ))}
+                        <span className="tag tag-accent">{p.tags[0] ?? p.institutionId}</span>
                         <span className="tag">{p.level === "college" ? "学院级" : "校级"}</span>
                         <span className="tag">{p.admissionYear}入学</span>
                         <span className={`tag ${st.badgeClass}`}>{st.label}</span>
                       </div>
                       <h2>
-                        <Link href={`/schools/${p.institutionId}`} className="update-school-link">
+                        <Link href={`/programs/${p.id}`} className="update-school-link">
                           {p.schoolName}
                         </Link>
                         <span className="subtle-meta" style={{ fontWeight: 400 }}>
@@ -538,26 +802,17 @@ export function ProgramsClient({
                   </div>
                 </div>
 
-                <dl className="program-meta-dl">
+                <dl className="program-meta-dl program-meta-dl-compact">
                   {p.announcementTitle && (
                     <div>
                       <dt>官方通知</dt>
                       <dd>
-                        {p.announcementUrl ? (
-                          <a
-                            href={p.announcementUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="update-school-link"
-                          >
-                            {p.announcementTitle} ↗
-                          </a>
-                        ) : (
-                          p.announcementTitle
-                        )}
+                        <Link href={`/programs/${p.id}`} className="update-school-link program-notice-clamp">
+                          {p.announcementTitle}
+                        </Link>
                         {p.publishedAt && (
                           <span className="subtle-meta nowrap-date">
-                            （发布 {p.publishedAt}）
+                            （{p.publishedAt}）
                           </span>
                         )}
                       </dd>
@@ -572,15 +827,11 @@ export function ProgramsClient({
                       )}
                     </dd>
                   </div>
-                  <div>
+                  <div className="programs-desktop-meta-row">
                     <dt>英语要求</dt>
                     <dd>{p.englishRequirement}</dd>
                   </div>
-                  <div>
-                    <dt>排名要求</dt>
-                    <dd>{p.rankingRequirement}</dd>
-                  </div>
-                  <div>
+                  <div className="programs-desktop-meta-row">
                     <dt>考核方式</dt>
                     <dd>{p.assessmentMode}</dd>
                   </div>
@@ -590,6 +841,10 @@ export function ProgramsClient({
                   const rm = resolveProgramMaterials(p);
                   return (
                     <div className="program-expand-body">
+                      <p className="subtle-meta" style={{ margin: "0 0 6px" }}>
+                        <strong>排名要求：</strong>
+                        {p.rankingRequirement}
+                      </p>
                       <p className="subtle-meta" style={{ margin: "0 0 6px" }}>
                         <strong>招生范围：</strong>
                         {p.majors.join("；")}
@@ -614,8 +869,8 @@ export function ProgramsClient({
                   );
                 })()}
 
-                <div className="program-card-foot">
-                  <div className="school-detail-actions">
+                <div className="program-card-foot program-card-foot-v3">
+                  <div className="program-card-primary-actions">
                     <button
                       type="button"
                       className={`follow-btn ${existing ? "active" : ""}`}
@@ -635,44 +890,6 @@ export function ProgramsClient({
                           ? "收藏作参考"
                           : "+ 导入申请"}
                     </button>
-                    {!existing && (
-                      <button
-                        type="button"
-                        className="subtle-link"
-                        onClick={(e) =>
-                          openImportModal(
-                            p,
-                            e.currentTarget,
-                            st.isHistorical ? "template" : "apply",
-                          )
-                        }
-                      >
-                        {st.isHistorical ? "用作新申请模板" : "预览导入"}
-                      </button>
-                    )}
-                    {existing && (
-                      <button
-                        type="button"
-                        className="subtle-link"
-                        onClick={(e) =>
-                          openImportModal(p, e.currentTarget, "supplement")
-                        }
-                      >
-                        补充/新增批次
-                      </button>
-                    )}
-                    <Link href={`/programs/${p.id}`} className="subtle-link">
-                      项目详情 →
-                    </Link>
-                    <button
-                      type="button"
-                      className="subtle-link"
-                      onClick={() => setExpandedId(isOpen ? null : p.id)}
-                    >
-                      {isOpen ? "收起 ▲" : "材料 ▼"}
-                    </button>
-                  </div>
-                  <div className="school-detail-actions">
                     {p.announcementUrl ? (
                       <a
                         href={p.announcementUrl}
@@ -680,29 +897,99 @@ export function ProgramsClient({
                         rel="noreferrer"
                         className="subtle-link program-primary-link"
                       >
-                        查看官方原文 ↗
+                        官方原文 ↗
                       </a>
                     ) : (
                       <span className="tag tag-status-warn">原文待补</span>
                     )}
-                    {p.portalUrl && (
-                      <a
-                        href={p.portalUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="subtle-link"
-                      >
-                        进入报名系统 ↗
-                      </a>
-                    )}
-                    <a
-                      href={p.officialUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="subtle-link"
+                  </div>
+
+                  <div className="program-more-wrap">
+                    <button
+                      type="button"
+                      className="subtle-link program-more-trigger"
+                      aria-expanded={menuOpen}
+                      aria-haspopup="menu"
+                      onClick={() => setOpenMenuId(menuOpen ? null : p.id)}
                     >
-                      研招官网 ↗
-                    </a>
+                      更多 ▾
+                    </button>
+                    {menuOpen && (
+                      <div className="program-more-menu" role="menu">
+                        <Link
+                          href={`/programs/${p.id}`}
+                          role="menuitem"
+                          onClick={() => setOpenMenuId(null)}
+                        >
+                          查看项目详情 →
+                        </Link>
+                        {!existing && (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={(e) => {
+                              setOpenMenuId(null);
+                              openImportModal(
+                                p,
+                                e.currentTarget,
+                                st.isHistorical ? "template" : "apply",
+                              );
+                            }}
+                          >
+                            {st.isHistorical ? "用作新申请模板" : "预览导入"}
+                          </button>
+                        )}
+                        {existing && (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={(e) => {
+                              setOpenMenuId(null);
+                              openImportModal(p, e.currentTarget, "supplement");
+                            }}
+                          >
+                            补充 / 新增批次
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setOpenMenuId(null);
+                            setExpandedId(isOpen ? null : p.id);
+                          }}
+                        >
+                          {isOpen ? "收起材料与说明" : "展开材料与说明"}
+                        </button>
+                        {p.portalUrl && (
+                          <a
+                            href={p.portalUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            role="menuitem"
+                            onClick={() => setOpenMenuId(null)}
+                          >
+                            进入报名系统 ↗
+                          </a>
+                        )}
+                        <a
+                          href={p.officialUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          role="menuitem"
+                          onClick={() => setOpenMenuId(null)}
+                        >
+                          研招官网 ↗
+                        </a>
+                        <Link
+                          href={`/schools/${p.institutionId}`}
+                          role="menuitem"
+                          onClick={() => setOpenMenuId(null)}
+                        >
+                          浏览 {p.schoolName} 院系 →
+                        </Link>
+                      </div>
+                    )}
                   </div>
                 </div>
               </article>
