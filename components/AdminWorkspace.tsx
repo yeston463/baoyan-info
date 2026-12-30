@@ -509,10 +509,10 @@ export function AdminWorkspace() {
     return (
       <section className="page-section">
         <div className="login-gate-card admin-auth-card">
-          <p className="eyebrow">服务端鉴权保护 · HttpOnly 会话</p>
+          <p className="eyebrow" style={{ textTransform: "none" }}>服务端鉴权保护 · HttpOnly 会话</p>
           <h1>保研信息网后台管理</h1>
           <p>
-            仅用于核验用户提交的官方链接纠错、维护官方预报名系统与公众号渠道及查看官网巡检状态。管理员口令仅在服务端校验，绝不暴露给浏览器前端代码。
+            仅用于核验官方链接纠错、维护报名系统与公众号渠道及查看巡检状态。管理员口令仅在服务端校验，不会暴露给前端。
           </p>
 
           {!configured ? (

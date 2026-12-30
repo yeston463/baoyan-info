@@ -374,9 +374,19 @@ export function UpdatesFeedClient() {
         <div>
           <h1>官网动态</h1>
           <p className="subtle-meta" style={{ margin: "2px 0 0" }}>
-            当前匹配 <strong>{totalFiltered}</strong> 条 · 全库共 <strong>{totalInDb}</strong> 条
-            {monitoredInDb > 0 && ` · 配置监测 ${configuredTargets} 所（有公告 ${monitoredInDb} 所）`}
-            {latestSeenAt && ` · 最近入库 ${latestSeenAt.slice(0, 10)}`}
+            {loading && totalInDb === 0 ? (
+              "正在加载官网动态…"
+            ) : scope === "unread" ? (
+              <>
+                当前已加载批次未读 <strong>{loadedUnreadCount}</strong> 条（已扫描 {rows.length} / 服务端 {totalFiltered} 条 · 全库共 <strong>{totalInDb}</strong> 条）
+              </>
+            ) : (
+              <>
+                当前匹配 <strong>{totalFiltered}</strong> 条 · 全库共 <strong>{totalInDb}</strong> 条
+                {monitoredInDb > 0 && ` · 配置监测 ${configuredTargets} 所（有公告 ${monitoredInDb} 所）`}
+                {latestSeenAt && ` · 最近入库 ${latestSeenAt.slice(0, 10)}`}
+              </>
+            )}
           </p>
         </div>
         {loadedUnreadCount > 0 ? (
@@ -640,7 +650,7 @@ export function UpdatesFeedClient() {
                     className="update-title-link"
                     onClick={() => markRead(item.id)}
                   >
-                    {item.title} ↗
+                    {item.title.replace(/^[·•▪・\s\-–—]+/, "")} ↗
                   </a>
                   <div className="update-feed-meta">
                     <a

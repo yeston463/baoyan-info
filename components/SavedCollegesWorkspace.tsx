@@ -2225,7 +2225,7 @@ export function SavedCollegesWorkspace({
                 <input
                   type="search"
                   className="toolbar-search"
-                  placeholder="筛选已关注学校、学院、批次、梯队、进度或备注"
+                  placeholder="筛选学校、学院、批次或备注"
                   value={keyword}
                   onChange={(event) => setKeyword(event.target.value)}
                   aria-label="筛选已关注院系"

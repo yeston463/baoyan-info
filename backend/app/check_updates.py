@@ -50,7 +50,9 @@ DATE_RE = re.compile(r"(20\d{2}[-/.年]\d{1,2}[-/.月]\d{1,2})")
 FULL_DATE_RE = re.compile(
     r"^\s*(20\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?:\s*日)?(?:\s|$|T)"
 )
-SKIP_TITLE_RE = re.compile(r"(登录|注册|更多|首页|下一页|上一页|下载|返回|English|关于我们)")
+SKIP_TITLE_RE = re.compile(
+    r"(登录|注册|更多|首页|下一页|上一页|下载|返回|English|关于我们|民主推荐|干部选拔|办公室副主任|主任秘书|岗位聘任)"
+)
 
 
 def parse_official_date_key(raw: str | None) -> str | None:
