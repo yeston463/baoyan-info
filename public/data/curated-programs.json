@@ -958,70 +958,50 @@
       "schoolName": "哈尔滨工业大学",
       "collegeName": "校本部（各学部学院分批审核）",
       "level": "school",
-      "title": "哈尔滨工业大学 2027 年接收推免生（含直博）信息采集预报名",
-      "programType": "预推免/推免",
+      "title": "哈尔滨工业大学2027年接收优秀应届本科毕业生免试攻读研究生",
+      "programType": "预推免/直博",
       "tags": [
         "985",
         "211",
         "双一流"
       ],
       "majors": [
-        "全校各学部/学院（每名考生可填报2个志愿）"
+        "全校各学院/学部/校区（每名考生在采集系统可填报 2 个志愿）"
       ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
-      "applyWindowText": "2026-07-20 起开通（各学院多在 09-05 至 09-20 分批截止）",
+      "applyWindowText": "2026-07-20 起开通推免生信息采集系统（最多填报 2 个志愿；各学院截止另见细则）",
       "applyEndDate": null,
-      "englishRequirement": "未明确（需提交四六级等证明）",
-      "rankingRequirement": "未明确（需提交教务/院系盖章排名证明）",
-      "assessmentMode": "分批集中审核与面试考核（以各学院为准）",
+      "englishRequirement": "未明确（复试考查外语水平，具体要求见各学院细则）",
+      "rankingRequirement": "未明确（须获所在高校推免资格，无未解除处分；定向生须交单位同意书）",
+      "assessmentMode": "既往学业成绩考核 + 复试（笔试/面试/实验/实践操作，由各学院组织）",
       "materials": [
-        "本科成绩单与专业排名证明（盖章）",
-        "英语四六级成绩单",
-        "个人简历与获奖证书",
-        "直博通常另需2封专家推荐信及导师知情同意"
+        "按相关学院要求提供成绩单、成绩排名证明、各类证书等材料",
+        "报考学科相关领域教授（或相当职称专家）推荐信 2 封（仅直博生）"
       ],
       "officialUrl": "https://yzb.hit.edu.cn/",
-      "announcementUrl": null,
-      "announcementTitle": "校本部 2027 推免信息采集通知（直链待补，请从研招官网进入）",
-      "publishedAt": null,
+      "announcementUrl": "https://yzb.hit.edu.cn/2026/0717/c22276a397589/page.htm",
+      "announcementTitle": "哈尔滨工业大学关于2027年接收优秀应届本科毕业生免试攻读研究生报名的通知",
+      "publishedAt": "2026-07-19",
       "portalUrl": "http://hityzb.hit.edu.cn/zhxy-yjs-zs_v2/common/login?redirectUrl=/pc/tms/index",
-      "verifiedAt": "2026-12-29",
-      "sourceNote": "2026-12-30 复核 yzb.hit.edu.cn 首页：已确认推免生信息采集系统入口，但 2027 年校级接收推免总通知文章直链仍未在首页公开展示，保持 needs_verify / pending_link（原文待补）。",
+      "verifiedAt": "2026-12-30",
+      "sourceNote": "2026-12-30 原文核验：经哈工大数学学院 2027 通知交叉确认并直访 HTTP 200，确认 2026-07-19 发布、07-20 开通采集系统（最多 2 志愿）、直博 2 封教授推荐信及 3 份附件；硕博研招咨询 0451-86416113 / 0451-86414004，hityz@hit.edu.cn。",
       "timezone": "Asia/Shanghai",
-      "applyStartDate": null,
+      "applyStartDate": "2026-07-20",
       "applyStartTime": null,
       "applyEndTime": null,
-      "sourceStatus": "needs_verify",
-      "contentVerification": "pending_link",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
       "materialItems": [
         {
-          "label": "本科成绩单与专业排名证明（盖章）",
-          "requirement": "required",
-          "condition": null,
-          "originalText": "本科成绩单与专业排名证明（盖章）"
-        },
-        {
-          "label": "英语四六级成绩单",
-          "requirement": "required",
-          "condition": null,
-          "originalText": "英语四六级成绩单"
-        },
-        {
-          "label": "个人简历与获奖证书",
-          "requirement": "required",
-          "condition": null,
-          "originalText": "个人简历与获奖证书"
-        },
-        {
-          "label": "直博通常另需2封专家推荐信及导师知情同意",
+          "label": "报考学科相关领域教授（或相当职称专家）推荐信 2 封",
           "requirement": "conditional",
-          "condition": "满足特定条件时提交",
-          "originalText": "直博通常另需2封专家推荐信及导师知情同意"
+          "condition": "仅直博生申请者",
+          "originalText": "申请直博的考生还须提供报考学科相关领域的教授（或相当专业技术职称专家）的推荐信两封"
         }
       ],
-      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
+      "materialNotice": "校级总通知未统一列举硕士申请材料细目，成绩单、排名证明及各类证书具体要求请以目标学院细则为准。"
     },
     {
       "id": "prog-113-2027-tm",

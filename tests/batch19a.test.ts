@@ -57,18 +57,20 @@ test("B19A-3: RCEES links verified unitId and 4 distinct interview batches with 
   assert.equal(rcees.program.batches?.[3]?.interviewDate, "2026-09-18");
 });
 
-test("B19A-4: HIT stays needs_verify/pending_link & catalog integrity stats partition honestly", () => {
+test("B19A-4: HIT 2027 official notice is verified_content & catalog integrity stats partition honestly", () => {
   const { programs } = loadCuratedPrograms();
   const hit = programs.find((p) => p.id === "prog-037-2027-tm");
   assert.ok(hit);
-  assert.equal(hit.sourceStatus, "needs_verify");
-  assert.equal(hit.contentVerification, "pending_link");
-  assert.equal(computeProgramStatus(hit, "2026-12-29").key, "needs_verify");
+  assert.equal(hit.sourceStatus, "verified");
+  assert.equal(hit.contentVerification, "verified_content");
+  assert.equal(hit.announcementUrl, "https://yzb.hit.edu.cn/2026/0717/c22276a397589/page.htm");
+  assert.equal(computeProgramStatus(hit, "2026-12-29").key, "reference");
 
   const stats = computeCatalogIntegrityStats(programs);
   assert.equal(stats.total, programs.length);
   assert.equal(stats.withLink + stats.pendingLink, stats.total);
-  assert.equal(stats.pendingLink, 1);
-  assert.ok(stats.verifiedContent > 0);
+  assert.equal(stats.pendingLink, 0);
+  assert.equal(stats.withLink, 102);
+  assert.ok(stats.verifiedContent >= 87);
   assert.ok(stats.readableContent >= stats.verifiedContent);
 });

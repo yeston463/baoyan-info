@@ -10,11 +10,11 @@ const DATA_DIR = path.join(process.cwd(), "public", "data");
 test("B19D-1: /programs lead copy does not duplicate pilotScope wording & integrity stats partition cleanly", () => {
   const { programs, pilotScope } = loadCuratedPrograms(DATA_DIR);
   const stats = computeCatalogIntegrityStats(programs);
-  assert.ok(stats.total >= 33);
+  assert.ok(stats.total >= 102);
   assert.equal(stats.withLink + stats.pendingLink, stats.total);
-  assert.ok(stats.withLink >= 32);
-  assert.equal(stats.pendingLink, 1);
-  assert.ok(stats.verifiedContent >= 25);
+  assert.ok(stats.withLink >= 102);
+  assert.equal(stats.pendingLink, 0);
+  assert.ok(stats.verifiedContent >= 87);
   assert.ok(pilotScope.includes("未明确"));
 
   const programsClientSrc = fs.readFileSync(
