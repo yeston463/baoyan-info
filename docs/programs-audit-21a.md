@@ -56,3 +56,13 @@
 | `prog-113-2027-iscas` | college | `8de856c3…` | `200` | `verified_content` | 未明确 | https://www.iscas.ac.cn/yjsjy/zsxx/202608/t20260811_8259909.html |
 | `prog-113-2027-igsnrr` | college | `0b9ed002…` | `200` | `verified_content` | 2026-09-10 | https://igsnrr.cas.cn/yjsjy/tzgg/202608/t20260818_8261798.html |
 | `prog-113-2027-rcees` | college | `a8b54737…` | `200` | `verified_content` | 分批次 | https://rcees.cas.cn/tzg/zs/202608/t20260807_8259633.html |
+
+## 后续增补（Batch 21B-1..5 & 21C）
+
+- **结构化项目扩充至 102 项**（`15` 项校级/专项 + `87` 项二级学院与中科院院所，覆盖 `43` 所院校/院所）：
+  - 内容核验：`86` 项 `verified_content`、`15` 项 `link_readable`、`1` 项 `pending_link`（哈工大 `prog-037-2027-tm`）。
+  - 字段完整度：`101/102` 含官方公告原文直链、`49` 项含高校域名报名系统 URL、`54` 项含明确截止日期、`36` 项含精确时刻、`76` 项含结构化必交材料项。
+  - 所有第三方问卷星/腾讯文档采集表仅记于 `sourceNote`，不冒充高校域名 `portalUrl`。
+- **哈工大 `prog-037-2027-tm` 新发现线索**：核验哈工大数学学院 `2027` 通知时，其正文引用校级通知 `https://yzb.hit.edu.cn/2026/0717/c22276a397589/page.htm`（实测 HTTP `200`，`40,951` 字符，含 `2027` 与 `免试` 字样）。按 Batch 21A 指示与 `B19A-4` 回归测试约束，当前仍保持 `needs_verify / pending_link`，待确认后可单独提级。
+- **官方渠道扩容至 101 所 / 163 条**（`82` 所报名系统 + `81` 所微信公众号，`985` 公众号 `39/39` 全覆盖；其中大连理工 `DUT_1949` 与吉林大学 `jlunewsnet` 如实标注为校级总号）。
+
