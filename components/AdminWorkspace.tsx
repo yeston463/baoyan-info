@@ -5,10 +5,11 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { escapeCsvCell } from "@/lib/csv-export";
 import { useUserStore } from "@/lib/user-store";
 
+import { AdminProgramsPanel } from "./admin/AdminProgramsPanel";
 import { AdminSidebarShell, type AdminPrincipalView } from "./admin/AdminSidebarShell";
 import { AdminUpdatesPanel } from "./admin/AdminUpdatesPanel";
 
-type AdminTab = "overview" | "updates" | "feedback" | "channels" | "monitor";
+type AdminTab = "overview" | "updates" | "programs" | "feedback" | "channels" | "monitor";
 type FeedbackStatusFilter = "pending" | "needs_verify" | "approved" | "rejected" | "all";
 type MissingFilter = "all" | "no_portal" | "no_wechat" | "both_missing";
 
@@ -150,6 +151,12 @@ export function AdminWorkspace() {
   const [loginError, setLoginError] = useState<string | null>(null);
 
   const [tab, setTab] = useState<AdminTab>("overview");
+  const [pendingOpenProgramId, setPendingOpenProgramId] = useState<string | null>(null);
+  const [draftModal, setDraftModal] = useState<{
+    feedUpdateId: string;
+    title: string;
+    matches: Array<{ id: string; status: string; title: string; relationKind: string }>;
+  } | null>(null);
   const [overview, setOverview] = useState<OverviewPayload | null>(null);
   const [overviewError, setOverviewError] = useState<string | null>(null);
   const [missingFilter, setMissingFilter] = useState<MissingFilter>("all");
@@ -574,7 +581,11 @@ export function AdminWorkspace() {
     },
     updates: {
       title: "官网公告管理",
-      subtitle: "搜索筛选全量公告，并排对照原始内容进行校正、归属标注与软隐藏。",
+      subtitle: "搜索筛选全量公告，并排对照原始内容进行校正、归属标注、软隐藏与转项目草稿。",
+    },
+    programs: {
+      title: "招生项目管理",
+      subtitle: "左右分栏编辑草稿、关联多条公告、学生视角预览、发布与历史版本恢复。",
     },
     feedback: {
       title: "用户反馈审核",
@@ -599,6 +610,7 @@ export function AdminWorkspace() {
           label: "官网公告管理",
           badge: overview?.feedWatch.totalUpdates || undefined,
         },
+        { key: "programs", label: "招生项目管理" },
         {
           key: "feedback",
           label: "用户反馈审核",
@@ -624,7 +636,117 @@ export function AdminWorkspace() {
         <AdminUpdatesPanel
           role={principal?.role ?? "viewer"}
           onNotice={(msg) => notify(msg)}
+          onCreateDraft={async (row) => {
+            const idem = `${row.id}-${Math.floor(Date.now() / 5000)}`;
+            const res = await fetch("/api/admin/programs/from-update", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ feedUpdateId: row.id, idempotencyKey: idem }),
+            });
+            const json = (await res.json()) as {
+              needsDecision?: boolean;
+              existingMatches?: Array<{ id: string; status: string; title: string; relationKind: string }>;
+              programId?: string;
+              message?: string;
+            };
+            if (!res.ok) {
+              notify(json.message ?? "创建项目草稿失败");
+              return;
+            }
+            if (json.needsDecision && json.existingMatches) {
+              setDraftModal({
+                feedUpdateId: row.id,
+                title: row.effectiveTitle,
+                matches: json.existingMatches,
+              });
+              return;
+            }
+            if (json.programId) {
+              setPendingOpenProgramId(json.programId);
+              setTab("programs");
+              notify(`已创建项目草稿 ${json.programId}`);
+            }
+          }}
         />
+      )}
+
+      {tab === "programs" && (
+        <AdminProgramsPanel
+          role={principal?.role ?? "viewer"}
+          initialOpenProgramId={pendingOpenProgramId}
+          onInitialOpened={() => setPendingOpenProgramId(null)}
+          onNotice={(msg) => notify(msg)}
+        />
+      )}
+
+      {draftModal && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="发现已关联项目">
+          <div className="admin-modal-card">
+            <h3>该公告已关联现有项目</h3>
+            <p className="subtle-meta">{draftModal.title}</p>
+            <div className="admin-mini-list">
+              {draftModal.matches.map((m) => (
+                <div key={m.id} className="admin-diff-box">
+                  <p>
+                    <strong>{m.title}</strong>（<code>{m.id}</code> · {m.status}）
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-ghost btn-sm"
+                    onClick={async () => {
+                      const res = await fetch("/api/admin/programs/from-update", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          feedUpdateId: draftModal.feedUpdateId,
+                          attachToProgramId: m.id,
+                          relationKind: "supplement",
+                        }),
+                      });
+                      if (res.ok) {
+                        setDraftModal(null);
+                        setPendingOpenProgramId(m.id);
+                        setTab("programs");
+                        notify(`已补充关联至 ${m.id}`);
+                      }
+                    }}
+                  >
+                    补充关联到此项目
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="admin-modal-actions">
+              <button type="button" className="btn-ghost btn-sm" onClick={() => setDraftModal(null)}>
+                取消
+              </button>
+              <button
+                type="button"
+                className="btn-primary btn-sm"
+                onClick={async () => {
+                  const res = await fetch("/api/admin/programs/from-update", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      feedUpdateId: draftModal.feedUpdateId,
+                      forceNew: true,
+                      idempotencyKey: `force-${Date.now()}`,
+                    }),
+                  });
+                  const json = (await res.json()) as { programId?: string };
+                  setDraftModal(null);
+                  if (res.ok && json.programId) {
+                    setPendingOpenProgramId(json.programId);
+                    setTab("programs");
+                    notify(`已新建独立项目草稿 ${json.programId}`);
+                  }
+                }}
+              >
+                仍要明确新建草稿
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {overviewError && (

@@ -20,9 +20,11 @@ import { SchoolEmblem } from "./SchoolEmblem";
 export function ProgramDetailClient({
   program,
   siblings,
+  previewMode = false,
 }: {
   program: CuratedProgram;
   siblings: CuratedProgram[];
+  previewMode?: boolean;
 }) {
   const router = useRouter();
   const { addApplication, findBySource } = useFollowedColleges();
@@ -54,11 +56,19 @@ export function ProgramDetailClient({
   const existing = findBySource(program.institutionId, targetUrl, sourceKey, entryId);
 
   const openImport = (triggerEl: HTMLElement | null, mode: ImportMode) => {
+    if (previewMode) {
+      notify("预览模式：不会写入任何个人申请记录。");
+      return;
+    }
     importTriggerRef.current = triggerEl;
     setImportMode(mode);
   };
 
   const handleQuickReference = () => {
+    if (previewMode) {
+      notify("预览模式：不会写入任何个人申请或收藏。");
+      return;
+    }
     if (existing) {
       router.push(`/saved?focus=${encodeURIComponent(existing.id)}`);
       return;

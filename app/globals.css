@@ -7566,6 +7566,57 @@ main {
   gap: 14px;
 }
 
+.admin-modal-xl {
+  width: min(1240px, calc(100vw - 24px));
+}
+
+.admin-split-editor {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.35fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.admin-link-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  display: grid;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.admin-add-link-box {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.admin-add-link-box input,
+.admin-add-link-box select {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.admin-sub-box {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.admin-preview-wrap {
+  display: grid;
+  gap: 12px;
+}
+
 .admin-modal-head {
   display: flex;
   align-items: flex-start;
@@ -7722,8 +7773,17 @@ main {
   }
 
   .admin-compare-split,
+  .admin-split-editor,
   .admin-inline-2 {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-split-editor.pane-source .admin-split-right {
+    display: none;
+  }
+
+  .admin-split-editor.pane-form .admin-split-left {
+    display: none;
   }
 
   .admin-select-grid {
