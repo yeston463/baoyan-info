@@ -37,7 +37,7 @@ type UpdateItem = {
   isDateUnknown?: boolean;
   collegeUnitId?: string | null;
   collegeName?: string | null;
-  attributionLevel?: "college" | "school";
+  attributionLevel?: "college" | "school" | "institute" | "unknown";
   attributionMethod?: "url_host" | "title_exact" | "school_default";
 };
 
@@ -434,11 +434,15 @@ export function UpdatesFeedClient({
             <Link href={`/schools/${item.institutionId}`} className="update-school-link">
               <strong>{item.schoolName}</strong>
             </Link>
-            {item.attributionLevel === "college" && item.collegeName ? (
+            {item.attributionLevel === "institute" && item.collegeName ? (
+              <span className="tag tag-accent">院所：{item.collegeName}</span>
+            ) : item.attributionLevel === "college" && item.collegeName ? (
               <span className="tag tag-accent">
                 {item.institutionId === "113" ? "院所：" : "学院："}
                 {item.collegeName}
               </span>
+            ) : item.attributionLevel === "unknown" ? (
+              <span className="tag">归属待确认</span>
             ) : (
               <span className="tag">校级公告</span>
             )}

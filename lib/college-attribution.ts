@@ -1,8 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export type AttributionLevel = "college" | "school";
-export type AttributionMethod = "url_host" | "title_exact" | "school_default";
+export type AttributionLevel = "college" | "school" | "institute" | "unknown";
+export type AttributionMethod =
+  | "manual_override"
+  | "url_host"
+  | "title_exact"
+  | "school_default"
+  | "unknown_explicit";
 
 export type CollegeLookupEntry = {
   h: Record<string, [string, string]>; // host -> [unitId, unitName]

@@ -36,15 +36,35 @@ export type UpdateRecordInput = {
   articleUrl: string;
   publishedAtRaw: string | null;
   firstSeenAt: string;
-  lastCheckedAt?: string;
+  lastCheckedAt?: string | null;
+  // Batch 23A-1/23A-2 增量字段（全部可选，兼容旧库与旧测试数据）
+  rawTitle?: string | null;
+  rawPublishedAtText?: string | null;
+  rawArticleUrl?: string | null;
+  correctedTitle?: string | null;
+  correctedPublishedDate?: string | null;
+  publishedDate?: string | null;
+  attributionLevel?: AttributionLevel | null;
+  attributionUnitId?: string | null;
+  attributionUnitName?: string | null;
+  isHidden?: boolean;
+  manualVerifiedAt?: string | null;
+  manualVerifiedBy?: string | null;
+  linkedProgramId?: string | null;
+  rowVersion?: number;
 };
 
 export type EnrichedUpdateRecord = UpdateRecordInput & {
-  /** 原始采集标题（未清理前），保留供审计溯源 */
-  rawTitle?: string;
+  /** 原始采集标题（历史未保存时为 null/undefined 或原始 title），保留供审计溯源 */
+  rawTitle?: string | null;
   publishedDateKey: string | null;
   collectedDateKey: string | null;
   lastCheckedAt: string;
+  /** 统一对外显式字段（Batch 23A-2），未知保持 null */
+  published_date: string | null;
+  first_seen_at: string;
+  last_checked_at: string | null;
+  manual_verified_at: string | null;
   noticeYear: string;
   isPublishedToday: boolean;
   isPublished7d: boolean;
@@ -61,18 +81,9 @@ export type UpdatesQueryParams = {
   todayKey: string;
   institutionId?: string;
   institutionIds?: string[];
-  /**
-   * 精准关注目标列表（学校级或学院级）：
-   * - `"062:*"` 关注整所大学（匹配该校全部公告）
-   * - `"062:u:<unitId>"` 关注指定学院 unitId
-   * - `"062:n:<collegeName>"` 关注指定学院名称
-   */
   followTargets?: string[];
-  /** 当按学院级 followTargets 筛选时，是否同时保留所属学校的校级通用公告（默认 true） */
   includeSchoolLevel?: boolean;
-  /** 可选：静态学院归属词典（未传时所有公告诚实标记为 school_default） */
   collegeLookup?: CollegeLookupMap;
-  /** 可选：全量院校别名词典（供全站统一搜索、中文连写与歧义提示使用） */
   searchSchools?: SearchableSchool[];
   q?: string;
   tab?: UpdateFilterTab;
@@ -139,6 +150,10 @@ function matchesFollowTargets(
   if (r.attributionLevel === "school") {
     return includeSchoolLevel;
   }
+  // 归属不明不得自动当作校级推送给学院精准关注
+  if (r.attributionLevel === "unknown") {
+    return false;
+  }
 
   const uidSet = parsed.unitIdsBySchool.get(r.institutionId);
   if (r.collegeUnitId && uidSet?.has(r.collegeUnitId)) return true;
@@ -151,7 +166,9 @@ function matchesFollowTargets(
 
 /**
  * 全库服务端筛选、排序、学院级归属与分页（解决 200 条截断问题）。
- * 支持整校 / 指定学院精准关注，无法可靠判断学院时诚实保持 school_default。
+ * - 强制先排除 isHidden=true，确保隐藏公告不进入任何公开列表、计数、统计、未读或缓存。
+ * - 日期优先级：人工校正值 -> 结构化 publishedDate -> 兼容解析结果；未知保持 null。
+ * - 归属优先级：人工/显式标注（含 unknown，绝不强转校级） -> 独立域名 -> 唯一学院全称 -> school_default。
  */
 export function queryUpdatesCollection(
   rows: UpdateRecordInput[],
@@ -170,13 +187,16 @@ export function queryUpdatesCollection(
   const includeSchoolLevel = params.includeSchoolLevel !== false;
   const collegeLookup = params.collegeLookup ?? {};
 
+  // 先彻底排除隐藏公告，防止计数/学校数/latestSeenAt 泄露
+  const visibleRows = rows.filter((r) => r.isHidden !== true);
+
   const rawQ = (params.q ?? "").trim();
   const effectiveSearchSchools: SearchableSchool[] =
     params.searchSchools && params.searchSchools.length > 0
       ? params.searchSchools
       : Array.from(
           new Map(
-            rows.map((r) => [
+            visibleRows.map((r) => [
               r.institutionId,
               { id: r.institutionId, canonicalName: r.schoolName, aliases: [] },
             ]),
@@ -198,14 +218,21 @@ export function queryUpdatesCollection(
   const monitoredSchools = new Set<string>();
   const yearSet = new Set<string>();
 
-  const enriched: EnrichedUpdateRecord[] = rows.map((r) => {
+  const enriched: EnrichedUpdateRecord[] = visibleRows.map((r) => {
     monitoredSchools.add(r.institutionId);
     if (!latestSeenAt || r.firstSeenAt > latestSeenAt) latestSeenAt = r.firstSeenAt;
+
     const normTitle = normalizeGluedAnnouncementTitle(r.title);
-    const effectiveRawDate =
-      r.publishedAtRaw ?? normTitle.extractedDateKey ?? null;
-    const resolvedPubDate =
+    const effectiveTitle = r.correctedTitle?.trim() || normTitle.title;
+
+    // 严格日期优先级：1) 人工校正值  2) 有效结构化日期  3) 兼容解析结果
+    const manualDate = parseOfficialDateKey(r.correctedPublishedDate ?? null);
+    const structuredDate = parseOfficialDateKey(r.publishedDate ?? null);
+    const fallbackDate =
       parseOfficialDateKey(r.publishedAtRaw) ?? normTitle.extractedDateKey ?? null;
+    const resolvedPubDate = manualDate ?? structuredDate ?? fallbackDate ?? null;
+    const effectiveRawDate = manualDate ?? r.publishedAtRaw ?? normTitle.extractedDateKey ?? null;
+
     const flags = classifyUpdateDates(
       {
         publishedAtRaw: effectiveRawDate,
@@ -216,33 +243,69 @@ export function queryUpdatesCollection(
     );
     const noticeYear = extractUpdateYear(flags.publishedDateKey, effectiveRawDate);
     if (noticeYear !== "unknown") yearSet.add(noticeYear);
-    const attr = attributeUpdateToCollege(
-      { ...r, title: normTitle.title },
-      collegeLookup,
-    );
-    if (attr.attributionLevel === "college") collegeAttributedCount += 1;
+
+    // 归属优先级：显式人工标注（保留 unknown / institute） -> 自动可靠识别
+    let attributionLevel: AttributionLevel;
+    let attributionMethod: AttributionMethod;
+    let collegeUnitId: string | null = null;
+    let collegeName: string | null = null;
+
+    if (
+      r.attributionLevel === "unknown" ||
+      r.attributionLevel === "school" ||
+      r.attributionLevel === "college" ||
+      r.attributionLevel === "institute"
+    ) {
+      attributionLevel = r.attributionLevel;
+      attributionMethod =
+        r.attributionLevel === "unknown" ? "unknown_explicit" : "manual_override";
+      if (r.attributionLevel === "college" || r.attributionLevel === "institute") {
+        collegeUnitId = r.attributionUnitId ?? null;
+        collegeName = r.attributionUnitName ?? null;
+      }
+    } else {
+      const attr = attributeUpdateToCollege(
+        { ...r, title: effectiveTitle },
+        collegeLookup,
+      );
+      attributionLevel = attr.attributionLevel;
+      attributionMethod = attr.attributionMethod;
+      collegeUnitId = attr.collegeUnitId;
+      collegeName = attr.collegeName;
+    }
+
+    if (attributionLevel === "college" || attributionLevel === "institute") {
+      collegeAttributedCount += 1;
+    }
+
+    const lastCheckedIso = r.lastCheckedAt ?? r.firstSeenAt ?? null;
+    const manualVerifiedIso = r.manualVerifiedAt ?? null;
+
     return {
       ...r,
-      rawTitle: r.title,
-      title: normTitle.title,
+      rawTitle: r.rawTitle !== undefined ? r.rawTitle : r.title,
+      title: effectiveTitle,
       publishedAtRaw: effectiveRawDate,
       publishedDateKey: flags.publishedDateKey,
       collectedDateKey: flags.collectedDateKey,
-      lastCheckedAt: r.lastCheckedAt ?? r.firstSeenAt,
+      lastCheckedAt: lastCheckedIso ?? r.firstSeenAt,
+      published_date: flags.publishedDateKey,
+      first_seen_at: r.firstSeenAt,
+      last_checked_at: lastCheckedIso,
+      manual_verified_at: manualVerifiedIso,
       noticeYear,
       isPublishedToday: flags.isPublishedToday,
       isPublished7d: flags.isPublished7d,
       isCollectedToday: flags.isCollectedToday,
       isHistorical: flags.isHistorical,
       isDateUnknown: flags.isDateUnknown,
-      collegeUnitId: attr.collegeUnitId,
-      collegeName: attr.collegeName,
-      attributionLevel: attr.attributionLevel,
-      attributionMethod: attr.attributionMethod,
+      collegeUnitId,
+      collegeName,
+      attributionLevel,
+      attributionMethod,
     };
   });
 
-  // 按学校/学院范围 + 关键词 + 类型 + 年份筛选出统计基线
   const baseScoped = enriched.filter((r) => {
     if (institutionId && r.institutionId !== institutionId) return false;
     if (parsedTargets) {

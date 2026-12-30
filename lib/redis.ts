@@ -99,3 +99,28 @@ export async function checkRateLimit(
     return { allowed: true, remaining: limit };
   }
 }
+
+/**
+ * 缓存代际版本号（用于公告纠错/隐藏/恢复、项目发布/下架时 O(1) 整体失效所有分页查询缓存）。
+ */
+export async function getCacheGeneration(namespace: string): Promise<number> {
+  const redis = getUpstashRedis();
+  if (!redis) return 0;
+  try {
+    const val = await redis.get<number>(`gen:${namespace}`);
+    return typeof val === "number" && Number.isFinite(val) ? val : Number(val) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export async function bumpCacheGeneration(namespace: string): Promise<boolean> {
+  const redis = getUpstashRedis();
+  if (!redis) return true;
+  try {
+    await redis.incr(`gen:${namespace}`);
+    return true;
+  } catch {
+    return false;
+  }
+}

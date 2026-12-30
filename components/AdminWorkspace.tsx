@@ -5,7 +5,10 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { escapeCsvCell } from "@/lib/csv-export";
 import { useUserStore } from "@/lib/user-store";
 
-type AdminTab = "overview" | "feedback" | "channels" | "monitor";
+import { AdminSidebarShell, type AdminPrincipalView } from "./admin/AdminSidebarShell";
+import { AdminUpdatesPanel } from "./admin/AdminUpdatesPanel";
+
+type AdminTab = "overview" | "updates" | "feedback" | "channels" | "monitor";
 type FeedbackStatusFilter = "pending" | "needs_verify" | "approved" | "rejected" | "all";
 type MissingFilter = "all" | "no_portal" | "no_wechat" | "both_missing";
 
@@ -141,6 +144,7 @@ export function AdminWorkspace() {
   const [authLoading, setAuthLoading] = useState(true);
   const [configured, setConfigured] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [principal, setPrincipal] = useState<AdminPrincipalView | null>(null);
   const [tokenInput, setTokenInput] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -241,10 +245,11 @@ export function AdminWorkspace() {
     let cancelled = false;
     fetch("/api/admin/auth", { cache: "no-store" })
       .then((res) => res.json())
-      .then((data: { configured?: boolean; authenticated?: boolean }) => {
+      .then((data: { configured?: boolean; authenticated?: boolean; principal?: AdminPrincipalView | null }) => {
         if (cancelled) return;
         setConfigured(Boolean(data.configured));
         setAuthenticated(Boolean(data.authenticated));
+        setPrincipal(data.principal ?? null);
         setAuthLoading(false);
       })
       .catch(() => {
@@ -316,6 +321,7 @@ export function AdminWorkspace() {
       });
       const payload = (await res.json()) as {
         authenticated?: boolean;
+        principal?: AdminPrincipalView | null;
         message?: string;
       };
       if (!res.ok || !payload.authenticated) {
@@ -324,6 +330,7 @@ export function AdminWorkspace() {
       }
       setTokenInput("");
       setAuthenticated(true);
+      setPrincipal(payload.principal ?? null);
       notify("管理员身份已验证（HttpOnly 安全会话）");
     } catch {
       setLoginError("网络异常，验证请求失败。");
@@ -335,6 +342,7 @@ export function AdminWorkspace() {
   const handleLogout = async () => {
     await fetch("/api/admin/auth", { method: "DELETE" });
     setAuthenticated(false);
+    setPrincipal(null);
     setOverview(null);
     setFeedbackRows([]);
     setChannels([]);
@@ -559,70 +567,65 @@ export function AdminWorkspace() {
   }
 
   const cov = overview?.coverage;
+  const tabMeta: Record<AdminTab, { title: string; subtitle: string }> = {
+    overview: {
+      title: "数据运营概览",
+      subtitle: "院校覆盖率、官方渠道缺口与近期巡检状态。",
+    },
+    updates: {
+      title: "官网公告管理",
+      subtitle: "搜索筛选全量公告，并排对照原始内容进行校正、归属标注与软隐藏。",
+    },
+    feedback: {
+      title: "用户反馈审核",
+      subtitle: "所有反馈经审核通过后才写入正式渠道，原子防重并记录 audit_log。",
+    },
+    channels: {
+      title: "官方渠道维护",
+      subtitle: "维护报名系统、推免专栏与官方微信公众号，同步刷新公开缓存。",
+    },
+    monitor: {
+      title: "采集监测管理",
+      subtitle: "查看 GitHub Actions feed-watch 巡检最新捕获结果与受限来源。",
+    },
+  };
 
   return (
-    <section className="page-section">
-      <div className="page-intro-row">
-        <div>
-          <p className="eyebrow">后台管理控制台 · 审计日志全留痕</p>
-          <h1>数据覆盖、纠错审核与渠道维护</h1>
-          <p className="section-lead">
-            所有用户提交的纠错必须经审核通过才会写入 <code>official_channel_meta</code>；每次通过、驳回或渠道修改均原子防重并记录不可覆盖的 <code>audit_log</code>。
-          </p>
-        </div>
-        <div className="school-detail-actions">
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => {
-              void fetchOverview();
-              void fetchFeedback(fbStatus);
-              void fetchChannels(channelQuery);
-              notify("已刷新实时数据");
-            }}
-          >
-            刷新数据
-          </button>
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={() => void handleLogout()}
-          >
-            退出登录
-          </button>
-        </div>
-      </div>
-
-      {/* 4 个核心模块 Tab */}
-      <div className="workbench-view-bar">
-        <div className="pill-filter-row" role="tablist" aria-label="后台管理模块">
-          {(
-            [
-              ["overview", "1. 数据概览"],
-              [
-                "feedback",
-                `2. 纠错审核 (${overview?.feedback.pending ?? 0})`,
-              ],
-              ["channels", `3. 渠道维护 (${cov?.totalChannels ?? channels.length})`],
-              ["monitor", `4. 监测管理 (${overview?.feedWatch.totalUpdates ?? 0})`],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={tab === key}
-              className={`pill-btn ${tab === key ? "active" : ""}`}
-              onClick={() => setTab(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <Link href="/updates" className="subtle-link">
-          查看公开官网动态 ↗
-        </Link>
-      </div>
+    <AdminSidebarShell
+      items={[
+        { key: "overview", label: "数据运营概览" },
+        {
+          key: "updates",
+          label: "官网公告管理",
+          badge: overview?.feedWatch.totalUpdates || undefined,
+        },
+        {
+          key: "feedback",
+          label: "用户反馈审核",
+          badge: overview?.feedback.pending || undefined,
+        },
+        { key: "channels", label: "官方渠道维护" },
+        { key: "monitor", label: "采集监测管理" },
+      ]}
+      activeKey={tab}
+      onSelect={(k) => setTab(k as AdminTab)}
+      principal={principal}
+      onRefresh={() => {
+        void fetchOverview();
+        void fetchFeedback(fbStatus);
+        void fetchChannels(channelQuery);
+        notify("已刷新实时数据");
+      }}
+      onLogout={() => void handleLogout()}
+      pageTitle={tabMeta[tab].title}
+      pageSubtitle={tabMeta[tab].subtitle}
+    >
+      {tab === "updates" && (
+        <AdminUpdatesPanel
+          role={principal?.role ?? "viewer"}
+          onNotice={(msg) => notify(msg)}
+        />
+      )}
 
       {overviewError && (
         <div className="callout-warning">
@@ -1192,6 +1195,6 @@ export function AdminWorkspace() {
           </div>
         </div>
       )}
-    </section>
+    </AdminSidebarShell>
   );
 }
