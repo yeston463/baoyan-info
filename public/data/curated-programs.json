@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-30",
-  "pilotScope": "精选试点：覆盖 14 所头部高校与国科大 2027 年入学季（2026 年开展）共 33 项结构化招生信息（15 项校级/专项 + 18 项二级学院与中科院研究所）；其中未在原文明确的字段统一标「未明确」，往期截止仅供下届参考，绝不虚标「正在报名」。",
+  "pilotScope": "精选扩充（含首批试点）：覆盖多所 985/211 与国科大 2027 年入学季（2026 年开展）共 48 项结构化招生信息（15 项校级/专项 + 33 项二级学院与中科院研究所）；其中未在原文明确的字段统一标「未明确」，往期截止仅供下届参考，绝不虚标「正在报名」。",
   "programs": [
     {
       "id": "prog-003-2027-tm",
@@ -2395,6 +2395,1206 @@
         }
       ],
       "materialNotice": null
+    },
+    {
+      "id": "prog-007-2027-cst",
+      "institutionId": "007",
+      "schoolName": "北京理工大学",
+      "collegeUnitId": "f762c0aaba1f40709486b71f9a2aef0d",
+      "collegeName": "网络空间安全学院",
+      "level": "college",
+      "schoolReferenceId": null,
+      "title": "北京理工大学网络空间安全学院2027年接收推荐免试研究生（含直博生）方案",
+      "programType": "预推免/直博",
+      "tags": [
+        "985",
+        "211"
+      ],
+      "majors": [
+        "网络空间安全（083900）",
+        "网络与信息安全（085412）",
+        "密码（145200）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyWindowText": "2026-09-13 17:00 前提交材料（09-15 起复试，09-21 国家系统报名）",
+      "applyEndDate": "2026-09-13",
+      "applyEndTime": "17:00",
+      "englishRequirement": "CET-4 ≥ 425（六级未考/未过可不提交）",
+      "rankingRequirement": "专业成绩或综合成绩名列本专业前茅（未设硬性百分比）",
+      "assessmentMode": "各方向分批复试（具体形式以方向通知为准）",
+      "materials": [
+        "推免生预报名表（线上问卷提交）",
+        "申请表（附件1）",
+        "学生证复印件（照片页及注册页）",
+        "身份证复印件（正反面在一张纸上）",
+        "本科成绩单原件（加盖学校教务处公章）",
+        "英语四级/六级成绩单复印件（六级未过可不交）",
+        "获奖证书、论文专利等学术成果证明",
+        "直博生专家推荐书一式两份（2名副教授及以上密封签字）"
+      ],
+      "materialItems": [
+        {
+          "label": "推免生预报名表（线上问卷提交）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "推免生预报名表（线上问卷提交）"
+        },
+        {
+          "label": "申请表（附件1）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "申请表（附件1）"
+        },
+        {
+          "label": "学生证复印件（照片页及注册页）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "学生证复印件（照片页及注册页）"
+        },
+        {
+          "label": "身份证复印件（正反面在一张纸上）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证复印件（正反面在一张纸上）"
+        },
+        {
+          "label": "本科成绩单原件（加盖学校教务处公章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单原件（加盖学校教务处公章）"
+        },
+        {
+          "label": "英语四级/六级成绩单复印件（六级未过可不交）",
+          "requirement": "optional",
+          "condition": "六级未考或未通过可不提交",
+          "originalText": "英语四级/六级成绩单复印件（六级未过可不交）"
+        },
+        {
+          "label": "获奖证书、论文专利等学术成果证明",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "获奖证书、论文专利等学术成果证明"
+        },
+        {
+          "label": "直博生专家推荐书一式两份（2名副教授及以上密封签字）",
+          "requirement": "conditional",
+          "condition": "仅直博申请者",
+          "originalText": "直博生专家推荐书一式两份（2名副教授及以上密封签字）"
+        }
+      ],
+      "materialNotice": null,
+      "officialUrl": "https://cst.bit.edu.cn",
+      "announcementUrl": "https://cst.bit.edu.cn/xxfw/tzgg/58a147115f154c439a0851311c8fc0d0.htm",
+      "announcementTitle": "北京理工大学网络空间安全学院2027年接收推荐免试研究生（含直博生）方案",
+      "publishedAt": "2026-09-03",
+      "portalUrl": null,
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已确认 3 个招生专业、9 月 13 日 17:00 材料截止与 8 项必交/选交/直博条件材料；原文使用问卷星收集信息（https://v.wjx.cn/vm/PioxGV7.aspx），非高校域名系统，请从官方通知页核对后填写。"
+    },
+    {
+      "id": "prog-024-2027-stat",
+      "institutionId": "024",
+      "schoolName": "南开大学",
+      "collegeUnitId": "1b842be3e42041b0abc272dcbc056083",
+      "collegeName": "统计与数据科学学院",
+      "level": "college",
+      "schoolReferenceId": null,
+      "title": "南开大学统计与数据科学学院2027年接收推免生（含直博生）外语水平及专业范围要求",
+      "programType": "预推免/直博",
+      "tags": [
+        "985",
+        "211"
+      ],
+      "majors": [
+        "统计学（071400，不限本科专业）",
+        "数据科学（0259S1，不限本科专业）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyWindowText": "外语与专业范围专项说明（具体报名截止见南开校级/学院通知）",
+      "applyEndDate": null,
+      "applyEndTime": null,
+      "englishRequirement": "CET-6 ≥ 425 或 CET-4 ≥ 550，或 TOEFL ≥ 90 / IELTS ≥ 6.0 / GRE ≥ 310 / GMAT ≥ 640 / TEM-4 合格",
+      "rankingRequirement": "未明确（见校级办法）",
+      "assessmentMode": "未明确（本通知仅规定外语及专业范围）",
+      "materials": [
+        "本通知仅发布外语水平及跨专业范围要求，申请材料与报名截止请核对南开研招系统及学院报名公告。"
+      ],
+      "materialItems": [],
+      "materialNotice": "本通知仅发布外语水平及跨专业范围要求，申请材料与报名截止请核对南开研招系统及学院报名公告。",
+      "officialUrl": "http://stat.nankai.edu.cn",
+      "announcementUrl": "https://stat.nankai.edu.cn/2026/0919/c12341a602993/page.htm",
+      "announcementTitle": "南开大学统计与数据科学学院2027年接收推免生（含直博生）外语水平及专业范围要求",
+      "publishedAt": "2026-09-19",
+      "portalUrl": null,
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实统计学、数据科学均接收所有本科专业及完整外语门槛。"
+    },
+    {
+      "id": "prog-043-2027-soai",
+      "institutionId": "043",
+      "schoolName": "上海交通大学",
+      "collegeUnitId": "24eab8f140474a7cbf5726e9c683b113",
+      "collegeName": "人工智能学院",
+      "level": "college",
+      "schoolReferenceId": "prog-043-2027-tm",
+      "title": "上海交通大学人工智能学院2027年招收推免生综合考核实施细则",
+      "programType": "预推免/直博",
+      "tags": [
+        "985",
+        "211"
+      ],
+      "majors": [
+        "详见上海交通大学2027年研究生招生专业目录"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyWindowText": "综合考核细则（具体报名起止见上交研招系统通知）",
+      "applyEndDate": null,
+      "applyEndTime": null,
+      "englishRequirement": "CET-6 ≥ 425 或 TOEFL ≥ 90 或 IELTS ≥ 6.0",
+      "rankingRequirement": "学习成绩优秀（未明确百分比）",
+      "assessmentMode": "线下综合面试（每生 20 分钟，含自述、外语与问答）",
+      "materials": [
+        "推免生研究生申请表（国家系统下载，手写签名，一式两份正反打印）",
+        "身份证复印件（正反面）",
+        "本科成绩单原件（加盖学校教务处或院系公章）",
+        "外语水平证明材料复印件",
+        "研究计划（直博生适用，格式字数不限）",
+        "论文、专利、获奖或资格证书等其他证明材料复印件",
+        "诚信承诺书",
+        "两封专家推荐信（直博生适用，至少一封副高及以上）"
+      ],
+      "materialItems": [
+        {
+          "label": "推免生研究生申请表（国家系统下载，手写签名，一式两份正反打印）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "推免生研究生申请表（国家系统下载，手写签名，一式两份正反打印）"
+        },
+        {
+          "label": "身份证复印件（正反面）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证复印件（正反面）"
+        },
+        {
+          "label": "本科成绩单原件（加盖学校教务处或院系公章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单原件（加盖学校教务处或院系公章）"
+        },
+        {
+          "label": "外语水平证明材料复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明材料复印件"
+        },
+        {
+          "label": "研究计划（直博生适用，格式字数不限）",
+          "requirement": "conditional",
+          "condition": "仅直博生适用",
+          "originalText": "研究计划（直博生适用，格式字数不限）"
+        },
+        {
+          "label": "论文、专利、获奖或资格证书等其他证明材料复印件",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "论文、专利、获奖或资格证书等其他证明材料复印件"
+        },
+        {
+          "label": "诚信承诺书",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "诚信承诺书"
+        },
+        {
+          "label": "两封专家推荐信（直博生适用，至少一封副高及以上）",
+          "requirement": "conditional",
+          "condition": "仅直博生适用",
+          "originalText": "两封专家推荐信（直博生适用，至少一封副高及以上）"
+        }
+      ],
+      "materialNotice": null,
+      "officialUrl": "https://soai.sjtu.edu.cn",
+      "announcementUrl": "https://soai.sjtu.edu.cn/cn/show/525",
+      "announcementTitle": "上海交通大学人工智能学院2027年招收推免生综合考核实施细则",
+      "publishedAt": "2026-09-20",
+      "portalUrl": null,
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实外语硬门槛、线下 20 分钟面试与必交/直博条件材料。"
+    },
+    {
+      "id": "prog-043-2027-math",
+      "institutionId": "043",
+      "schoolName": "上海交通大学",
+      "collegeUnitId": "cd82d19a2e384266abd33d27a2823641",
+      "collegeName": "数学科学学院",
+      "level": "college",
+      "schoolReferenceId": "prog-043-2027-tm",
+      "title": "上海交通大学数学科学学院2027年招收推免生综合考核实施细则",
+      "programType": "预推免/直博",
+      "tags": [
+        "985",
+        "211"
+      ],
+      "majors": [
+        "数学（070100，直博）",
+        "统计学（071400，直博）",
+        "应用统计（025200，专硕）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyWindowText": "综合考核时间待国家系统开通后另行通知",
+      "applyEndDate": null,
+      "applyEndTime": null,
+      "englishRequirement": "CET-6 ≥ 425 或 TOEFL ≥ 90 或 IELTS ≥ 6.0",
+      "rankingRequirement": "学习成绩优秀（未明确百分比）",
+      "assessmentMode": "专业水平测试（100分）+ 线下面试（≥20分钟，100分），总分低于 120 不及格",
+      "materials": [
+        "推免生研究生申请表（手写签名，一式两份正反打印）",
+        "身份证复印件（正反面）",
+        "在校学生证扫描件及《教育部学籍在线验证报告》",
+        "本科成绩单原件（加盖教务处或院系公章）",
+        "外语水平证明材料复印件",
+        "研究计划（格式字数不限）",
+        "论文/专利/获奖等证明材料复印件",
+        "诚信承诺书（报考研究生用）",
+        "至少两位副教授及以上专家推荐书（直博生适用）"
+      ],
+      "materialItems": [
+        {
+          "label": "推免生研究生申请表（手写签名，一式两份正反打印）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "推免生研究生申请表（手写签名，一式两份正反打印）"
+        },
+        {
+          "label": "身份证复印件（正反面）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证复印件（正反面）"
+        },
+        {
+          "label": "在校学生证扫描件及《教育部学籍在线验证报告》",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "在校学生证扫描件及《教育部学籍在线验证报告》"
+        },
+        {
+          "label": "本科成绩单原件（加盖教务处或院系公章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单原件（加盖教务处或院系公章）"
+        },
+        {
+          "label": "外语水平证明材料复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明材料复印件"
+        },
+        {
+          "label": "研究计划（格式字数不限）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "研究计划（格式字数不限）"
+        },
+        {
+          "label": "论文/专利/获奖等证明材料复印件",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "论文/专利/获奖等证明材料复印件"
+        },
+        {
+          "label": "诚信承诺书（报考研究生用）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "诚信承诺书（报考研究生用）"
+        },
+        {
+          "label": "至少两位副教授及以上专家推荐书（直博生适用）",
+          "requirement": "conditional",
+          "condition": "仅直博生适用",
+          "originalText": "至少两位副教授及以上专家推荐书（直博生适用）"
+        }
+      ],
+      "materialNotice": null,
+      "officialUrl": "https://math.sjtu.edu.cn",
+      "announcementUrl": "https://math.sjtu.edu.cn/Default/gonggaoshow/tag/MDAwMDAwMDAwMLGIfpeG2qF2",
+      "announcementTitle": "上海交通大学数学科学学院2027年招收推免生综合考核实施细则",
+      "publishedAt": "2026-09-18",
+      "portalUrl": null,
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实 3 个专业、外语门槛、双百考核及格线（120 分）与直博推荐书要求。"
+    },
+    {
+      "id": "prog-051-2027-ise",
+      "institutionId": "051",
+      "schoolName": "南京大学",
+      "collegeUnitId": "f5450783ff894388b8f60fe80f361875",
+      "collegeName": "智能软件与工程学院",
+      "level": "college",
+      "schoolReferenceId": "prog-051-2027-tm",
+      "title": "南京大学智能软件与工程学院2027年接收推荐免试研究生预报名通知",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211"
+      ],
+      "majors": [
+        "智能软件与工程相关专业（具体见原文附件）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyWindowText": "苏州校区预报名通知（2026-08-03 发布，细则见附件）",
+      "applyEndDate": null,
+      "applyEndTime": null,
+      "englishRequirement": "未明确（正文见附件）",
+      "rankingRequirement": "未明确（正文见附件）",
+      "assessmentMode": "未明确（正文见附件）",
+      "materials": [
+        "具体时间、条件与材料以南京大学智能软件与工程学院通知页面附件为准。"
+      ],
+      "materialItems": [],
+      "materialNotice": "具体时间、条件与材料以南京大学智能软件与工程学院通知页面附件为准。",
+      "officialUrl": "https://ise.nju.edu.cn",
+      "announcementUrl": "https://ise.nju.edu.cn/info/1018/3131.htm",
+      "announcementTitle": "南京大学智能软件与工程学院2027年接收推荐免试研究生预报名通知",
+      "publishedAt": "2026-08-03",
+      "portalUrl": null,
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "link_readable",
+      "sourceNote": "2026-12-30 复核：HTTP 200 标题与发布日期真实，细则嵌套在 PDF/附件中，未臆测未解析内容。"
+    },
+    {
+      "id": "prog-069-2027-cs",
+      "institutionId": "069",
+      "schoolName": "山东大学",
+      "collegeUnitId": "be643247e5d34429ac2a4c91dae4a7d1",
+      "collegeName": "计算机科学与技术学院",
+      "level": "college",
+      "schoolReferenceId": null,
+      "title": "山东大学计算机科学与技术学院2027年接收推免硕士和本科直博生预报名通知",
+      "programType": "预推免/直博",
+      "tags": [
+        "985",
+        "211"
+      ],
+      "majors": [
+        "计算机科学与技术（081200，学硕）",
+        "计算机技术（085404，专硕）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": "2026-09-01",
+      "applyStartTime": "09:00",
+      "applyWindowText": "2026-09-01 09:00 至 2026-09-11 17:00（山大研招管理服务平台）",
+      "applyEndDate": "2026-09-11",
+      "applyEndTime": "17:00",
+      "englishRequirement": "需提交外语水平证明（具体分数线未明确）",
+      "rankingRequirement": "未明确",
+      "assessmentMode": "9月中旬起择优分批通知复试（方式另行公布）",
+      "materials": [
+        "申请攻读研究生报告（含个人简介、科研经历与规划）",
+        "思想政治素质和品德考核表",
+        "本科阶段成绩单（加盖学校教务主管部门公章）",
+        "外语水平证明或成绩单",
+        "重要获奖证书",
+        "代表性学术论文、出版物或原创性成果材料",
+        "参军入伍/志愿服务/国际组织实习证明"
+      ],
+      "materialItems": [
+        {
+          "label": "申请攻读研究生报告（含个人简介、科研经历与规划）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "申请攻读研究生报告（含个人简介、科研经历与规划）"
+        },
+        {
+          "label": "思想政治素质和品德考核表",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "思想政治素质和品德考核表"
+        },
+        {
+          "label": "本科阶段成绩单（加盖学校教务主管部门公章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科阶段成绩单（加盖学校教务主管部门公章）"
+        },
+        {
+          "label": "外语水平证明或成绩单",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明或成绩单"
+        },
+        {
+          "label": "重要获奖证书",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "重要获奖证书"
+        },
+        {
+          "label": "代表性学术论文、出版物或原创性成果材料",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "代表性学术论文、出版物或原创性成果材料"
+        },
+        {
+          "label": "参军入伍/志愿服务/国际组织实习证明",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "参军入伍/志愿服务/国际组织实习证明"
+        }
+      ],
+      "materialNotice": null,
+      "officialUrl": "https://www.cs.sdu.edu.cn",
+      "announcementUrl": "https://www.cs.sdu.edu.cn/info/1068/6891.htm",
+      "announcementTitle": "山东大学计算机科学与技术学院2027年接收推免硕士和本科直博生预报名通知",
+      "publishedAt": "2026-08-31",
+      "portalUrl": "https://yanzhao.sdu.edu.cn",
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实精确报名窗口 2026-09-01 09:00 至 09-11 17:00、最多选 3 个招生单位及材料清单。"
+    },
+    {
+      "id": "prog-069-2027-sc",
+      "institutionId": "069",
+      "schoolName": "山东大学",
+      "collegeUnitId": "cac547c4eb4e4abe92ed26680e491214",
+      "collegeName": "软件学院",
+      "level": "college",
+      "schoolReferenceId": null,
+      "title": "山东大学软件学院2027年接收推荐免试研究生复试和录取办法",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211"
+      ],
+      "majors": [
+        "软件工程学术学位（拟接收 32 名）",
+        "专业学位（拟接收 45 名）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyWindowText": "线下复试 2026-09-19 全天；国家系统 2026-09-21 报名",
+      "applyEndDate": null,
+      "applyEndTime": null,
+      "englishRequirement": "复试含英语能力测试（未明确四六级硬分数线）",
+      "rankingRequirement": "未明确",
+      "assessmentMode": "线下复试（软件园校区，2026-09-19，复试成绩低于 60 分不予录取）",
+      "materials": [
+        "报名材料按山东大学校级预报名系统要求提交，复试入群通知见学院后续公告。"
+      ],
+      "materialItems": [],
+      "materialNotice": "报名材料按山东大学校级预报名系统要求提交，复试入群通知见学院后续公告。",
+      "officialUrl": "http://www.sc.sdu.edu.cn",
+      "announcementUrl": "https://www.sc.sdu.edu.cn/info/1019/6076.htm",
+      "announcementTitle": "山东大学软件学院2027年接收推荐免试研究生复试和录取办法",
+      "publishedAt": "2026-09-08",
+      "portalUrl": "https://yanzhao.sdu.edu.cn",
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实拟接收学硕 32 名/专硕 45 名、09-19 线下复试及 60 分及格线。"
+    },
+    {
+      "id": "prog-069-2027-iict",
+      "institutionId": "069",
+      "schoolName": "山东大学",
+      "collegeUnitId": "1a8eea4968474b4790f74c94f2665f7b",
+      "collegeName": "智能通信技术研究院",
+      "level": "college",
+      "schoolReferenceId": null,
+      "title": "山东大学智能通信技术研究院2027年接收推荐免试硕士研究生复试工作安排",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211"
+      ],
+      "majors": [
+        "信息与通信工程（081000，学硕）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyWindowText": "报到 2026-09-18 14:00-17:30 / 09-19 08:00-08:55；复试 09-19",
+      "applyEndDate": null,
+      "applyEndTime": null,
+      "englishRequirement": "复试含英语能力测试（未明确四六级硬分数线）",
+      "rankingRequirement": "未明确",
+      "assessmentMode": "线下复试（中心校区生命南楼三层 301 会议室）",
+      "materials": [
+        "身份证、学生证原件（报到携带）",
+        "《山东大学报考硕士研究生人员政治思想情况审核表》（学院党委盖章）",
+        "《山东大学研究生招生考试考生诚信考试承诺书》",
+        "《提交信息及材料真实性承诺书》"
+      ],
+      "materialItems": [
+        {
+          "label": "身份证、学生证原件（报到携带）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证、学生证原件（报到携带）"
+        },
+        {
+          "label": "《山东大学报考硕士研究生人员政治思想情况审核表》（学院党委盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "《山东大学报考硕士研究生人员政治思想情况审核表》（学院党委盖章）"
+        },
+        {
+          "label": "《山东大学研究生招生考试考生诚信考试承诺书》",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "《山东大学研究生招生考试考生诚信考试承诺书》"
+        },
+        {
+          "label": "《提交信息及材料真实性承诺书》",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "《提交信息及材料真实性承诺书》"
+        }
+      ],
+      "materialNotice": null,
+      "officialUrl": "https://iict.sdu.edu.cn",
+      "announcementUrl": "https://iict.sdu.edu.cn/info/1027/1377.htm",
+      "announcementTitle": "山东大学智能通信技术研究院2027年接收推荐免试硕士研究生复试工作安排",
+      "publishedAt": "2026-09-17",
+      "portalUrl": null,
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实 081000 招生方向、09-18/19 报到与线下复试时间地点及 4 项报到原件。"
+    },
+    {
+      "id": "prog-084-2027-scst",
+      "institutionId": "084",
+      "schoolName": "中山大学",
+      "collegeUnitId": "0d1834284a1a4d39b62d5c2939f6af5c",
+      "collegeName": "网络空间安全学院",
+      "level": "college",
+      "schoolReferenceId": "prog-084-2027-tm",
+      "title": "中山大学网络空间安全学院2027年接收推免生预报名通知（第二批·直博）",
+      "programType": "直博/第二批",
+      "tags": [
+        "985",
+        "211"
+      ],
+      "majors": [
+        "网络空间安全（083900，直博）",
+        "网络与信息安全（085412，直博）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyWindowText": "第二批仅招直博生，2026-09-21 08:00 前问卷提交",
+      "applyEndDate": "2026-09-21",
+      "applyEndTime": "08:00",
+      "englishRequirement": "需提交英语水平证明（如四六级成绩单，分数线未明确）",
+      "rankingRequirement": "需提交前三年专业成绩排名证明（盖章，未设硬性百分比）",
+      "assessmentMode": "具体考核形式见学院审核通知",
+      "materials": [
+        "中山大学网络空间安全学院2027年接收推荐免试生申请表",
+        "本科全部课程正式成绩单（加盖教务或院系公章）",
+        "前三年同年级专业总成绩排名证明（加盖教务或院系公章）",
+        "英语水平证明（如大学英语四六级成绩单）",
+        "身份证和学生证信息（同一 A4 页面）",
+        "拟攻读博士学位科研计划书",
+        "学术论文、原创成果或获奖证书"
+      ],
+      "materialItems": [
+        {
+          "label": "中山大学网络空间安全学院2027年接收推荐免试生申请表",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "中山大学网络空间安全学院2027年接收推荐免试生申请表"
+        },
+        {
+          "label": "本科全部课程正式成绩单（加盖教务或院系公章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科全部课程正式成绩单（加盖教务或院系公章）"
+        },
+        {
+          "label": "前三年同年级专业总成绩排名证明（加盖教务或院系公章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "前三年同年级专业总成绩排名证明（加盖教务或院系公章）"
+        },
+        {
+          "label": "英语水平证明（如大学英语四六级成绩单）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "英语水平证明（如大学英语四六级成绩单）"
+        },
+        {
+          "label": "身份证和学生证信息（同一 A4 页面）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证和学生证信息（同一 A4 页面）"
+        },
+        {
+          "label": "拟攻读博士学位科研计划书",
+          "requirement": "conditional",
+          "condition": "本批次均为直博生",
+          "originalText": "拟攻读博士学位科研计划书"
+        },
+        {
+          "label": "学术论文、原创成果或获奖证书",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "学术论文、原创成果或获奖证书"
+        }
+      ],
+      "materialNotice": null,
+      "officialUrl": "https://scst.sysu.edu.cn",
+      "announcementUrl": "https://scst.sysu.edu.cn/article/525",
+      "announcementTitle": "中山大学网络空间安全学院2027年接收推免生预报名通知（第二批·直博）",
+      "publishedAt": "2026-09-18",
+      "portalUrl": null,
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实第二批仅招收直博生、2026-09-21 08:00 截止及 7 项申请材料；原文使用问卷星收集信息（https://v.wjx.cn/vm/Oy8Ky1m.aspx），非高校域名系统，请从官方通知页核对后填写。"
+    },
+    {
+      "id": "prog-090-2027-ccs",
+      "institutionId": "090",
+      "schoolName": "四川大学",
+      "collegeUnitId": "e083d230af34423c8e7c83d230197335",
+      "collegeName": "网络空间安全学院",
+      "level": "college",
+      "schoolReferenceId": null,
+      "title": "四川大学网络空间安全学院2027年接收推免硕士研究生复试通知",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211"
+      ],
+      "majors": [
+        "网络空间安全相关硕士专业"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyWindowText": "复试确认截止 2026-09-15 12:00；面试 09-17；机考 09-18 上午",
+      "applyEndDate": "2026-09-15",
+      "applyEndTime": "12:00",
+      "englishRequirement": "复试含英语朗读及翻译（未明确四六级硬分数线）",
+      "rankingRequirement": "未明确",
+      "assessmentMode": "线上双机位：09-17 综合面试与英语口试 + 09-18 C 语言上机闭卷考试",
+      "materials": [
+        "有效身份证件（学生证、第二代身份证）",
+        "本校推免资格证明（学院盖章）",
+        "预推免报名表（签字盖章）"
+      ],
+      "materialItems": [
+        {
+          "label": "有效身份证件（学生证、第二代身份证）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "有效身份证件（学生证、第二代身份证）"
+        },
+        {
+          "label": "本校推免资格证明（学院盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本校推免资格证明（学院盖章）"
+        },
+        {
+          "label": "预推免报名表（签字盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "预推免报名表（签字盖章）"
+        }
+      ],
+      "materialNotice": null,
+      "officialUrl": "https://ccs.scu.edu.cn",
+      "announcementUrl": "https://ccs.scu.edu.cn/info/1013/2321.htm",
+      "announcementTitle": "四川大学网络空间安全学院2027年接收推免硕士研究生复试通知",
+      "publishedAt": "2026-09-14",
+      "portalUrl": null,
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实线上双机位复试、C 语言机考（09-18）及 3 项复试证件。"
+    },
+    {
+      "id": "prog-101-2027-ele",
+      "institutionId": "101",
+      "schoolName": "西安交通大学",
+      "collegeUnitId": "02df4b5e4e4c4b0da342091556d98f69",
+      "collegeName": "电信学部—微电子学院",
+      "level": "college",
+      "schoolReferenceId": "prog-101-2027-tm",
+      "title": "西安交通大学电信学部微电子学院2027年招收推荐免试研究生工作实施细则",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211"
+      ],
+      "majors": [
+        "微电子相关专业（含工程硕博专项）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": "2026-09-04",
+      "applyStartTime": null,
+      "applyWindowText": "校内系统 2026-09-04 至 09-14（09-11 至 09-14 综合素质测评）；国家系统 09-21 09:00",
+      "applyEndDate": "2026-09-14",
+      "applyEndTime": null,
+      "englishRequirement": "需提交四六级/雅思/托福等英语等级证明（未明确硬分数线）",
+      "rankingRequirement": "需提交盖章成绩排名证明（未明确硬性百分比）",
+      "assessmentMode": "国家系统 09-22 08:00 发复试通知（12小时确认），09-24 08:00 发拟录取",
+      "materials": [
+        "个人简历（自行制作）",
+        "在校历年成绩单（加盖学校教务部门公章）",
+        "成绩排名证明件（加盖学校或学院教务部门公章）",
+        "英语等级证书（四六级/雅思/托福等）",
+        "获奖、发表成果及社会实践证明材料",
+        "其他相关材料（如推荐信等）"
+      ],
+      "materialItems": [
+        {
+          "label": "个人简历（自行制作）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人简历（自行制作）"
+        },
+        {
+          "label": "在校历年成绩单（加盖学校教务部门公章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "在校历年成绩单（加盖学校教务部门公章）"
+        },
+        {
+          "label": "成绩排名证明件（加盖学校或学院教务部门公章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "成绩排名证明件（加盖学校或学院教务部门公章）"
+        },
+        {
+          "label": "英语等级证书（四六级/雅思/托福等）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "英语等级证书（四六级/雅思/托福等）"
+        },
+        {
+          "label": "获奖、发表成果及社会实践证明材料",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "获奖、发表成果及社会实践证明材料"
+        },
+        {
+          "label": "其他相关材料（如推荐信等）",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "其他相关材料（如推荐信等）"
+        }
+      ],
+      "materialNotice": null,
+      "officialUrl": "https://ele.xjtu.edu.cn",
+      "announcementUrl": "https://ele.xjtu.edu.cn/info/1013/2976.htm",
+      "announcementTitle": "西安交通大学电信学部微电子学院2027年招收推荐免试研究生工作实施细则",
+      "publishedAt": "2026-09-04",
+      "portalUrl": "http://yzbm.xjtu.edu.cn",
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实校内窗口 09-04~09-14、综合素质测评窗口 09-11~09-14 及完整材料清单。"
+    },
+    {
+      "id": "prog-101-2027-cyber",
+      "institutionId": "101",
+      "schoolName": "西安交通大学",
+      "collegeUnitId": "7189401531f74a63a9a9e4c80ac4d867",
+      "collegeName": "电信学部—网络空间安全学院",
+      "level": "college",
+      "schoolReferenceId": "prog-101-2027-tm",
+      "title": "西安交通大学电信学部网络空间安全学院2027年招收推荐免试研究生工作实施细则",
+      "programType": "预推免/推免",
+      "tags": [
+        "985",
+        "211"
+      ],
+      "majors": [
+        "网络空间安全相关专业"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": "2026-09-05",
+      "applyStartTime": "08:00",
+      "applyWindowText": "校内系统 2026-09-05 08:00 至 2026-09-14 20:00；国家系统 09-21 09:00",
+      "applyEndDate": "2026-09-14",
+      "applyEndTime": "20:00",
+      "englishRequirement": "需提交英语等级证书（未明确硬分数线）",
+      "rankingRequirement": "需提交盖章成绩排名证明（未明确硬性百分比）",
+      "assessmentMode": "线下现场复试（含英语自我介绍、专业知识问答）+ 综合素质测试",
+      "materials": [
+        "个人简历（含本人照片，A4 不超一页，单独上传 PDF）",
+        "在校历年成绩单及成绩排名证明（加盖学校教务处公章）",
+        "英语等级证书",
+        "获奖证书、发表论文、社会实践评价（与 b/c 合并 ≤20 页 PDF）"
+      ],
+      "materialItems": [
+        {
+          "label": "个人简历（含本人照片，A4 不超一页，单独上传 PDF）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人简历（含本人照片，A4 不超一页，单独上传 PDF）"
+        },
+        {
+          "label": "在校历年成绩单及成绩排名证明（加盖学校教务处公章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "在校历年成绩单及成绩排名证明（加盖学校教务处公章）"
+        },
+        {
+          "label": "英语等级证书",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "英语等级证书"
+        },
+        {
+          "label": "获奖证书、发表论文、社会实践评价（与 b/c 合并 ≤20 页 PDF）",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "获奖证书、发表论文、社会实践评价（与 b/c 合并 ≤20 页 PDF）"
+        }
+      ],
+      "materialNotice": null,
+      "officialUrl": "https://cybersec.xjtu.edu.cn/index.htm",
+      "announcementUrl": "https://cybersec.xjtu.edu.cn/info/1017/2191.htm",
+      "announcementTitle": "西安交通大学电信学部网络空间安全学院2027年招收推荐免试研究生工作实施细则",
+      "publishedAt": "2026-09-04",
+      "portalUrl": "http://yzbm.xjtu.edu.cn",
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实精确窗口 2026-09-05 08:00 至 09-14 20:00 及合并 PDF ≤20 页要求。"
+    },
+    {
+      "id": "prog-113-2027-math",
+      "institutionId": "113",
+      "schoolName": "中国科学院大学",
+      "collegeUnitId": "961f9b54995b80aa957c54e47af0bc5f",
+      "collegeName": "数学科学学院",
+      "level": "college",
+      "schoolReferenceId": "prog-113-2027-tm",
+      "title": "中国科学院大学数学科学学院2027年接收推荐免试研究生公告",
+      "programType": "预推免/直博",
+      "tags": [
+        "双一流",
+        "科研院所"
+      ],
+      "majors": [
+        "数学、系统科学、统计学、应用统计（学硕/专硕/直博，无国优计划）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyWindowText": "材料截止一般不晚于 2026-08-18 17:00（PDF 合并发 math@ucas.ac.cn）",
+      "applyEndDate": "2026-08-18",
+      "applyEndTime": "17:00",
+      "englishRequirement": "外语程度良好（未设四六级硬分数线）",
+      "rankingRequirement": "学习成绩优异，专业主干课无重修或补考记录",
+      "assessmentMode": "初审后邮件/通知安排复试，复试前须交纸质 A4 版材料",
+      "materials": [
+        "《中国科学院大学推荐免试攻读硕士学位研究生申请表》（系统打印）",
+        "本科前三年成绩单（五年制前四年，加盖教务或院系公章）",
+        "个人简历及专业学习情况介绍",
+        "第二代居民身份证复印件",
+        "专家推荐书（自愿提供）",
+        "论文、专利、获奖及其他参考材料（自愿提供）"
+      ],
+      "materialItems": [
+        {
+          "label": "《中国科学院大学推荐免试攻读硕士学位研究生申请表》（系统打印）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "《中国科学院大学推荐免试攻读硕士学位研究生申请表》（系统打印）"
+        },
+        {
+          "label": "本科前三年成绩单（五年制前四年，加盖教务或院系公章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科前三年成绩单（五年制前四年，加盖教务或院系公章）"
+        },
+        {
+          "label": "个人简历及专业学习情况介绍",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人简历及专业学习情况介绍"
+        },
+        {
+          "label": "第二代居民身份证复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "第二代居民身份证复印件"
+        },
+        {
+          "label": "专家推荐书（自愿提供）",
+          "requirement": "optional",
+          "condition": "自愿提供",
+          "originalText": "专家推荐书（自愿提供）"
+        },
+        {
+          "label": "论文、专利、获奖及其他参考材料（自愿提供）",
+          "requirement": "optional",
+          "condition": "自愿提供",
+          "originalText": "论文、专利、获奖及其他参考材料（自愿提供）"
+        }
+      ],
+      "materialNotice": null,
+      "officialUrl": "https://math.ucas.ac.cn/index.php/zh-CN/",
+      "announcementUrl": "https://math.ucas.ac.cn/index.php/zh-CN/zsjy/sszs/3317-2027",
+      "announcementTitle": "中国科学院大学数学科学学院2027年接收推荐免试研究生公告",
+      "publishedAt": "2026-07-01",
+      "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实 2026-08-18 17:00 截止、无重修/补考要求、邮箱 math@ucas.ac.cn 及 4 必交 + 2 自愿材料。"
+    },
+    {
+      "id": "prog-113-2027-cmo",
+      "institutionId": "113",
+      "schoolName": "中国科学院大学",
+      "collegeUnitId": "c8eb4d6e9a63cd898797c92d1fe48d20",
+      "collegeName": "材料科学与光电技术学院",
+      "level": "college",
+      "schoolReferenceId": "prog-113-2027-tm",
+      "title": "中国科学院大学材料科学与光电技术学院2027年接收推荐免试研究生公告",
+      "programType": "预推免/直博",
+      "tags": [
+        "双一流",
+        "科研院所"
+      ],
+      "majors": [
+        "材料科学、光电技术相关全日制硕士及直博生"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyWindowText": "国科大推免系统开放期间接收报名（本通知未列统一截止日）",
+      "applyEndDate": null,
+      "applyEndTime": null,
+      "englishRequirement": "需附英语等级证书复印件（外语程度良好，未设硬分数线）",
+      "rankingRequirement": "学习成绩优异，专业主干课无重修或补考记录",
+      "assessmentMode": "学院研招委组织考核（具体安排另行通知）",
+      "materials": [
+        "手写签字版《国科大推荐免试攻读硕士/博士学位研究生申请表》",
+        "手写签字版《国科大接收推荐免试生考生个人简历及自述》",
+        "本科前三年成绩单（五年制前四年，加盖教务或院系公章）",
+        "第二代居民身份证复印件",
+        "英语等级证书复印件",
+        "副教授及以上专家推荐书（自愿提供）",
+        "论文、专利及获奖证书等（自愿提供）"
+      ],
+      "materialItems": [
+        {
+          "label": "手写签字版《国科大推荐免试攻读硕士/博士学位研究生申请表》",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "手写签字版《国科大推荐免试攻读硕士/博士学位研究生申请表》"
+        },
+        {
+          "label": "手写签字版《国科大接收推荐免试生考生个人简历及自述》",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "手写签字版《国科大接收推荐免试生考生个人简历及自述》"
+        },
+        {
+          "label": "本科前三年成绩单（五年制前四年，加盖教务或院系公章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科前三年成绩单（五年制前四年，加盖教务或院系公章）"
+        },
+        {
+          "label": "第二代居民身份证复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "第二代居民身份证复印件"
+        },
+        {
+          "label": "英语等级证书复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "英语等级证书复印件"
+        },
+        {
+          "label": "副教授及以上专家推荐书（自愿提供）",
+          "requirement": "optional",
+          "condition": "自愿提供",
+          "originalText": "副教授及以上专家推荐书（自愿提供）"
+        },
+        {
+          "label": "论文、专利及获奖证书等（自愿提供）",
+          "requirement": "optional",
+          "condition": "自愿提供",
+          "originalText": "论文、专利及获奖证书等（自愿提供）"
+        }
+      ],
+      "materialNotice": null,
+      "officialUrl": "https://cmo.ucas.ac.cn/",
+      "announcementUrl": "https://cmo.ucas.ac.cn/index.php/zh-cn/sy/zsjy/2080-2027",
+      "announcementTitle": "中国科学院大学材料科学与光电技术学院2027年接收推荐免试研究生公告",
+      "publishedAt": null,
+      "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实无重修/补考要求与 5 必交 + 2 自愿材料清单；发布/截止日期原文未明确。"
+    },
+    {
+      "id": "prog-113-2027-casit",
+      "institutionId": "113",
+      "schoolName": "中国科学院大学",
+      "collegeUnitId": "4689ea5c49c90ac5387b61cc50389bcb",
+      "collegeName": "成都计算机应用研究所",
+      "level": "college",
+      "schoolReferenceId": "prog-113-2027-tm",
+      "title": "中国科学院成都计算所2027年接收硕士推荐免试方法",
+      "programType": "预推免/推免",
+      "tags": [
+        "双一流",
+        "科研院所"
+      ],
+      "majors": [
+        "计算机及相关专业（学硕/专硕）"
+      ],
+      "admissionYear": "2027",
+      "activityYear": "2026",
+      "cohort": "2027届",
+      "timezone": "Asia/Shanghai",
+      "applyStartDate": null,
+      "applyStartTime": null,
+      "applyWindowText": "2026-09-10 前提交材料（复试一般为 9 月初）",
+      "applyEndDate": "2026-09-10",
+      "applyEndTime": null,
+      "englishRequirement": "已通过大学英语四级考试（CET-4 ≥ 425）",
+      "rankingRequirement": "在学期间无重修科目或补考记录（专业应相同或相近）",
+      "assessmentMode": "英语口语测试 + 综合素质面试 + 专业知识综合测试",
+      "materials": [
+        "个人简历",
+        "《国科大推荐免试攻读硕士学位研究生申请表》（系统打印）",
+        "本科前三年成绩单和排名原件（加盖教务处或院系公章）",
+        "身份证、学生证复印件",
+        "奖励证书、技能证书及英语等级证书复印件",
+        "公开发表文章/成果等参考材料",
+        "《政审表》（下载中心下载）"
+      ],
+      "materialItems": [
+        {
+          "label": "个人简历",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人简历"
+        },
+        {
+          "label": "《国科大推荐免试攻读硕士学位研究生申请表》（系统打印）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "《国科大推荐免试攻读硕士学位研究生申请表》（系统打印）"
+        },
+        {
+          "label": "本科前三年成绩单和排名原件（加盖教务处或院系公章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科前三年成绩单和排名原件（加盖教务处或院系公章）"
+        },
+        {
+          "label": "身份证、学生证复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "身份证、学生证复印件"
+        },
+        {
+          "label": "奖励证书、技能证书及英语等级证书复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "奖励证书、技能证书及英语等级证书复印件"
+        },
+        {
+          "label": "公开发表文章/成果等参考材料",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "公开发表文章/成果等参考材料"
+        },
+        {
+          "label": "《政审表》（下载中心下载）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "《政审表》（下载中心下载）"
+        }
+      ],
+      "materialNotice": null,
+      "officialUrl": "http://www.casit.ac.cn/",
+      "announcementUrl": "http://www.casit.ac.cn/tongzhi/329.html",
+      "announcementTitle": "中国科学院成都计算所2027年接收硕士推荐免试方法",
+      "publishedAt": "2026-08-10",
+      "portalUrl": "https://zhaosheng.ucas.ac.cn/sign_up/TMS/views/index.aspx",
+      "verifiedAt": "2026-12-30",
+      "sourceStatus": "verified",
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 原文核验：已核实 2026-09-10 截止、CET-4 与无重修/补考门槛及 7 项申请材料。"
     }
   ]
 }

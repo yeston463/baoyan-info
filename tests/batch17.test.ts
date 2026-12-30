@@ -154,6 +154,10 @@ test("B17-3: real curated catalog hydrates province/city, serves detail lookup, 
   let collegeCount = 0;
   const seenAnnouncement = new Set<string>();
 
+  const schoolIdsWithSchoolLevel = new Set(
+    programs.filter((p) => p.level === "school").map((p) => p.institutionId),
+  );
+
   for (const p of programs) {
     assert.ok((p.province ?? "").length > 0, `missing hydrated province on ${p.id}`);
     const st = computeProgramStatus(p, "2026-12-29");
@@ -165,8 +169,12 @@ test("B17-3: real curated catalog hydrates province/city, serves detail lookup, 
     }
     if (p.level === "college") {
       collegeCount += 1;
-      assert.ok(p.schoolReferenceId, `college program ${p.id} must link to schoolReferenceId`);
-      assert.equal(byId.get(p.schoolReferenceId)?.level, "school", `invalid schoolReferenceId on ${p.id}`);
+      if (schoolIdsWithSchoolLevel.has(p.institutionId)) {
+        assert.ok(p.schoolReferenceId, `college program ${p.id} must link to schoolReferenceId`);
+      }
+      if (p.schoolReferenceId) {
+        assert.equal(byId.get(p.schoolReferenceId)?.level, "school", `invalid schoolReferenceId on ${p.id}`);
+      }
     }
   }
   assert.ok(collegeCount >= 18, `expected >=18 college-level programs, got ${collegeCount}`);
