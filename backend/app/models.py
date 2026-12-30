@@ -738,3 +738,100 @@ class SourceFeedProposal(Base):
     review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+# ============================================================
+# 6. Batch 23B-1: 招生项目运营库、不可变版本与公告多对多关联
+# ============================================================
+
+
+class CuratedProgramRecord(Base):
+    """招生项目主表：严格分离草稿版本与已发布版本，人工维护后禁止种子任务覆盖。"""
+
+    __tablename__ = "curated_program"
+    __table_args__ = (
+        Index("ix_curated_program_status_inst", "status", "institution_id"),
+        Index("ix_curated_program_updated", "updated_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    institution_id: Mapped[str] = mapped_column(
+        ForeignKey("institution.id", ondelete="CASCADE"), nullable=False
+    )
+    college_unit_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    parent_program_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    # draft / pending_review / published / unpublished / archived
+    status: Mapped[str] = mapped_column(String(24), default="draft", nullable=False)
+    draft_version_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    published_version_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    draft_revision: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    published_revision: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    is_manually_managed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    row_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    updated_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    unpublished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+class CuratedProgramVersion(Base):
+    """招生项目不可变历史版本（恢复历史版本必须追加新版本，绝不改写旧版本）。"""
+
+    __tablename__ = "curated_program_version"
+    __table_args__ = (
+        UniqueConstraint(
+            "program_id", "version_number", name="uq_curated_prog_ver_num"
+        ),
+        Index("ix_curated_prog_ver_prog", "program_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_new_id)
+    program_id: Mapped[str] = mapped_column(
+        ForeignKey("curated_program.id", ondelete="CASCADE"), nullable=False
+    )
+    version_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    # import_seed / create_draft / edit_draft / submit_review / publish / unpublish / restore
+    action: Mapped[str] = mapped_column(String(32), nullable=False)
+    payload_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    linked_announcements_json: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON, default=list, nullable=False
+    )
+    diff_summary_json: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON, nullable=True)
+    restored_from_version_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    actor_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+class ProgramAnnouncementLink(Base):
+    """项目与官网公告的多对多关联（按 draft / published 隔离，避免草稿改动公开版）。"""
+
+    __tablename__ = "program_announcement"
+    __table_args__ = (
+        UniqueConstraint(
+            "program_id",
+            "article_url",
+            "scope",
+            name="uq_prog_ann_prog_url_scope",
+        ),
+        Index("ix_prog_ann_feed", "feed_update_id"),
+        Index("ix_prog_ann_prog_scope", "program_id", "scope"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_new_id)
+    program_id: Mapped[str] = mapped_column(
+        ForeignKey("curated_program.id", ondelete="CASCADE"), nullable=False
+    )
+    feed_update_id: Mapped[str | None] = mapped_column(
+        ForeignKey("source_feed_update.id", ondelete="SET NULL"), nullable=True
+    )
+    article_url: Mapped[str] = mapped_column(String(1024), nullable=False)
+    article_title: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    published_date: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    # primary / extension / supplement / roster / assessment / admission_result
+    relation_kind: Mapped[str] = mapped_column(String(32), default="primary", nullable=False)
+    # draft / published
+    scope: Mapped[str] = mapped_column(String(16), default="draft", nullable=False)
+    created_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
