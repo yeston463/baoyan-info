@@ -1,5 +1,5 @@
-// 轻量离线缓存：页面导航走 network-first（防发版后读到旧 HTML），静态数据/校徽走 stale-while-revalidate
-const CACHE_NAME = "baoyan-info-v2";
+// 轻量离线缓存：页面导航与招生项目快照走 network-first（防发版或下架后读到旧内容），校徽走 stale-while-revalidate
+const CACHE_NAME = "baoyan-info-v3";
 const PRECACHE_URLS = [
   "/data/coverage-index.json",
   "/icons/icon-192.png",
@@ -33,12 +33,13 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   const isNav = req.mode === "navigate";
+  const isFreshCriticalJson = url.pathname === "/data/curated-programs.json";
   const isDataOrAsset =
     url.pathname.startsWith("/data/") ||
     url.pathname.startsWith("/logos/") ||
     url.pathname.startsWith("/icons/");
 
-  if (isNav) {
+  if (isNav || isFreshCriticalJson) {
     // HTML 页面导航：network-first，确保每次发版首屏立即可见最新版本，离线时回退缓存
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
