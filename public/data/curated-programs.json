@@ -588,57 +588,71 @@
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
-      "applyWindowText": "各院系自定（例：纳米学院截止 2026-09-13 24:00，面试拟 09-18）",
+      "applyWindowText": "校级未设统一截止日，须按接收院系及教育部推免服务系统规定时间填报（先申请先审核、额满为止）",
       "applyEndDate": null,
-      "englishRequirement": "未统一划线（需提交四六级/雅思/托福等证明）",
-      "rankingRequirement": "未明确（要求本科成绩优异、获推免资格）",
-      "assessmentMode": "未明确（以各院系细则为准）",
+      "englishRequirement": "未统一划线（须提交 CET-4/CET-6/TOEFL/雅思等外语水平证明）",
+      "rankingRequirement": "未统一划线（须已获推免资格，本科成绩特别是专业成绩突出）",
+      "assessmentMode": "由各接收院系组织评审与复试（参照上年度硕士复试工作章程）",
       "materials": [
-        "身份证与学生证复印件",
-        "本科历年成绩单原件（盖章）",
-        "外语水平证明",
-        "论文/专利/竞赛获奖证明（可选）"
+        "本人学生证、身份证复印件一份",
+        "本科阶段历年成绩单原件",
+        "获奖或立功证书复印件各 1 份",
+        "外语水平证明（CET四/六级、TOEFL、雅思等）",
+        "高质量学术论文/出版物/工作成果复印件或证明信（如有）",
+        "报考院系要求的其他申请材料"
       ],
       "officialUrl": "https://yz.ustc.edu.cn/",
-      "announcementUrl": "https://yz.ustc.edu.cn/column/184",
-      "announcementTitle": "中国科学技术大学研招在线 · 推免专栏（SPA 动态页面）",
-      "publishedAt": null,
+      "announcementUrl": "https://yz.ustc.edu.cn/article/2850",
+      "announcementTitle": "中国科学技术大学2027年推免生接收办法",
+      "publishedAt": "2026-09-03",
       "portalUrl": "https://tqms.ustc.edu.cn/",
       "verifiedAt": "2026-12-30",
-      "sourceNote": "2026-12-30 复核：https://yz.ustc.edu.cn/column/184 HTTP 200 但页面标题显示为博士招生简章栏目（SPA 动态路由），暂保持 link_readable，后续定位静态推免栏目后再升级核验。",
+      "sourceNote": "2026-12-30 Batch 22A 修正：原链接 column/184 实为博士招生简章栏目，已替换为官方正文 https://yz.ustc.edu.cn/article/2850（Playwright 渲染核验全文，落款 2026-08-28、发布 2026-09-03）。文中写明通过教育部推免服务系统 http://yz.chsi.com.cn/tm 申报；研招咨询 0551-63600532/63602925/63600270，申诉 0551-63606625。",
       "timezone": "Asia/Shanghai",
       "applyStartDate": null,
       "applyStartTime": null,
       "applyEndTime": null,
       "sourceStatus": "verified",
-      "contentVerification": "link_readable",
+      "contentVerification": "verified_content",
       "materialItems": [
         {
-          "label": "身份证与学生证复印件",
+          "label": "本人学生证、身份证复印件一份",
           "requirement": "required",
           "condition": null,
-          "originalText": "身份证与学生证复印件"
+          "originalText": "本人学生证、身份证复印件一份"
         },
         {
-          "label": "本科历年成绩单原件（盖章）",
+          "label": "本科阶段历年成绩单原件",
           "requirement": "required",
           "condition": null,
-          "originalText": "本科历年成绩单原件（盖章）"
+          "originalText": "本科阶段历年成绩单原件"
         },
         {
-          "label": "外语水平证明",
+          "label": "获奖或立功证书复印件各 1 份",
+          "requirement": "conditional",
+          "condition": "有获奖或立功证书者提供",
+          "originalText": "获奖或立功证书复印件各 1 份"
+        },
+        {
+          "label": "外语水平证明（CET四/六级、TOEFL、雅思等）",
           "requirement": "required",
           "condition": null,
-          "originalText": "外语水平证明"
+          "originalText": "外语水平证明（CET四/六级、TOEFL、雅思等）"
         },
         {
-          "label": "论文/专利/竞赛获奖证明（可选）",
+          "label": "高质量学术论文/出版物/工作成果复印件或证明信",
           "requirement": "optional",
-          "condition": "有则提供",
-          "originalText": "论文/专利/竞赛获奖证明（可选）"
+          "condition": "有相关成果者提供",
+          "originalText": "高质量学术论文/出版物/工作成果复印件或证明信"
+        },
+        {
+          "label": "报考院系要求的其他申请材料",
+          "requirement": "verify",
+          "condition": "以目标院系细则为准",
+          "originalText": "报考院系要求的其他申请材料"
         }
       ],
-      "materialNotice": "校级材料清单仅作总览参考，最终必交/邮寄/签章要求以目标二级学院原文为准。"
+      "materialNotice": "上述为校级《2027年推免生接收办法》原文要求，最终提交方式与院系补充材料以目标院系通知为准。"
     },
     {
       "id": "prog-073-2027-tm",
@@ -1113,7 +1127,7 @@
       "applyEndDate": "2026-07-28",
       "englishRequirement": "未明确（详见官方办法附件 PDF 及校级要求）",
       "rankingRequirement": "未明确（需获所在高校教育部推免资格）",
-      "assessmentMode": "未明确（考核与权重详见官方办法附件 PDF）",
+      "assessmentMode": "现场考核：上机考试（满分300折算100，占20%）+ 综合能力面试（5%）+ 专业面试（75%），面试不少于20分钟（≥5位专家）",
       "materials": [
         "以官方办法附件 PDF 及清华大学研招系统要求为准"
       ],
@@ -1123,14 +1137,14 @@
       "publishedAt": "2026-08-27",
       "portalUrl": "https://yzbm.tsinghua.edu.cn/",
       "verifiedAt": "2026-12-30",
-      "sourceNote": "摘自清华大学计算机系官网 2026-08-27 正文页（细则全文置于页面附件 PDF）。",
+      "sourceNote": "2026-12-30 Batch 22A PyMuPDF 核验附件 PDF（3页）：https://www.cs.tsinghua.edu.cn/__local/A/E5/1E/25B0BC7FF958106B573533962A8_2C6CFFD3_1B7E1.pdf（落款 2026-08-21）。材料审查按计划 150%-200% 入围；不适用工程硕博专项。咨询 010-62783054 / jsjxyjsb@mailoa.tsinghua.edu.cn。",
       "timezone": "Asia/Shanghai",
       "applyStartTime": null,
       "applyEndTime": "15:00",
       "sourceStatus": "verified",
-      "contentVerification": "link_readable",
+      "contentVerification": "verified_content",
       "materialItems": [],
-      "materialNotice": "具体必交与选交材料以清华大学计算机系官方办法附件 PDF 及研招系统要求为准。"
+      "materialNotice": "院系PDF重点规定考核办法与资格审查（查验身份证和学生证原件）；具体申请材料清单以清华大学研招系统及校级办法为准。"
     },
     {
       "id": "prog-003-2027-ee",
@@ -1158,7 +1172,7 @@
       "applyEndDate": "2026-07-28",
       "englishRequirement": "未明确（详见官方办法附件 PDF）",
       "rankingRequirement": "未明确（详见官方办法附件 PDF）",
-      "assessmentMode": "未明确（详见官方办法附件 PDF）",
+      "assessmentMode": "现场面试（2026-09-03至09-04电子工程馆，资格审查 09-02至09-03），5小组考核（电路/计算机/信号与信息处理/电磁场与固体物理 + 综合面试），每组≥5分钟、总计≥20分钟",
       "materials": [
         "以官方办法附件 PDF 及清华大学研招系统要求为准"
       ],
@@ -1168,14 +1182,14 @@
       "publishedAt": "2026-08-26",
       "portalUrl": "https://yzbm.tsinghua.edu.cn/",
       "verifiedAt": "2026-12-30",
-      "sourceNote": "摘自清华大学电子工程系官网 2026-08-26 通知页，正文提供完整 PDF 附件下载。",
+      "sourceNote": "2026-12-30 Batch 22A PyMuPDF 核验附件 PDF（3页）：https://www.ee.tsinghua.edu.cn/__local/2/1C/53/E8313A87800A24F0321AE2FB16D_A7087438_1C42E.pdf（落款 2026-08-26）。材料审查按计划 150%-400% 入围；不适用工程硕博专项。咨询 010-62784883 / dzxyzb@tsinghua.edu.cn。",
       "timezone": "Asia/Shanghai",
       "applyStartTime": null,
       "applyEndTime": "15:00",
       "sourceStatus": "verified",
-      "contentVerification": "link_readable",
+      "contentVerification": "verified_content",
       "materialItems": [],
-      "materialNotice": "具体必交与选交材料以清华大学电子工程系官方办法附件 PDF 及研招系统要求为准。"
+      "materialNotice": "院系PDF重点规定资格审查（查验身份证和学生证原件）与考核方式；具体申请材料清单以清华大学研招系统及校级办法为准。"
     },
     {
       "id": "prog-002-2027-eng",
@@ -1259,19 +1273,19 @@
         "双一流"
       ],
       "majors": [
-        "数学科学学院部分接收推免专业（以原文为准）"
+        "金融（专业学位硕士，计划6人）"
       ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
       "applyStartDate": null,
-      "applyWindowText": "2026-09-25 发布补充/部分专业报名通知（以原文为准）",
-      "applyEndDate": null,
+      "applyWindowText": "部分专业补充接收截止 2026-09-27 12:00（复试名单约 09-28 公布）",
+      "applyEndDate": "2026-09-27",
       "englishRequirement": "未明确（参见复旦校级报名通知及学院原文）",
-      "rankingRequirement": "未明确（需获所在高校推免资格）",
-      "assessmentMode": "未明确（以原文及学院复试通知为准）",
+      "rankingRequirement": "专业排名原则上不低于前 30%（数理基础良好，数学/金融工程优先）",
+      "assessmentMode": "材料初审后邮件通知复试安排",
       "materials": [
-        "以复旦大学研究生报考服务系统及数学科学学院原文要求为准"
+        "全国推免服务系统报名并上传个人陈述（问卷星提交，无需寄送纸质材料）"
       ],
       "officialUrl": "https://gsao.fudan.edu.cn/",
       "announcementUrl": "https://math.fudan.edu.cn/17/eb/c30286a792555/page.htm",
@@ -1279,14 +1293,14 @@
       "publishedAt": "2026-09-25",
       "portalUrl": null,
       "verifiedAt": "2026-12-30",
-      "sourceNote": "摘自复旦大学数学科学学院官网 2026-09-25 通知（HTTP 200；校级常规期为 7–8 月，此为 9 月部分专业补充接收）。",
+      "sourceNote": "2026-12-30 Batch 22A PyMuPDF 核验内嵌 PDF（1页）：https://math.fudan.edu.cn/_upload/article/files/8b/cc/b4789252464181fe4805e0570421/8ab61411-f595-4d15-8416-a9983a8b0685.pdf。另需在问卷星 https://v.wjx.cn/vm/rlb8FqE.aspx 上传个人陈述（非官方域，不填入 portalUrl）。咨询 021-65643046 / math_graduate@fudan.edu.cn。",
       "timezone": "Asia/Shanghai",
       "applyStartTime": null,
-      "applyEndTime": null,
+      "applyEndTime": "12:00",
       "sourceStatus": "verified",
-      "contentVerification": "link_readable",
+      "contentVerification": "verified_content",
       "materialItems": [],
-      "materialNotice": "具体申请材料以复旦大学研究生报考服务系统及数学科学学院通知原文为准。"
+      "materialNotice": "PDF原文仅要求通过全国推免服务系统报名并将个人陈述上传至学院指定问卷星（无需寄送纸质材料）；其他要求以复旦校级推免通知为准。"
     },
     {
       "id": "prog-043-2027-ene",
@@ -1375,16 +1389,17 @@
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
-      "applyStartDate": null,
-      "applyWindowText": "2026-09-08 发布实施细则（遵循南大预报名系统规定）",
-      "applyEndDate": null,
-      "englishRequirement": "未明确（详见学院实施细则原文）",
-      "rankingRequirement": "未明确（需获所在高校推免资格）",
-      "assessmentMode": "未明确（详见学院实施细则原文）",
+      "applyStartDate": "2026-08-03",
+      "applyWindowText": "南大推免系统预报名 2026-08-03 至 2026-08-12；复试 2026-09-04 至 09-06；9月21日9:00教育部系统填报",
+      "applyEndDate": "2026-08-12",
+      "englishRequirement": "未统一划线（直博生须达到院系博士申请考核外语要求，否则须加试1小时外语闭卷笔试）",
+      "rankingRequirement": "取得推免资格；直博要求前三学年总学分成绩名列专业前茅",
+      "assessmentMode": "原则上线下复试（满分100/及格60）：专业基础综合测试 + 计算机实践操作考核 + 综合口试（含英语听说）；跨专业加试1小时闭卷笔试（408/编译原理/离散数学）",
       "materials": [
-        "南京大学推免申请表（盖章）",
-        "成绩单及外语证明",
-        "学院细则规定其他材料"
+        "南大推免系统申请表（教务部门审核盖章）",
+        "附件1规定申请材料清单（入围复试后 09-20 前 EMS/顺丰寄送）",
+        "个人签名诚信承诺书（附件2）",
+        "直博须提交 2 位及以上教授（或相当职称）专家推荐信（附件3）"
       ],
       "officialUrl": "https://yzb.nju.edu.cn/",
       "announcementUrl": "https://cs.nju.edu.cn/dd/ea/c1702a843242/page.htm",
@@ -1392,33 +1407,39 @@
       "publishedAt": "2026-09-08",
       "portalUrl": "https://gs.nju.edu.cn/geapp/sys/yjsbmxsd/entrance.do",
       "verifiedAt": "2026-12-30",
-      "sourceNote": "摘自南京大学计算机学院官网 2026-09-08 公告（HTTP 200）；未在南大预报名系统提交者视为无效申请。",
+      "sourceNote": "2026-12-30 Batch 22A PyMuPDF 核验内嵌 PDF（4页）：https://cs.nju.edu.cn/_upload/article/files/f2/b9/d86762b24f738b23514b03b701bd/d04cf9c6-5a9b-40c4-9281-1bc5542b9d34.pdf。需南大预报名系统与教育部推免系统双报名；9月24日8:00发待录取，1小时确认。",
       "timezone": "Asia/Shanghai",
       "applyStartTime": null,
       "applyEndTime": null,
       "sourceStatus": "verified",
-      "contentVerification": "link_readable",
+      "contentVerification": "verified_content",
       "materialItems": [
         {
-          "label": "南京大学推免申请表（盖章）",
+          "label": "南大推免系统申请表（教务部门审核盖章）",
           "requirement": "required",
           "condition": null,
-          "originalText": "南京大学推免申请表（盖章）"
+          "originalText": "南大推免系统申请表（教务部门审核盖章）"
         },
         {
-          "label": "成绩单及外语证明",
+          "label": "附件1规定申请材料清单",
           "requirement": "required",
           "condition": null,
-          "originalText": "成绩单及外语证明"
+          "originalText": "附件1：南京大学2027年接收推荐免试研究生申请材料清单.docx"
         },
         {
-          "label": "学院细则规定其他材料",
-          "requirement": "verify",
-          "condition": "请核对学院原文细则",
-          "originalText": "学院细则规定其他材料"
+          "label": "个人签名诚信承诺书（附件2）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人签名诚信承诺书（附件2）"
+        },
+        {
+          "label": "专家推荐信（2封及以上，仅直博生）",
+          "requirement": "conditional",
+          "condition": "仅申请直博生需要",
+          "originalText": "专家推荐信（2封及以上，仅直博生）"
         }
       ],
-      "materialNotice": null
+      "materialNotice": "上述依据PDF原文核验；附件1明细请回原页下载《附件1：申请材料清单.docx》核对。"
     },
     {
       "id": "prog-051-2027-se",
@@ -1448,9 +1469,7 @@
       "rankingRequirement": "未明确（需获所在高校推免资格）",
       "assessmentMode": "未明确（详见软件学院后续考核细则）",
       "materials": [
-        "南京大学推免申请表",
-        "成绩单及外语证明",
-        "科研成果或获奖证明"
+        "详见原页内嵌扫描版 PDF 通知（请以官方原文为准）"
       ],
       "officialUrl": "https://yzb.nju.edu.cn/",
       "announcementUrl": "https://software.nju.edu.cn/tzgg/20260803/i406944.html",
@@ -1458,33 +1477,14 @@
       "publishedAt": "2026-08-03",
       "portalUrl": "https://gs.nju.edu.cn/geapp/sys/yjsbmxsd/entrance.do",
       "verifiedAt": "2026-12-30",
-      "sourceNote": "摘自南京大学软件学院官网 2026-08-03 通知（HTTP 200）；参加暑校者仍须在预报名系统提交申请。",
+      "sourceNote": "2026-12-30 Batch 22A 复核：HTTP 200，标题匹配南京大学软件学院2027接收推免预报名通知；内嵌PDF（3页，681KB：https://software.nju.edu.cn/DFS//file/2026/08/03/20260803195621945n2slit.pdf）为扫描图片无文本层，未做OCR臆测，保持 link_readable。",
       "timezone": "Asia/Shanghai",
       "applyStartTime": null,
       "applyEndTime": null,
       "sourceStatus": "verified",
       "contentVerification": "link_readable",
-      "materialItems": [
-        {
-          "label": "南京大学推免申请表",
-          "requirement": "required",
-          "condition": null,
-          "originalText": "南京大学推免申请表"
-        },
-        {
-          "label": "成绩单及外语证明",
-          "requirement": "required",
-          "condition": null,
-          "originalText": "成绩单及外语证明"
-        },
-        {
-          "label": "科研成果或获奖证明",
-          "requirement": "required",
-          "condition": null,
-          "originalText": "科研成果或获奖证明"
-        }
-      ],
-      "materialNotice": null
+      "materialItems": [],
+      "materialNotice": "原文内嵌扫描图片 PDF（无文本层），未提取具体必交清单，请点击官方原文核对。"
     },
     {
       "id": "prog-062-2027-math",
@@ -1508,15 +1508,19 @@
       "activityYear": "2026",
       "cohort": "2027届",
       "applyStartDate": null,
-      "applyWindowText": "2026-09-10 发布综合考核细则（校级窗口 08-10 至 09-10）",
-      "applyEndDate": "2026-09-10",
-      "englishRequirement": "未明确（详见学院实施细则原文）",
-      "rankingRequirement": "未明确（须提交盖章排名证明）",
-      "assessmentMode": "学院综合考核（详见原文）",
+      "applyWindowText": "考核细则 2026-09-10 发布；笔面试 9月中下旬线下；9月21日教育部推免系统报名、9月22日9:00确认复试",
+      "applyEndDate": null,
+      "englishRequirement": "直博硬指标：CET-6≥460 / WSK(PETS 5)合格 / 专八合格 / 雅思≥5.5 / 新托福≥80（5年有效，不认家庭版与拼分）；专硕未单独划线",
+      "rankingRequirement": "未统一划线（须提交加盖公章的专业排名证明）",
+      "assessmentMode": "直博/国优：线下笔试（数分+高代150min，50%）+ 线下面试（≥20min，50%）；数据科学与工程专硕：线下面试（100%）。满分100/60及格",
       "materials": [
-        "本科成绩单与排名证明",
-        "外语水平证明",
-        "个人陈述及学术成果材料"
+        "推免研究生申请表（系统下载，本人手写签名）",
+        "个人身份证复印件（正反面）",
+        "本科期间成绩单（加盖教务处或院系公章）",
+        "专业排名证明（需盖章）",
+        "外语水平证明材料复印件",
+        "其他支撑材料（简历/论文/获奖证书等）",
+        "直博须 2 位及以上副教授以上专家推荐书（附件）"
       ],
       "officialUrl": "https://yjsy.zju.edu.cn/zs",
       "announcementUrl": "http://www.math.zju.edu.cn/2026/0910/c38123a3201126/page.htm",
@@ -1524,33 +1528,57 @@
       "publishedAt": "2026-09-10",
       "portalUrl": "https://yjsy.zju.edu.cn/grsinfo/zs/user/login",
       "verifiedAt": "2026-12-30",
-      "sourceNote": "摘自浙江大学数学科学学院官网 2026-09-10 通知（HTTP 200）。",
+      "sourceNote": "2026-12-30 Batch 22A PyMuPDF 核验内嵌 PDF（6页）：http://www.math.zju.edu.cn/_upload/article/files/7c/31/79663b964a7ca131f73b3c4ce48b/655ead28-853e-42c1-9442-8dbc392dc440.pdf。移除原误填的 2026-09-10 细则发布日作为 applyEndDate。须用报名手机号实名注册钉钉；咨询 0571-87953834 / wangshuyang@zju.edu.cn。",
       "timezone": "Asia/Shanghai",
       "applyStartTime": null,
       "applyEndTime": null,
       "sourceStatus": "verified",
-      "contentVerification": "link_readable",
+      "contentVerification": "verified_content",
       "materialItems": [
         {
-          "label": "本科成绩单与排名证明",
+          "label": "推免研究生申请表（手写签名）",
           "requirement": "required",
           "condition": null,
-          "originalText": "本科成绩单与排名证明"
+          "originalText": "推免研究生申请表（手写签名）"
         },
         {
-          "label": "外语水平证明",
+          "label": "身份证复印件（正反面）",
           "requirement": "required",
           "condition": null,
-          "originalText": "外语水平证明"
+          "originalText": "身份证复印件（正反面）"
         },
         {
-          "label": "个人陈述及学术成果材料",
+          "label": "本科期间成绩单（盖章）",
           "requirement": "required",
           "condition": null,
-          "originalText": "个人陈述及学术成果材料"
+          "originalText": "本科期间成绩单（盖章）"
+        },
+        {
+          "label": "专业排名证明（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "专业排名证明（盖章）"
+        },
+        {
+          "label": "外语水平证明材料复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明材料复印件"
+        },
+        {
+          "label": "其他支撑材料（简历/论文/获奖等）",
+          "requirement": "optional",
+          "condition": "如有则提供",
+          "originalText": "其他支撑材料（简历/论文/获奖等）"
+        },
+        {
+          "label": "专家推荐书（2封及以上，仅直博生）",
+          "requirement": "conditional",
+          "condition": "仅申请直博生需要",
+          "originalText": "专家推荐书（2封及以上，仅直博生）"
         }
       ],
-      "materialNotice": null
+      "materialNotice": "PDF要求第(2)-(7)项电子版打包上传报名系统，并备齐纸质版供面试核验（提交后不退回）。"
     },
     {
       "id": "prog-073-2027-cs",
@@ -2774,7 +2802,7 @@
       "verifiedAt": "2026-12-30",
       "sourceStatus": "verified",
       "contentVerification": "link_readable",
-      "sourceNote": "2026-12-30 复核：HTTP 200 标题与发布日期真实，细则嵌套在 PDF/附件中，未臆测未解析内容。"
+      "sourceNote": "2026-12-30 Batch 22A 复核：HTTP 200，标题匹配南京大学智能软件与工程学院2027接收推免预报名通知；内嵌PDF（3页，612KB：https://ise.nju.edu.cn/__local/8/FC/F2/29EBAC8FD794ABCA7C80A597609_D7AED2C4_9572A.pdf）为扫描图片无文本层，未做OCR臆测，保持 link_readable。"
     },
     {
       "id": "prog-069-2027-cs",
@@ -4189,7 +4217,8 @@
         "双一流"
       ],
       "majors": [
-        "未明确（补充公告正文仅含附件下载）"
+        "080800 电气工程（直博）",
+        "085801 电气工程（直博）"
       ],
       "admissionYear": "2027",
       "activityYear": "2026",
@@ -4197,17 +4226,80 @@
       "timezone": "Asia/Shanghai",
       "applyStartDate": null,
       "applyStartTime": null,
-      "applyWindowText": "未明确（补充公告仅列示 5 份下载表格，详见原文附件）",
+      "applyWindowText": "补充公告 2026-09-29 发布，通过研招网推免服务系统报名（复试时间另行通知）",
       "applyEndDate": null,
       "applyEndTime": null,
       "englishRequirement": "未明确",
       "rankingRequirement": "未明确",
-      "assessmentMode": "未明确",
+      "assessmentMode": "线下面试（具体时间另行通知；须提前联系导师）",
       "materials": [
-        "正文仅提供 5 份表格附件下载，请以原文附件为准"
+        "学生证（完整注册）、身份证原件及复印件",
+        "外语水平证明扫描件（CET-4/6、TOEFL、IELTS等）",
+        "思想政治考察表（附件1，正反面打印、手写、盖党委章）",
+        "中国矿业大学推荐免试研究生复试登记表（附件2，正反面打印）",
+        "本科学习成绩单及排名证明扫描件（加盖成绩管理部门公章）",
+        "报考直博生专家推荐书（附件3，2份）",
+        "直博生审批表（附件4）",
+        "已发表学术论文/科研成果/获奖证书复印件（如有）",
+        "本人签名诚信复试承诺书（附件5）"
       ],
-      "materialItems": [],
-      "materialNotice": "原文仅列示 5 份附件名称（博士思想政治考察表、复试登记表、直博生专家推荐书、直博审批表、诚信复试承诺书），未在 HTML 正文展开具体要求。",
+      "materialItems": [
+        {
+          "label": "学生证（完整注册）、身份证原件及复印件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "学生证（完整注册）、身份证原件及复印件"
+        },
+        {
+          "label": "外语水平证明扫描件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "外语水平证明扫描件"
+        },
+        {
+          "label": "思想政治考察表（附件1，盖党委章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "思想政治考察表（附件1，盖党委章）"
+        },
+        {
+          "label": "推免研究生复试登记表（附件2）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "推免研究生复试登记表（附件2）"
+        },
+        {
+          "label": "成绩单及排名证明扫描件（盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "成绩单及排名证明扫描件（盖章）"
+        },
+        {
+          "label": "报考直博生专家推荐书（附件3，2份）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "报考直博生专家推荐书（附件3，2份）"
+        },
+        {
+          "label": "直博生审批表（附件4）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "直博生审批表（附件4）"
+        },
+        {
+          "label": "学术论文/科研成果/获奖证书复印件",
+          "requirement": "optional",
+          "condition": "有则提供",
+          "originalText": "学术论文/科研成果/获奖证书复印件"
+        },
+        {
+          "label": "诚信复试承诺书（附件5，本人签字）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "诚信复试承诺书（附件5，本人签字）"
+        }
+      ],
+      "materialNotice": "上述9项为PDF原文要求（该补充公告仅面向直博生）；材料提交后不予退返。",
       "officialUrl": "https://see.cumt.edu.cn/",
       "announcementUrl": "https://see.cumt.edu.cn/info/1031/4525.htm",
       "announcementTitle": "电气工程学院2027年接收推荐免试攻读研究生（含直博生）补充公告",
@@ -4215,8 +4307,8 @@
       "portalUrl": null,
       "verifiedAt": "2026-12-30",
       "sourceStatus": "verified",
-      "contentVerification": "link_readable",
-      "sourceNote": "2026-12-30 链接核验：页面 HTTP 200 可达，正文为表格附件型补充公告；未读取 Word/PDF 附件内部文字，故保持 link_readable；咨询 0516-83599901。"
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 Batch 22A PyMuPDF 核验内嵌 PDF（3页）：https://see.cumt.edu.cn/__local/E/88/65/9DA7E48CF0A76B897E034BC35B7_9387F82A_21382.pdf（落款 2026-09-29）。注意本公告招生类型为直博生，须提前联系导师。咨询 0516-83599938 / kddqgcyjs@163.com。"
     },
     {
       "id": "prog-058-2027-ic",
@@ -4850,7 +4942,11 @@
         "双一流"
       ],
       "majors": [
-        "未明确（正文全文内嵌于 PDF 附件）"
+        "045117 科学与技术教育（6人）",
+        "070200 物理学（30人，另直博2人）",
+        "080300 光学工程（20人）",
+        "085408 光电信息工程（6人）",
+        "085409 生物医学工程（6人）"
       ],
       "admissionYear": "2027",
       "activityYear": "2026",
@@ -4858,26 +4954,61 @@
       "timezone": "Asia/Shanghai",
       "applyStartDate": null,
       "applyStartTime": null,
-      "applyWindowText": "未明确（详情见官网公告页 PDF 附件）",
+      "applyWindowText": "公告 2026-09-16 发布；通过华南师大预报名系统与研招网推免系统报名（复试时间以学院通知为准）",
       "applyEndDate": null,
       "applyEndTime": null,
       "englishRequirement": "未明确",
       "rankingRequirement": "未明确",
-      "assessmentMode": "未明确",
+      "assessmentMode": "网络远程复试（具体时间以学院电话及通知为准）",
       "materials": [
-        "详情请下载公告页 PDF 附件核对"
+        "有效居民身份证与学生证复印件（查验原件）",
+        "历年在校学习成绩单原件（加盖教务处公章）",
+        "英语四六级成绩单/获奖证书/论文等复印件（验原件）",
+        "近3个月内二甲及以上医院体检表（按学校模板）",
+        "直博生须提交 2 名教授（或相当职称）书面推荐意见"
       ],
-      "materialItems": [],
-      "materialNotice": "原文网页仅包含标题与 PDF 附件下载链接，尚未解析 PDF 内部细则，保持 link_readable。",
+      "materialItems": [
+        {
+          "label": "居民身份证与学生证复印件（验原件）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "居民身份证与学生证复印件（验原件）"
+        },
+        {
+          "label": "历年学习成绩单原件（教务处盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "历年学习成绩单原件（教务处盖章）"
+        },
+        {
+          "label": "英语四六级/获奖/论文等复印件（验原件）",
+          "requirement": "optional",
+          "condition": "其他支撑材料，如有则提供",
+          "originalText": "英语四六级/获奖/论文等复印件（验原件）"
+        },
+        {
+          "label": "近3个月内二甲及以上医院体检表",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "近3个月内二甲及以上医院体检表"
+        },
+        {
+          "label": "专家书面推荐意见（2名教授，仅直博生）",
+          "requirement": "conditional",
+          "condition": "仅申请直博生需要",
+          "originalText": "专家书面推荐意见（2名教授，仅直博生）"
+        }
+      ],
+      "materialNotice": "PDF写明未提交体检表或体检不合格者不予接收；最终招生专业与人数以研招网推免服务系统为准。",
       "officialUrl": "https://ose.scnu.edu.cn/",
       "announcementUrl": "https://ose.scnu.edu.cn/a/20260916/381.html",
       "announcementTitle": "华南师范大学光电科学与工程学院2027年接收推荐免试攻读研究生（含直博生）公告",
       "publishedAt": "2026-09-16",
-      "portalUrl": null,
+      "portalUrl": "https://yanzhao.scnu.edu.cn/MasterTm/Signin.aspx",
       "verifiedAt": "2026-12-30",
       "sourceStatus": "verified",
-      "contentVerification": "link_readable",
-      "sourceNote": "2026-12-30 链接核验：页面 HTTP 200 可达，正文在附件 PDF 中，保持 link_readable；咨询 020yz01@scnu.edu.cn。"
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 Batch 22A PyMuPDF 核验附件 PDF（5页）：https://statics.scnu.edu.cn/pics/ose/2026/0916/1789555061410656.pdf（落款 2026-09-16）。预报名系统 https://yanzhao.scnu.edu.cn/MasterTm/Signin.aspx。咨询 020-39310311（周老师、梁老师）。"
     },
     {
       "id": "prog-087-2027-maths",
@@ -5280,7 +5411,7 @@
       "verifiedAt": "2026-12-30",
       "sourceStatus": "verified",
       "contentVerification": "link_readable",
-      "sourceNote": "2026-12-30 链接核验：页面 HTTP 200 可达，正文位于附件 PDF，保持 link_readable。"
+      "sourceNote": "2026-12-30 Batch 22A 复核：HTTP 200，标题匹配西南交大电气工程学院2027接收推免实施细则（2026-09-15）；附件下载接口受图形验证码保护（返回「请输入验证码下载附件」），按合规原则不绕过验证，保持 link_readable。"
     },
     {
       "id": "prog-104-2027-jzgc",
@@ -5833,25 +5964,32 @@
         "双一流"
       ],
       "majors": [
-        "工程硕博士培养改革专项（详情见原页附件）"
+        "085400 电子信息（人工智能），工程硕博培养改革专项直博计划 2 人"
       ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
       "timezone": "Asia/Shanghai",
-      "applyStartDate": null,
-      "applyStartTime": null,
-      "applyWindowText": "未明确（正文信息内嵌于 PDF/附件，详见官方公告页）",
-      "applyEndDate": null,
-      "applyEndTime": null,
+      "applyStartDate": "2026-09-21",
+      "applyStartTime": "18:00",
+      "applyWindowText": "2026-09-21 18:00 至 2026-09-23 09:00（须同时研招网报名+发送邮件）",
+      "applyEndDate": "2026-09-23",
+      "applyEndTime": "09:00",
       "englishRequirement": "未明确",
-      "rankingRequirement": "未明确",
-      "assessmentMode": "未明确",
+      "rankingRequirement": "专业排名原则上不低于前 30%（已接受其他高校录取者不予考虑）",
+      "assessmentMode": "遴选复试名单后邮件或电话通知",
       "materials": [
-        "请前往官方公告页查看 PDF/图片正文"
+        "一页个人简历 PDF（含个人信息、学历、成绩、科研获奖，命名「姓名+身份证号后四位」，发 chiweizhang@fudan.edu.cn）"
       ],
-      "materialItems": [],
-      "materialNotice": "原文网页主体为附件/PDF，尚未提取附件全文，保持 link_readable。",
+      "materialItems": [
+        {
+          "label": "一页个人简历 PDF（邮件发送至 chiweizhang@fudan.edu.cn）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "一页个人简历 PDF（邮件发送至 chiweizhang@fudan.edu.cn）"
+        }
+      ],
+      "materialNotice": "必须同时在研招网推免服务系统（选择工程硕博改革专项）报名并发送一页 PDF 简历邮件，二者缺一不可。",
       "officialUrl": "https://ciram.fudan.edu.cn/",
       "announcementUrl": "https://ciram.fudan.edu.cn/16/53/c48843a792147/page.htm",
       "announcementTitle": "智能机器人与先进制造创新学院2027年工程硕博士培养改革专项接收推免研究生第二轮报名通知",
@@ -5859,8 +5997,8 @@
       "portalUrl": null,
       "verifiedAt": "2026-12-30",
       "sourceStatus": "verified",
-      "contentVerification": "link_readable",
-      "sourceNote": "2026-12-30 链接核验：页面 HTTP 200 可达，正文为附件/PDF 形式，保持 link_readable；ciram_dzb@fudan.edu.cn。"
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 Batch 22A PyMuPDF 核验内嵌 PDF（2页）：https://ciram.fudan.edu.cn/_upload/article/files/a7/33/de51e29140a58f2a0c5237630c09/5c479d49-ca38-4e38-8f3c-1ba2fdaa8b16.pdf（落款 2026-09-21）。"
     },
     {
       "id": "prog-042-2027-math",
@@ -5878,7 +6016,8 @@
         "双一流"
       ],
       "majors": [
-        "数学相关学科（详情见原页 PDF 附件）"
+        "数学（含直博）",
+        "应用统计"
       ],
       "admissionYear": "2027",
       "activityYear": "2026",
@@ -5886,17 +6025,42 @@
       "timezone": "Asia/Shanghai",
       "applyStartDate": null,
       "applyStartTime": null,
-      "applyWindowText": "未明确（详情见官网公告页 PDF 附件）",
+      "applyWindowText": "预报名初审基准 2026-09-08 12:00；复试 09-15 资格审查与笔试，09-16 数学面试，09-17 应统面试",
       "applyEndDate": null,
       "applyEndTime": null,
       "englishRequirement": "未明确",
       "rankingRequirement": "未明确",
-      "assessmentMode": "未明确",
+      "assessmentMode": "线下复试（四平路校区，满分350分）：笔试（数学：高代+数分；应统：高代/数分+概率论/统计）+ 面试（外语口语听力、专业综合能力）",
       "materials": [
-        "详情请查看官方公告页 PDF 附件"
+        "学生证、身份证、获奖证书、推免资格证明、成绩单及其他申请材料原件（现场核验，提交不退）"
       ],
-      "materialItems": [],
-      "materialNotice": "原文网页正文内嵌 PDF 附件，尚未提取 PDF 内部细则，保持 link_readable。",
+      "materialItems": [
+        {
+          "label": "学生证与身份证原件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "学生证与身份证原件"
+        },
+        {
+          "label": "推免资格证明原件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "推免资格证明原件"
+        },
+        {
+          "label": "本科成绩单原件",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "本科成绩单原件"
+        },
+        {
+          "label": "获奖证书及其他申请材料原件",
+          "requirement": "optional",
+          "condition": "如有则提供",
+          "originalText": "获奖证书及其他申请材料原件"
+        }
+      ],
+      "materialNotice": "上述为复试通知资格审查须现场核验原件；错过预报名者可在教育部推免系统开放后报名，由学院视情况组织复试。",
       "officialUrl": "https://math.tongji.edu.cn/",
       "announcementUrl": "https://math.tongji.edu.cn/info/1037/13384.htm",
       "announcementTitle": "同济大学数学科学学院2027年接收推荐免试研究生（含直接攻博）复试通知",
@@ -5904,8 +6068,8 @@
       "portalUrl": null,
       "verifiedAt": "2026-12-30",
       "sourceStatus": "verified",
-      "contentVerification": "link_readable",
-      "sourceNote": "2026-12-30 链接核验：页面 HTTP 200 可达，正文位于附件/PDF 中，保持 link_readable；咨询 021-65981384。"
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 Batch 22A PyMuPDF 核验内嵌 PDF（3页）：https://math.tongji.edu.cn/__local/2/F4/5D/6DD85C8B76455F3F9D08BB7CEA3_94A36831_30243.pdf（落款 2026-09-11）。9月11日16:00前确认复试并参会。咨询 021-65983245；纪委 ytyang@tongji.edu.cn。"
     },
     {
       "id": "prog-042-2027-celiang",
@@ -5931,17 +6095,17 @@
       "timezone": "Asia/Shanghai",
       "applyStartDate": null,
       "applyStartTime": null,
-      "applyWindowText": "未明确（详情见官网公告页 PDF 附件）",
-      "applyEndDate": null,
-      "applyEndTime": null,
+      "applyWindowText": "预推免（直接攻博第一批）报名截止时间调整至 2026-08-20 12:00",
+      "applyEndDate": "2026-08-20",
+      "applyEndTime": "12:00",
       "englishRequirement": "未明确",
       "rankingRequirement": "未明确",
-      "assessmentMode": "未明确",
+      "assessmentMode": "未明确（学术讲座与预推免考核安排在报名结束后另行通知）",
       "materials": [
         "详情请查看官方公告页 PDF 附件"
       ],
       "materialItems": [],
-      "materialNotice": "原文网页正文内嵌 PDF 附件，尚未提取 PDF 内部细则，保持 link_readable。",
+      "materialNotice": "该文件为一页截止时间调整补充通知，具体申请材料请查阅第一批预推免主通知及同济研招系统。",
       "officialUrl": "https://celiang.tongji.edu.cn/",
       "announcementUrl": "https://celiang.tongji.edu.cn/info/1205/4791.htm",
       "announcementTitle": "2027年同济大学测绘与地理信息学院接收推荐免试研究生（直接攻博）预推免报名（第一批）补充通知",
@@ -5949,8 +6113,8 @@
       "portalUrl": null,
       "verifiedAt": "2026-12-30",
       "sourceStatus": "verified",
-      "contentVerification": "link_readable",
-      "sourceNote": "2026-12-30 链接核验：页面 HTTP 200 可达，正文位于 PDF/附件，保持 link_readable；咨询 021-65981085 / cehui@tongji.edu.cn。"
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 Batch 22A PyMuPDF 核验内嵌 PDF（1页）：https://celiang.tongji.edu.cn/__local/F/33/8A/34934442406B95ECA68A818B757_681112F0_A06F.pdf（落款 2026-07-06），全文确认截止时间调整为 2026-08-20 12:00。"
     },
     {
       "id": "prog-042-2027-iaie",
@@ -6097,34 +6261,62 @@
         "双一流"
       ],
       "majors": [
-        "智能科学与技术等相关方向（苏州校区，详见原页附件）"
+        "智能科学与技术等相关方向（苏州校区；计算机/智能/AI/软工/电子/自动化/统计/数学/数据科学不算跨专业）"
       ],
       "admissionYear": "2027",
       "activityYear": "2026",
       "cohort": "2027届",
       "timezone": "Asia/Shanghai",
-      "applyStartDate": null,
+      "applyStartDate": "2026-08-03",
       "applyStartTime": null,
-      "applyWindowText": "未明确（网页仅附 4 份 Word/PDF 附件，详见原文页）",
-      "applyEndDate": null,
+      "applyWindowText": "南大推免系统预报名 2026-08-03 至 2026-08-14；9月21日9:00教育部系统填报；9月24日8:00发待录取（1小时确认）",
+      "applyEndDate": "2026-08-14",
       "applyEndTime": null,
-      "englishRequirement": "未明确",
-      "rankingRequirement": "未明确",
-      "assessmentMode": "未明确",
+      "englishRequirement": "未统一划线（直博生须达博士申请考核细则外语要求）",
+      "rankingRequirement": "取得推免资格；直博要求前三学年总学分成绩名列专业前茅",
+      "assessmentMode": "原则上线下复试；跨专业须加试120分钟笔试（AI、机器学习、数据结构与算法、离散数学，满分100/60及格）",
       "materials": [
-        "网页仅列出 4 份下载附件（申请材料清单/诚信承诺书/专家推荐信/复试名单）"
+        "南大推免系统申请表（教务部门审核盖章）",
+        "附件1规定申请材料清单（复试报到时提交）",
+        "个人签名诚信承诺书（附件2）",
+        "直博须提交 2 位及以上教授（或相当职称）专家推荐信（附件3）"
       ],
-      "materialItems": [],
-      "materialNotice": "原文网页未展开 HTML 正文，仅提供 4 份附件下载，保持 link_readable。",
+      "materialItems": [
+        {
+          "label": "南大推免系统申请表（教务部门审核盖章）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "南大推免系统申请表（教务部门审核盖章）"
+        },
+        {
+          "label": "附件1规定申请材料清单",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "附件1-南京大学2027年接收推荐免试研究生申请材料清单.docx"
+        },
+        {
+          "label": "个人签名诚信承诺书（附件2）",
+          "requirement": "required",
+          "condition": null,
+          "originalText": "个人签名诚信承诺书（附件2）"
+        },
+        {
+          "label": "专家推荐信（2封及以上，仅直博生）",
+          "requirement": "conditional",
+          "condition": "仅申请直博生需要",
+          "originalText": "专家推荐信（2封及以上，仅直博生）"
+        }
+      ],
+      "materialNotice": "上述依据PDF原文核验；附件1明细请回原页下载核对。",
       "officialUrl": "https://is.nju.edu.cn/main.htm",
       "announcementUrl": "https://is.nju.edu.cn/dd/f7/c57656a843255/page.htm",
       "announcementTitle": "南京大学智能科学与技术学院2027年接收推荐免试研究生工作实施细则",
       "publishedAt": "2026-09-08",
-      "portalUrl": null,
+      "portalUrl": "https://gs.nju.edu.cn/geapp/sys/yjsbmxsd/entrance.do",
       "verifiedAt": "2026-12-30",
       "sourceStatus": "verified",
-      "contentVerification": "link_readable",
-      "sourceNote": "2026-12-30 链接核验：页面 HTTP 200 可达，正文在 Word/PDF 附件内，保持 link_readable；苏州校区咨询 0512-68768090。"
+      "contentVerification": "verified_content",
+      "sourceNote": "2026-12-30 Batch 22A PyMuPDF 核验内嵌 PDF（4页）：https://is.nju.edu.cn/_upload/article/files/2d/0d/29bac5664b849947ce6707f22f78/12ad8be8-7e77-4aa1-98bb-4420814e74d4.pdf（落款 2026-09-08）。咨询李老师 0512-68768090 / is.grad@nju.edu.cn。"
     },
     {
       "id": "prog-090-2027-physics",
