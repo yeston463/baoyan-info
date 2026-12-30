@@ -15,6 +15,10 @@ import {
 } from "@/lib/admin-tx";
 import type { CuratedProgram } from "@/lib/curated-programs";
 import { getNeonSql, isNeonConfigured } from "@/lib/neon";
+import {
+  invalidateProgramCachesAfterCommit,
+  prepareAnnouncementSyncPayload,
+} from "@/lib/program-tx";
 import { bumpCacheGeneration } from "@/lib/redis";
 
 export const runtime = "nodejs";
@@ -105,7 +109,10 @@ export async function POST(
       Array.isArray(r.pub_links) ? (r.pub_links as LinkedAnnouncementInput[]) : [],
       draftLinks,
     );
+    const linkSync = prepareAnnouncementSyncPayload(draftLinks);
 
+    // 单条原子 PostgreSQL CTE 事务：项目状态、版本快照、draft/published 指针、
+    // program_announcement 不相交 DELETE+UPSERT 与 audit_log 全部同事务提交或全回滚。
     const txRows = (await sql`
       WITH updated AS (
         UPDATE curated_program
@@ -121,7 +128,7 @@ export async function POST(
             unpublished_at = NULL,
             updated_at = NOW()
         WHERE id = ${id} AND row_version = ${expectedRowVersion}
-        RETURNING id, status, row_version, published_version_id, published_revision
+        RETURNING id, status, row_version, draft_version_id, published_version_id, published_revision
       ),
       ins_ver AS (
         INSERT INTO curated_program_version
@@ -136,6 +143,39 @@ export async function POST(
         FROM updated u
         RETURNING id
       ),
+      del_links AS (
+        DELETE FROM program_announcement
+        WHERE program_id = ${id}
+          AND scope = 'published'
+          AND NOT (article_url = ANY(${linkSync.urls}::text[]))
+          AND EXISTS (SELECT 1 FROM updated)
+        RETURNING id
+      ),
+      ins_links AS (
+        INSERT INTO program_announcement
+          (id, program_id, feed_update_id, article_url, article_title, published_date,
+           relation_kind, scope, created_by, created_at)
+        SELECT
+          l.id, u.id, l.feed_update_id, l.article_url, l.article_title, l.published_date,
+          l.relation_kind, 'published', ${auth.principal.id}, NOW()
+        FROM updated u
+        CROSS JOIN jsonb_to_recordset(${linkSync.rowsJson}::jsonb) AS l(
+          id text,
+          feed_update_id text,
+          article_url text,
+          article_title text,
+          published_date text,
+          relation_kind text
+        )
+        ON CONFLICT (program_id, article_url, scope) DO UPDATE SET
+          feed_update_id = EXCLUDED.feed_update_id,
+          article_title = EXCLUDED.article_title,
+          published_date = EXCLUDED.published_date,
+          relation_kind = EXCLUDED.relation_kind,
+          created_by = EXCLUDED.created_by,
+          created_at = NOW()
+        RETURNING id
+      ),
       audit AS (
         INSERT INTO audit_log
           (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
@@ -143,48 +183,41 @@ export async function POST(
           ${auditId}, ${auth.principal.role}, ${auth.principal.id}, 'curated_program.publish',
           'curated_program', u.id,
           ${JSON.stringify({ status: r.status, rowVersion: expectedRowVersion })}::json,
-          ${JSON.stringify(sanitizeAuditPayload({ status: "published", versionId: newVerId, versionNumber: nextNum }))}::json,
+          ${JSON.stringify(sanitizeAuditPayload({ status: "published", versionId: newVerId, versionNumber: nextNum, publishedLinkCount: linkSync.rows.length }))}::json,
           ${reason}, NOW()
         FROM updated u
         RETURNING id
       )
-      SELECT * FROM updated
+      SELECT u.*,
+             (SELECT COUNT(*)::int FROM ins_links) AS synced_link_count
+      FROM updated u
     `) as Array<Record<string, unknown>>;
 
     if (txRows.length === 0) {
-      return versionConflictResponse(null, "并发发布冲突。");
+      const latestRows = (await sql`
+        SELECT id, status, row_version, draft_version_id, published_version_id
+        FROM curated_program WHERE id = ${id} LIMIT 1
+      `) as Array<Record<string, unknown>>;
+      return versionConflictResponse(latestRows[0] ?? null, "并发发布冲突，未产生任何半写。");
     }
 
-    await sql`DELETE FROM program_announcement WHERE program_id = ${id} AND scope = 'published'`;
-    const seen = new Set<string>();
-    for (const ln of draftLinks) {
-      const url = ln.articleUrl?.trim();
-      if (!url || seen.has(url)) continue;
-      seen.add(url);
-      await sql`
-        INSERT INTO program_announcement
-          (id, program_id, feed_update_id, article_url, article_title, published_date,
-           relation_kind, scope, created_by, created_at)
-        VALUES
-          (${crypto.randomBytes(16).toString("hex")}, ${id}, ${ln.feedUpdateId ?? null},
-           ${url}, ${ln.articleTitle ?? null}, ${ln.publishedDate ?? null},
-           ${ln.relationKind || "primary"}, 'published', ${auth.principal.id}, NOW())
-        ON CONFLICT (program_id, article_url, scope) DO NOTHING
-      `;
-    }
-
-    const cacheCleared = await bumpCacheGeneration("programs");
-    revalidatePath("/programs");
-    revalidatePath(`/programs/${id}`);
-    revalidatePath("/sitemap.xml");
+    const cacheRes = await invalidateProgramCachesAfterCommit(
+      () => bumpCacheGeneration("programs"),
+      () => {
+        revalidatePath("/programs");
+        revalidatePath(`/programs/${id}`);
+        revalidatePath("/sitemap.xml");
+      },
+    );
 
     return NextResponse.json({
+      committed: true,
       data: txRows[0],
       versionId: newVerId,
       versionNumber: nextNum,
       warnings: issues.filter((i) => i.severity === "warning"),
       auditId,
-      cacheCleared,
+      ...cacheRes,
     });
   } catch (err) {
     if (isDbSchemaMissingError(err)) {

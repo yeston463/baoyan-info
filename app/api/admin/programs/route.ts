@@ -10,6 +10,7 @@ import { isDbSchemaMissingError } from "@/lib/admin-tx";
 import { loadCuratedPrograms, type CuratedProgram } from "@/lib/curated-programs";
 import { matchesParsedDirectoryQuery, parseDirectoryQuery } from "@/lib/directory-search";
 import { getNeonSql, isNeonConfigured } from "@/lib/neon";
+import { prepareAnnouncementSyncPayload } from "@/lib/program-tx";
 import { loadSearchableSchools } from "@/lib/school-search-server";
 
 export const runtime = "nodejs";
@@ -252,11 +253,12 @@ export async function POST(request: NextRequest) {
 
     const payloadJson = JSON.stringify({ ...prog, id });
     const linksJson = JSON.stringify(links);
+    const linkSync = prepareAnnouncementSyncPayload(links);
     const auditAfter = JSON.stringify(
       sanitizeAuditPayload({ id, status: "draft", versionNumber: 1 }),
     );
 
-    await sql`
+    const created = (await sql`
       WITH inserted_prog AS (
         INSERT INTO curated_program
           (id, institution_id, college_unit_id, parent_program_id, status,
@@ -265,6 +267,7 @@ export async function POST(request: NextRequest) {
         VALUES
           (${id}, ${prog.institutionId}, ${prog.collegeUnitId ?? null}, ${prog.schoolReferenceId ?? null},
            'draft', ${verId}, NULL, 1, 0, true, 1, ${auth.principal.id}, NOW(), NOW())
+        ON CONFLICT (id) DO NOTHING
         RETURNING id
       ),
       inserted_ver AS (
@@ -277,6 +280,21 @@ export async function POST(request: NextRequest) {
         FROM inserted_prog p
         RETURNING id
       ),
+      inserted_links AS (
+        INSERT INTO program_announcement
+          (id, program_id, feed_update_id, article_url, article_title, published_date,
+           relation_kind, scope, created_by, created_at)
+        SELECT
+          l.id, p.id, l.feed_update_id, l.article_url, l.article_title, l.published_date,
+          l.relation_kind, 'draft', ${auth.principal.id}, NOW()
+        FROM inserted_prog p
+        CROSS JOIN jsonb_to_recordset(${linkSync.rowsJson}::jsonb) AS l(
+          id text, feed_update_id text, article_url text, article_title text,
+          published_date text, relation_kind text
+        )
+        ON CONFLICT (program_id, article_url, scope) DO NOTHING
+        RETURNING id
+      ),
       audit AS (
         INSERT INTO audit_log
           (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
@@ -287,25 +305,17 @@ export async function POST(request: NextRequest) {
         RETURNING id
       )
       SELECT id FROM inserted_prog
-    `;
+    `) as Array<Record<string, unknown>>;
 
-    for (const ln of links) {
-      if (!ln.articleUrl?.trim()) continue;
-      const lnId = crypto.randomBytes(16).toString("hex");
-      await sql`
-        INSERT INTO program_announcement
-          (id, program_id, feed_update_id, article_url, article_title, published_date,
-           relation_kind, scope, created_by, created_at)
-        VALUES
-          (${lnId}, ${id}, ${ln.feedUpdateId ?? null}, ${ln.articleUrl.trim()},
-           ${ln.articleTitle ?? null}, ${ln.publishedDate ?? null},
-           ${ln.relationKind || "primary"}, 'draft', ${auth.principal.id}, NOW())
-        ON CONFLICT (program_id, article_url, scope) DO NOTHING
-      `;
+    if (created.length === 0) {
+      return NextResponse.json(
+        { error: "DUPLICATE_ID", message: `项目 ID ${id} 已存在，请更换唯一 ID。` },
+        { status: 409 },
+      );
     }
 
     return NextResponse.json(
-      { id, status: "draft", versionId: verId, rowVersion: 1, warnings: issues, auditId },
+      { committed: true, id, status: "draft", versionId: verId, rowVersion: 1, warnings: issues, auditId },
       { status: 201 },
     );
   } catch (err) {

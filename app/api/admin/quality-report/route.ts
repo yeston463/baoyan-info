@@ -242,19 +242,41 @@ export async function POST(request: NextRequest) {
       { status: 503 },
     );
   }
-  for (const it of merged) {
-    await sql`
+  const batchPayload = merged.map((it) => ({
+    id: crypto.randomBytes(16).toString("hex"),
+    dedupe_key: it.dedupeKey,
+    entity_type: it.entityType,
+    entity_id: it.entityId,
+    rule_code: it.ruleCode,
+    severity: it.severity,
+    title: it.title.slice(0, 320),
+    evidence: it.evidence,
+    suggestion: it.suggestion,
+    assignee: it.assignee,
+    status: it.status,
+    resolution_reason: it.resolutionReason ?? null,
+    reopened_count: it.reopenedCount,
+    detected_at: it.detectedAt,
+    last_seen_at: it.lastSeenAt,
+    resolved_at: it.resolvedAt ?? null,
+  }));
+  const auditId = newAuditId();
+  await sql`
+    WITH upserted AS (
       INSERT INTO data_quality_issue
         (id, dedupe_key, entity_type, entity_id, rule_code, severity, title,
          evidence, suggestion, assignee, status, resolution_reason, reopened_count,
          row_version, detected_at, last_seen_at, resolved_at)
-      VALUES
-        (${crypto.randomBytes(16).toString("hex")}, ${it.dedupeKey}, ${it.entityType},
-         ${it.entityId}, ${it.ruleCode}, ${it.severity}, ${it.title.slice(0, 320)},
-         ${it.evidence}, ${it.suggestion}, ${it.assignee}, ${it.status},
-         ${it.resolutionReason ?? null}, ${it.reopenedCount}, 1,
-         ${it.detectedAt}::timestamptz, ${it.lastSeenAt}::timestamptz,
-         ${it.resolvedAt ? `${it.resolvedAt}` : null}::timestamptz)
+      SELECT
+        x.id, x.dedupe_key, x.entity_type, x.entity_id, x.rule_code, x.severity, x.title,
+        x.evidence, x.suggestion, x.assignee, x.status, x.resolution_reason, x.reopened_count,
+        1, x.detected_at::timestamptz, x.last_seen_at::timestamptz, x.resolved_at::timestamptz
+      FROM jsonb_to_recordset(${JSON.stringify(batchPayload)}::jsonb) AS x(
+        id text, dedupe_key text, entity_type text, entity_id text, rule_code text,
+        severity text, title text, evidence text, suggestion text, assignee text,
+        status text, resolution_reason text, reopened_count int,
+        detected_at text, last_seen_at text, resolved_at text
+      )
       ON CONFLICT (dedupe_key) DO UPDATE SET
         evidence = EXCLUDED.evidence,
         suggestion = EXCLUDED.suggestion,
@@ -264,8 +286,20 @@ export async function POST(request: NextRequest) {
         last_seen_at = EXCLUDED.last_seen_at,
         resolved_at = EXCLUDED.resolved_at,
         row_version = data_quality_issue.row_version + 1
-    `;
-  }
+      RETURNING id
+    ),
+    audit AS (
+      INSERT INTO audit_log
+        (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
+      VALUES
+        (${auditId}, ${auth.principal.role}, ${auth.principal.id}, 'quality_issue.reconcile',
+         'data_quality_issue', 'batch', NULL,
+         ${JSON.stringify({ total: merged.length, createdCount, resolvedCount, reopenedCount })}::json,
+         '后台幂等巡检对账', NOW())
+      RETURNING id
+    )
+    SELECT COUNT(*)::int AS affected FROM upserted
+  `;
   return NextResponse.json({
     checkedAt: nowIso,
     total: merged.length,

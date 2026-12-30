@@ -10,13 +10,19 @@ import {
   versionConflictResponse,
 } from "@/lib/admin-tx";
 import { getNeonSql, isNeonConfigured } from "@/lib/neon";
+import {
+  invalidateProgramCachesAfterCommit,
+  prepareAnnouncementSyncPayload,
+} from "@/lib/program-tx";
 import { bumpCacheGeneration } from "@/lib/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * 恢复历史版本：始终追加生成全新的 version_number，绝不改写旧版本。
+ * 恢复历史版本（单条原子 CTE 事务）：
+ * - 强制追加生成全新的 version_number，绝不改写旧版本。
+ * - 项目更新、版本插入、draft/(可选)published 关联同步、audit_log 全部同事务完成。
  */
 export async function POST(
   request: NextRequest,
@@ -97,6 +103,9 @@ export async function POST(
     const links = Array.isArray(target.linked_announcements_json)
       ? (target.linked_announcements_json as LinkedAnnouncementInput[])
       : [];
+    const draftSync = prepareAnnouncementSyncPayload(links);
+    const pubSync = prepareAnnouncementSyncPayload(links);
+    const scopes = publishImmediately ? ["draft", "published"] : ["draft"];
 
     const txRows = (await sql`
       WITH updated AS (
@@ -128,6 +137,66 @@ export async function POST(
         FROM updated u
         RETURNING id
       ),
+      del_draft AS (
+        DELETE FROM program_announcement
+        WHERE program_id = ${id}
+          AND scope = 'draft'
+          AND NOT (article_url = ANY(${draftSync.urls}::text[]))
+          AND EXISTS (SELECT 1 FROM updated)
+        RETURNING id
+      ),
+      ins_draft AS (
+        INSERT INTO program_announcement
+          (id, program_id, feed_update_id, article_url, article_title, published_date,
+           relation_kind, scope, created_by, created_at)
+        SELECT
+          l.id, u.id, l.feed_update_id, l.article_url, l.article_title, l.published_date,
+          l.relation_kind, 'draft', ${auth.principal.id}, NOW()
+        FROM updated u
+        CROSS JOIN jsonb_to_recordset(${draftSync.rowsJson}::jsonb) AS l(
+          id text, feed_update_id text, article_url text, article_title text,
+          published_date text, relation_kind text
+        )
+        ON CONFLICT (program_id, article_url, scope) DO UPDATE SET
+          feed_update_id = EXCLUDED.feed_update_id,
+          article_title = EXCLUDED.article_title,
+          published_date = EXCLUDED.published_date,
+          relation_kind = EXCLUDED.relation_kind,
+          created_by = EXCLUDED.created_by,
+          created_at = NOW()
+        RETURNING id
+      ),
+      del_pub AS (
+        DELETE FROM program_announcement
+        WHERE program_id = ${id}
+          AND scope = 'published'
+          AND ${publishImmediately}
+          AND NOT (article_url = ANY(${pubSync.urls}::text[]))
+          AND EXISTS (SELECT 1 FROM updated)
+        RETURNING id
+      ),
+      ins_pub AS (
+        INSERT INTO program_announcement
+          (id, program_id, feed_update_id, article_url, article_title, published_date,
+           relation_kind, scope, created_by, created_at)
+        SELECT
+          l.id, u.id, l.feed_update_id, l.article_url, l.article_title, l.published_date,
+          l.relation_kind, 'published', ${auth.principal.id}, NOW()
+        FROM updated u
+        CROSS JOIN jsonb_to_recordset(${pubSync.rowsJson}::jsonb) AS l(
+          id text, feed_update_id text, article_url text, article_title text,
+          published_date text, relation_kind text
+        )
+        WHERE ${publishImmediately}
+        ON CONFLICT (program_id, article_url, scope) DO UPDATE SET
+          feed_update_id = EXCLUDED.feed_update_id,
+          article_title = EXCLUDED.article_title,
+          published_date = EXCLUDED.published_date,
+          relation_kind = EXCLUDED.relation_kind,
+          created_by = EXCLUDED.created_by,
+          created_at = NOW()
+        RETURNING id
+      ),
       audit AS (
         INSERT INTO audit_log
           (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
@@ -135,7 +204,7 @@ export async function POST(
           ${auditId}, ${auth.principal.role}, ${auth.principal.id}, 'curated_program.restore',
           'curated_program', u.id,
           ${JSON.stringify({ rowVersion: expectedRowVersion, status: p.status })}::json,
-          ${JSON.stringify({ rowVersion: expectedRowVersion + 1, status: nextStatus, newVersionId: newVerId, newVersionNumber: nextNum, restoredFromVersionId: targetVersionId })}::json,
+          ${JSON.stringify({ rowVersion: expectedRowVersion + 1, status: nextStatus, newVersionId: newVerId, newVersionNumber: nextNum, restoredFromVersionId: targetVersionId, scopes })}::json,
           ${reason}, NOW()
         FROM updated u
         RETURNING id
@@ -144,47 +213,32 @@ export async function POST(
     `) as Array<Record<string, unknown>>;
 
     if (txRows.length === 0) {
-      return versionConflictResponse(null, "并发恢复冲突。");
+      const latestRows = (await sql`
+        SELECT id, status, row_version, draft_version_id, published_version_id
+        FROM curated_program WHERE id = ${id} LIMIT 1
+      `) as Array<Record<string, unknown>>;
+      return versionConflictResponse(latestRows[0] ?? null, "并发恢复冲突，未产生任何半写。");
     }
 
-    const scopes: Array<"draft" | "published"> = publishImmediately
-      ? ["draft", "published"]
-      : ["draft"];
-    for (const sc of scopes) {
-      await sql`DELETE FROM program_announcement WHERE program_id = ${id} AND scope = ${sc}`;
-      const seen = new Set<string>();
-      for (const ln of links) {
-        const url = ln.articleUrl?.trim();
-        if (!url || seen.has(url)) continue;
-        seen.add(url);
-        await sql`
-          INSERT INTO program_announcement
-            (id, program_id, feed_update_id, article_url, article_title, published_date,
-             relation_kind, scope, created_by, created_at)
-          VALUES
-            (${crypto.randomBytes(16).toString("hex")}, ${id}, ${ln.feedUpdateId ?? null},
-             ${url}, ${ln.articleTitle ?? null}, ${ln.publishedDate ?? null},
-             ${ln.relationKind || "primary"}, ${sc}, ${auth.principal.id}, NOW())
-          ON CONFLICT (program_id, article_url, scope) DO NOTHING
-        `;
-      }
-    }
-
-    let cacheCleared = true;
-    if (publishImmediately) {
-      cacheCleared = await bumpCacheGeneration("programs");
-      revalidatePath("/programs");
-      revalidatePath(`/programs/${id}`);
-      revalidatePath("/sitemap.xml");
-    }
+    const cacheRes = publishImmediately
+      ? await invalidateProgramCachesAfterCommit(
+          () => bumpCacheGeneration("programs"),
+          () => {
+            revalidatePath("/programs");
+            revalidatePath(`/programs/${id}`);
+            revalidatePath("/sitemap.xml");
+          },
+        )
+      : { cacheCleared: true, cacheWarning: null };
 
     return NextResponse.json({
+      committed: true,
       data: txRows[0],
       newVersionId: newVerId,
       newVersionNumber: nextNum,
       restoredFromVersionNumber: Number(target.version_number),
       auditId,
-      cacheCleared,
+      ...cacheRes,
     });
   } catch (err) {
     if (isDbSchemaMissingError(err)) {

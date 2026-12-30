@@ -9,6 +9,7 @@ import {
   versionConflictResponse,
 } from "@/lib/admin-tx";
 import { getNeonSql, isNeonConfigured } from "@/lib/neon";
+import { invalidateProgramCachesAfterCommit } from "@/lib/program-tx";
 import { bumpCacheGeneration } from "@/lib/redis";
 
 export const runtime = "nodejs";
@@ -120,17 +121,22 @@ export async function POST(
       return versionConflictResponse(null, "并发下架冲突。");
     }
 
-    const cacheCleared = await bumpCacheGeneration("programs");
-    revalidatePath("/programs");
-    revalidatePath(`/programs/${id}`);
-    revalidatePath("/sitemap.xml");
+    const cacheRes = await invalidateProgramCachesAfterCommit(
+      () => bumpCacheGeneration("programs"),
+      () => {
+        revalidatePath("/programs");
+        revalidatePath(`/programs/${id}`);
+        revalidatePath("/sitemap.xml");
+      },
+    );
 
     return NextResponse.json({
+      committed: true,
       data: txRows[0],
       versionId: newVerId,
       versionNumber: nextNum,
       auditId,
-      cacheCleared,
+      ...cacheRes,
     });
   } catch (err) {
     if (isDbSchemaMissingError(err)) {

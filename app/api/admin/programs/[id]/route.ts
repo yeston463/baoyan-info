@@ -14,6 +14,7 @@ import {
 } from "@/lib/admin-tx";
 import type { CuratedProgram } from "@/lib/curated-programs";
 import { getNeonSql, isNeonConfigured } from "@/lib/neon";
+import { prepareAnnouncementSyncPayload } from "@/lib/program-tx";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -120,7 +121,8 @@ export async function GET(
 }
 
 /**
- * 保存项目草稿或送审（editor+）：严格只更新 draft_version_id 与 scope='draft'，绝不改变已发布版本。
+ * 保存项目草稿或送审（单条原子 CTE 事务，editor+）：
+ * 严格只更新 draft_version_id 与 scope='draft'，绝不改变已发布版本。
  */
 export async function PATCH(
   request: NextRequest,
@@ -215,6 +217,7 @@ export async function PATCH(
       payload as unknown as Record<string, unknown>,
     );
     const auditId = newAuditId();
+    const draftSync = prepareAnnouncementSyncPayload(links);
 
     const txRows = (await sql`
       WITH updated AS (
@@ -244,6 +247,35 @@ export async function PATCH(
         FROM updated u
         RETURNING id
       ),
+      del_draft AS (
+        DELETE FROM program_announcement
+        WHERE program_id = ${id}
+          AND scope = 'draft'
+          AND NOT (article_url = ANY(${draftSync.urls}::text[]))
+          AND EXISTS (SELECT 1 FROM updated)
+        RETURNING id
+      ),
+      ins_draft AS (
+        INSERT INTO program_announcement
+          (id, program_id, feed_update_id, article_url, article_title, published_date,
+           relation_kind, scope, created_by, created_at)
+        SELECT
+          l.id, u.id, l.feed_update_id, l.article_url, l.article_title, l.published_date,
+          l.relation_kind, 'draft', ${auth.principal.id}, NOW()
+        FROM updated u
+        CROSS JOIN jsonb_to_recordset(${draftSync.rowsJson}::jsonb) AS l(
+          id text, feed_update_id text, article_url text, article_title text,
+          published_date text, relation_kind text
+        )
+        ON CONFLICT (program_id, article_url, scope) DO UPDATE SET
+          feed_update_id = EXCLUDED.feed_update_id,
+          article_title = EXCLUDED.article_title,
+          published_date = EXCLUDED.published_date,
+          relation_kind = EXCLUDED.relation_kind,
+          created_by = EXCLUDED.created_by,
+          created_at = NOW()
+        RETURNING id
+      ),
       audit AS (
         INSERT INTO audit_log
           (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
@@ -263,26 +295,8 @@ export async function PATCH(
       return versionConflictResponse(null);
     }
 
-    // 仅替换 draft 范围的 M2M 关联，绝对不触碰 scope='published'
-    await sql`DELETE FROM program_announcement WHERE program_id = ${id} AND scope = 'draft'`;
-    const seen = new Set<string>();
-    for (const ln of links) {
-      const url = ln.articleUrl?.trim();
-      if (!url || seen.has(url)) continue;
-      seen.add(url);
-      await sql`
-        INSERT INTO program_announcement
-          (id, program_id, feed_update_id, article_url, article_title, published_date,
-           relation_kind, scope, created_by, created_at)
-        VALUES
-          (${crypto.randomBytes(16).toString("hex")}, ${id}, ${ln.feedUpdateId ?? null},
-           ${url}, ${ln.articleTitle ?? null}, ${ln.publishedDate ?? null},
-           ${ln.relationKind || "primary"}, 'draft', ${auth.principal.id}, NOW())
-        ON CONFLICT (program_id, article_url, scope) DO NOTHING
-      `;
-    }
-
     return NextResponse.json({
+      committed: true,
       data: txRows[0],
       versionId: newVerId,
       versionNumber: nextNum,
