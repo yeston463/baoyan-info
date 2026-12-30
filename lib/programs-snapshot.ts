@@ -220,10 +220,12 @@ export function resolvePublicProgramsSafe(input: {
   knownUnpublishedIds?: string[];
   rawSnapshotText?: string | null;
   requireFreshApprovalOnDbOutage?: boolean;
+  maxSnapshotAgeMs?: number;
+  nowMs?: number;
 }): {
   programs: CuratedProgram[];
   unpublishedIds: string[];
-  source: "db" | "snapshot" | "paused_outage" | "paused_corrupt";
+  source: "db" | "snapshot" | "paused_outage" | "paused_corrupt" | "paused_stale";
   shadowDiff?: ReturnType<typeof compareProgramsShadow>;
 } {
   const blocked = new Set<string>([
@@ -263,6 +265,25 @@ export function resolvePublicProgramsSafe(input: {
       unpublishedIds: Array.from(blocked).sort(),
       source: "paused_corrupt",
     };
+  }
+
+  // 当显式要求校验快照新鲜度（如断库回退窗口）时，过期或缺失时间戳的快照采取保守暂停策略
+  if (
+    input.mode === "db" &&
+    !input.dbAvailable &&
+    typeof input.maxSnapshotAgeMs === "number" &&
+    input.maxSnapshotAgeMs > 0
+  ) {
+    const genRaw = parsed.snapshot.generatedAt;
+    const genMs = typeof genRaw === "string" ? Date.parse(genRaw) : Number.NaN;
+    const now = input.nowMs ?? Date.now();
+    if (!Number.isFinite(genMs) || now - genMs > input.maxSnapshotAgeMs) {
+      return {
+        programs: [],
+        unpublishedIds: Array.from(blocked).sort(),
+        source: "paused_stale",
+      };
+    }
   }
 
   for (const id of parsed.snapshot.unpublishedIds) blocked.add(id);

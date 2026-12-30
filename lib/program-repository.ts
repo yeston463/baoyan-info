@@ -27,7 +27,7 @@ export type ShadowAuditReport = {
 
 export type PublicProgramsResult = {
   mode: ProgramsReadMode;
-  source: "db" | "snapshot" | "paused_outage" | "paused_corrupt";
+  source: "db" | "snapshot" | "paused_outage" | "paused_corrupt" | "paused_stale";
   programs: CuratedProgram[];
   unpublishedIds: string[];
   pilotScope: string;
@@ -290,6 +290,13 @@ export async function getPublicPrograms(options?: {
   const requireFresh =
     options?.requireFreshApprovalOnDbOutage ??
     process.env.PROGRAMS_STRICT_DB === "1";
+  const rawMaxAgeHours = Number.parseFloat(
+    process.env.PROGRAMS_MAX_SNAPSHOT_AGE_HOURS ?? "",
+  );
+  const maxSnapshotAgeMs =
+    Number.isFinite(rawMaxAgeHours) && rawMaxAgeHours > 0
+      ? rawMaxAgeHours * 3600 * 1000
+      : undefined;
 
   const safe = resolvePublicProgramsSafe({
     mode: "db",
@@ -299,6 +306,7 @@ export async function getPublicPrograms(options?: {
     knownUnpublishedIds: Array.from(knownUnpublishedCache),
     rawSnapshotText,
     requireFreshApprovalOnDbOutage: requireFresh,
+    maxSnapshotAgeMs,
   });
 
   const result: PublicProgramsResult = {
