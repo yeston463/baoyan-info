@@ -7318,7 +7318,7 @@ main {
   color: var(--muted);
 }
 
-.admin-ops-shell .admin-ops-menu-btn,
+.admin-ops-shell button.admin-ops-menu-btn,
 .admin-ops-drawer-close,
 .admin-ops-backdrop {
   display: none;
@@ -7852,7 +7852,7 @@ main {
     z-index: 150;
   }
 
-  .admin-ops-shell .admin-ops-menu-btn,
+  .admin-ops-shell button.admin-ops-menu-btn,
   .admin-ops-drawer-close {
     display: inline-flex;
     align-items: center;
