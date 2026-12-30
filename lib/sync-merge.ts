@@ -418,6 +418,7 @@ export const SYNC_BUSINESS_FIELDS = [
   { key: "campusName", label: "校区", kind: "scalar" },
   { key: "unitName", label: "学院/单位", kind: "scalar" },
   { key: "unitType", label: "单位类型", kind: "scalar" },
+  { key: "collegeUnitId", label: "院系目录ID", kind: "scalar" },
   { key: "isTuimianColumn", label: "推免专栏标记", kind: "scalar" },
   { key: "isCustom", label: "自定义记录标记", kind: "scalar" },
   { key: "batchLabel", label: "批次", kind: "scalar" },

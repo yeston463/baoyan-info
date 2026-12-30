@@ -208,7 +208,13 @@ export function ProgramsClient({
       doubleFirstClass: p.tags.includes("双一流"),
       campusName: p.collegeName,
       unitName: p.collegeName,
-      unitType: p.level === "college" ? "college" : "tuimian_column",
+      unitType:
+        p.level === "college"
+          ? p.institutionId === "113"
+            ? "institute"
+            : "college"
+          : "tuimian_column",
+      collegeUnitId: p.collegeUnitId ?? undefined,
       isTuimianColumn: true,
       batchLabel: p.programType || "预推免",
       sourceKey,

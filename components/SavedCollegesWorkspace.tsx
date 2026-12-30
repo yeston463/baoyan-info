@@ -18,6 +18,7 @@ import {
   type SearchableSchool,
 } from "@/lib/directory-search";
 import { toBeijingDateKey } from "@/lib/domain";
+import { buildScopedUpdatesHref, classifyFollowScope } from "@/lib/follow-scope";
 import {
   type FollowTierTag,
   type FollowedCollegeItem,
@@ -881,6 +882,19 @@ export function SavedCollegesWorkspace({
                 · {item.unitName}
               </h3>
             </div>
+            {item.institutionId !== "custom" && (() => {
+              const scopeInfo = classifyFollowScope(item);
+              return (
+                <div className="saved-scope-link-row">
+                  <span className={`tag ${scopeInfo.kind === "school" ? "" : "tag-accent"}`}>
+                    {scopeInfo.label}
+                  </span>
+                  <Link href={buildScopedUpdatesHref(item)} className="subtle-link">
+                    查看{scopeInfo.kind === "institute" ? "院所" : scopeInfo.kind === "college" ? "学院" : "该校"}动态 →
+                  </Link>
+                </div>
+              );
+            })()}
             <a
               href={item.url}
               target="_blank"

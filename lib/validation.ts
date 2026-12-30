@@ -120,6 +120,8 @@ export type FollowedCollegeItem = {
   campusName: string;
   unitName: string;
   unitType: string;
+  /** 院系目录稳定 ID（用于 /updates 学院/科研院所级精准关注，与申请实例 id 独立） */
+  collegeUnitId?: string;
   isTuimianColumn: boolean;
   isCustom?: boolean;
   batchLabel?: string;
@@ -467,6 +469,10 @@ export function sanitizeFollowedList(rawList: unknown): Array<Record<string, unk
       unitName,
       unitType:
         typeof c.unitType === "string" ? c.unitType.trim().slice(0, 40) : "college",
+      collegeUnitId:
+        typeof c.collegeUnitId === "string" && c.collegeUnitId.trim()
+          ? c.collegeUnitId.trim().slice(0, 80)
+          : undefined,
       isTuimianColumn: Boolean(c.isTuimianColumn),
       isCustom: Boolean(c.isCustom),
       batchLabel:

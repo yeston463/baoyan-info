@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { UpdatesFeedClient } from "@/components/UpdatesFeedClient";
 
 export const metadata: Metadata = {
@@ -8,5 +9,15 @@ export const metadata: Metadata = {
 };
 
 export default function UpdatesPage() {
-  return <UpdatesFeedClient />;
+  return (
+    <Suspense
+      fallback={
+        <div className="page-section">
+          <p className="subtle-meta">正在加载官网动态…</p>
+        </div>
+      }
+    >
+      <UpdatesFeedClient />
+    </Suspense>
+  );
 }

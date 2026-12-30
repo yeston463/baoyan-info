@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { buildProgramSourceKey } from "@/lib/application-match";
 import type { CuratedProgram } from "@/lib/curated-programs";
 import { toBeijingDateKey } from "@/lib/domain";
+import { buildScopedUpdatesHref } from "@/lib/follow-scope";
 import { useFollowedColleges } from "@/lib/followed-store";
 import type { ImportMode } from "@/lib/program-import";
 import { resolveProgramMaterials, REQUIREMENT_LEVEL_META } from "@/lib/program-materials";
@@ -71,7 +72,13 @@ export function ProgramDetailClient({
       doubleFirstClass: program.tags.includes("双一流"),
       campusName: program.collegeName,
       unitName: program.collegeName,
-      unitType: program.level === "college" ? "college" : "tuimian_column",
+      unitType:
+        program.level === "college"
+          ? program.institutionId === "113"
+            ? "institute"
+            : "college"
+          : "tuimian_column",
+      collegeUnitId: program.collegeUnitId ?? undefined,
       isTuimianColumn: true,
       batchLabel: program.programType || "预推免",
       sourceKey,
@@ -468,7 +475,21 @@ export function ProgramDetailClient({
           <Link href={`/schools/${program.institutionId}`} className="secondary-button">
             浏览 {program.schoolName} 全部二级学院 →
           </Link>
-          <Link href={`/updates?q=${encodeURIComponent(program.schoolName)}`} className="secondary-button">
+          {program.level === "college" && (
+            <Link
+              href={buildScopedUpdatesHref({
+                id: program.id,
+                institutionId: program.institutionId,
+                unitType: program.institutionId === "113" ? "institute" : "college",
+                unitName: program.collegeName,
+                collegeUnitId: program.collegeUnitId,
+              })}
+              className="secondary-button"
+            >
+              {program.institutionId === "113" ? "查看该研究所动态 →" : "查看该学院动态 →"}
+            </Link>
+          )}
+          <Link href={`/updates?inst=${encodeURIComponent(program.institutionId)}`} className="secondary-button">
             查看该校官网动态 →
           </Link>
         </div>

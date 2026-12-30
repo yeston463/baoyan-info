@@ -552,6 +552,7 @@ export function applyImportSelection(
           campusName: program.collegeName,
           unitName: program.collegeName,
           unitType: program.level === "college" ? "college" : "tuimian_column",
+          collegeUnitId: program.collegeUnitId ?? undefined,
           isTuimianColumn: true,
           url: targetUrl,
           note: "",
@@ -568,6 +569,9 @@ export function applyImportSelection(
       (isSupplement ? existingItem!.batchLabel : program.programType || "预推免"),
     sourceKey: isSupplement ? (existingItem!.sourceKey ?? sourceKey) : isNewBatch || isTemplate ? sourceKey : sourceKey,
     sourceProgramId: program.id,
+    collegeUnitId:
+      program.collegeUnitId ??
+      (isSupplement ? existingItem!.collegeUnitId : undefined),
     sourceProgramTitle: program.announcementTitle || program.title,
     sourceAnnouncementUrl: program.announcementUrl ?? undefined,
     sourceBatchId: plan.selectedBatch?.id ?? (isSupplement ? existingItem!.sourceBatchId : undefined),

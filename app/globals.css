@@ -7130,3 +7130,66 @@ main {
     font-size: 13px;
   }
 }
+
+/* Batch 22D: Precise college/institute follow scope & separate school-level group */
+.updates-drilldown-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  border: 1px solid var(--line-strong);
+  font-size: 12.5px;
+}
+
+.updates-scope-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.updates-scope-note {
+  margin-left: 2px;
+}
+
+.updates-grouped-wrap {
+  display: grid;
+  gap: 16px;
+}
+
+.updates-group-section {
+  display: grid;
+  gap: 8px;
+}
+
+.updates-group-school {
+  padding-top: 12px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.updates-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.updates-group-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.saved-scope-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}

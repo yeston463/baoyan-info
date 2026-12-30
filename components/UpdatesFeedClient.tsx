@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ResolvedAmbiguousMatch } from "@/lib/directory-search";
 import { toBeijingDateKey } from "@/lib/domain";
+import { buildFollowTargetsSummary } from "@/lib/follow-scope";
 import {
   buildAnnouncementSourceKey,
   useFollowedColleges,
@@ -96,6 +97,14 @@ function inferBatchLabelFromTitle(title: string): string {
 
 export function UpdatesFeedClient() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlInst = (searchParams.get("inst") ?? "").trim();
+  const urlUnitId = (searchParams.get("unitId") ?? "").trim();
+  const urlCollege = (searchParams.get("college") ?? "").trim();
+  const urlKind = (searchParams.get("kind") ?? "").trim();
+  const urlScope = (searchParams.get("scope") ?? "").trim();
+  const urlQ = (searchParams.get("q") ?? "").trim();
+
   const {
     items: followedItems,
     addApplication,
@@ -140,13 +149,29 @@ export function UpdatesFeedClient() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
 
-  const [scope, setScope] = useState<PrimaryScope>("all");
+  const [scope, setScope] = useState<PrimaryScope>(() =>
+    urlScope === "followed" || (urlInst && (urlUnitId || urlCollege))
+      ? "followed"
+      : urlScope === "unread"
+        ? "unread"
+        : "all",
+  );
+  const [drillFilter, setDrillFilter] = useState<{
+    inst: string;
+    unitId: string;
+    college: string;
+    kind: string;
+  } | null>(() =>
+    /^\d{3}$/.test(urlInst)
+      ? { inst: urlInst, unitId: urlUnitId, college: urlCollege, kind: urlKind }
+      : null,
+  );
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("all");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [yearFilter, setYearFilter] = useState<string>("all");
   const [sortMode, setSortMode] = useState<UpdateSortMode>("official");
-  const [keyword, setKeyword] = useState("");
-  const [debouncedQ, setDebouncedQ] = useState("");
+  const [keyword, setKeyword] = useState(urlQ);
+  const [debouncedQ, setDebouncedQ] = useState(urlQ);
   const [channelSummary, setChannelSummary] = useState<ChannelSummary | null>(null);
   const [feedbackSchool, setFeedbackSchool] = useState<{
     id: string;
@@ -158,38 +183,33 @@ export function UpdatesFeedClient() {
 
   const todayKey = useMemo(() => toBeijingDateKey(new Date()), []);
 
-  // 区分整校关注 vs 指定二级学院关注（精准匹配目标学院，不把无关学院公告混进来）
-  const { followTargets, followedSchoolIds, followedCollegeCount } = useMemo(() => {
-    const targets = new Set<string>();
-    const schools = new Set<string>();
-    const colleges = new Set<string>();
-    const isSchoolWideUnit = (unitType: string, unitName: string) =>
-      unitType === "graduate_school" ||
-      unitType === "campus_graduate_office" ||
-      unitType === "tuimian_column" ||
-      !unitName.trim() ||
-      /校本部|研究生院|校级|官方公告|研招办|学院待定/.test(unitName);
-
-    for (const item of followedItems) {
-      if (!/^\d{3}$/.test(item.institutionId)) continue;
-      schools.add(item.institutionId);
-      if (isSchoolWideUnit(item.unitType, item.unitName)) {
-        targets.add(`${item.institutionId}:*`);
-      } else {
-        const cleanUnitId = item.id.split("::b-")[0];
-        targets.add(`${item.institutionId}:u:${cleanUnitId}`);
-        targets.add(`${item.institutionId}:n:${item.unitName.trim()}`);
-        colleges.add(`${item.institutionId}:${item.unitName.trim()}`);
-      }
-    }
-    return {
-      followTargets: Array.from(targets).sort(),
-      followedSchoolIds: Array.from(schools).sort(),
-      followedCollegeCount: colleges.size,
-    };
-  }, [followedItems]);
+  // 区分整校关注、二级学院精准关注与科研院所独立关注（不混入同校其他学院公告）
+  const {
+    followTargets,
+    followedSchoolIds,
+    schoolWideCount,
+    collegeCount,
+    instituteCount,
+    preciseCount,
+  } = useMemo(() => buildFollowTargetsSummary(followedItems), [followedItems]);
   const followedSet = useMemo(() => new Set(followedSchoolIds), [followedSchoolIds]);
-  const followTargetsKey = followTargets.join(",");
+
+  const effectiveFollowTargets = useMemo(() => {
+    if (drillFilter) {
+      if (drillFilter.unitId || drillFilter.college) {
+        const list: string[] = [];
+        if (drillFilter.unitId) list.push(`${drillFilter.inst}:u:${drillFilter.unitId}`);
+        if (drillFilter.college) list.push(`${drillFilter.inst}:n:${drillFilter.college}`);
+        return list.sort();
+      }
+      return [`${drillFilter.inst}:*`];
+    }
+    return followTargets;
+  }, [drillFilter, followTargets]);
+  const hasPreciseScopeActive = drillFilter
+    ? Boolean(drillFilter.unitId || drillFilter.college)
+    : preciseCount > 0;
+  const followTargetsKey = effectiveFollowTargets.join(",");
 
   useEffect(() => {
     const t = window.setTimeout(() => setDebouncedQ(keyword.trim()), 220);
@@ -198,7 +218,7 @@ export function UpdatesFeedClient() {
 
   const fetchPage = useCallback(
     async (targetPage: number, append: boolean) => {
-      if (scope === "followed" && followedSchoolIds.length === 0) {
+      if (scope === "followed" && !drillFilter && followedSchoolIds.length === 0) {
         setRows([]);
         setTotalFiltered(0);
         setHasMore(false);
@@ -219,7 +239,9 @@ export function UpdatesFeedClient() {
       if (typeFilter !== "all") sp.set("type", typeFilter);
       if (yearFilter !== "all") sp.set("year", yearFilter);
       if (debouncedQ) sp.set("q", debouncedQ);
-      if (scope === "followed" && followTargetsKey) {
+      if (drillFilter && !drillFilter.unitId && !drillFilter.college) {
+        sp.set("institutionId", drillFilter.inst);
+      } else if (scope === "followed" && followTargetsKey) {
         sp.set("followTargets", followTargetsKey);
         sp.set("includeSchoolLevel", includeSchoolLevel ? "1" : "0");
       }
@@ -274,6 +296,7 @@ export function UpdatesFeedClient() {
     },
     [
       scope,
+      drillFilter,
       followedSchoolIds.length,
       followTargetsKey,
       includeSchoolLevel,
@@ -364,11 +387,123 @@ export function UpdatesFeedClient() {
 
   const resetFilters = () => {
     setScope("all");
+    setDrillFilter(null);
     setTimeFilter("all");
     setTypeFilter("all");
     setYearFilter("all");
     setKeyword("");
     setDebouncedQ("");
+    router.replace("/updates", { scroll: false });
+  };
+
+  const { preciseRows, schoolWideRows } = useMemo(() => {
+    const p: UpdateItem[] = [];
+    const s: UpdateItem[] = [];
+    for (const r of visible) {
+      if (r.attributionLevel === "college") p.push(r);
+      else s.push(r);
+    }
+    return { preciseRows: p, schoolWideRows: s };
+  }, [visible]);
+
+  const renderUpdateCard = (item: UpdateItem) => {
+    const unread = isUnread(item.id);
+    const isFollowedSchool = followedSet.has(item.institutionId);
+    const sourceKey = buildAnnouncementSourceKey(item.institutionId, item.articleUrl);
+    const existing = findBySource(item.institutionId, item.articleUrl, sourceKey);
+    const sameSchoolApps = followedItems.filter(
+      (f) => f.institutionId === item.institutionId && f.id !== existing?.id,
+    );
+    return (
+      <li
+        key={item.id}
+        className={`update-feed-card ${unread ? "update-feed-unread" : "update-feed-read"}`}
+      >
+        <div className="update-feed-head">
+          <div className="inst-title-row compact">
+            <SchoolEmblem
+              institutionId={item.institutionId}
+              name={item.schoolName}
+              size={24}
+            />
+            <Link href={`/schools/${item.institutionId}`} className="update-school-link">
+              <strong>{item.schoolName}</strong>
+            </Link>
+            {item.attributionLevel === "college" && item.collegeName ? (
+              <span className="tag tag-accent">
+                {item.institutionId === "113" ? "院所：" : "学院："}
+                {item.collegeName}
+              </span>
+            ) : (
+              <span className="tag">校级公告</span>
+            )}
+            {isFollowedSchool && <span className="tag tag-status-open">已关注</span>}
+            {item.isHistorical && <span className="tag">历史参考</span>}
+            {item.isDateUnknown && <span className="tag">日期未明确</span>}
+            {unread && <span className="tag tag-status-warn">新</span>}
+          </div>
+          <div className="update-date-stack subtle-meta">
+            <span>
+              官网：<strong>{item.publishedDateKey ?? item.publishedAtRaw ?? "未明确"}</strong>
+            </span>
+            <span>· 收录：{item.collectedDateKey ?? item.firstSeenAt.slice(0, 10)}</span>
+          </div>
+        </div>
+        <a
+          href={item.articleUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="update-title-link"
+          onClick={() => markRead(item.id)}
+        >
+          {item.title.replace(/^[·•▪・\s\-–—]+/, "")} ↗
+        </a>
+        <div className="update-feed-meta">
+          <a
+            href={item.articleUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="subtle-link"
+            onClick={() => markRead(item.id)}
+          >
+            查看原文 ↗
+          </a>
+          <button
+            type="button"
+            className={`follow-btn ${existing ? "active" : ""}`}
+            onClick={() => handleAddOrView(item)}
+          >
+            {existing ? "✓ 已加入 · 查看申请" : "+ 加入申请"}
+          </button>
+          {sameSchoolApps.length > 0 && !existing && (
+            <button
+              type="button"
+              className="subtle-link"
+              onClick={() => {
+                const target = sameSchoolApps[0];
+                const ok = attachRelatedAnnouncement(target.id, {
+                  title: item.title,
+                  url: item.articleUrl,
+                });
+                markRead(item.id);
+                notify(
+                  ok
+                    ? `已作为补充公告关联至「${target.schoolName}·${target.unitName}」`
+                    : "该公告已关联",
+                );
+              }}
+            >
+              关联到「{sameSchoolApps[0].unitName}」
+            </button>
+          )}
+          {unread && (
+            <button type="button" className="subtle-link" onClick={() => markRead(item.id)}>
+              已读
+            </button>
+          )}
+        </div>
+      </li>
+    );
   };
 
   const channelPct =
@@ -444,7 +579,8 @@ export function UpdatesFeedClient() {
             onClick={() => setScope("followed")}
           >
             我的关注 ({followedSchoolIds.length} 校
-            {followedCollegeCount > 0 ? ` · ${followedCollegeCount} 院` : ""})
+            {collegeCount > 0 ? ` · ${collegeCount} 院` : ""}
+            {instituteCount > 0 ? ` · ${instituteCount} 院所` : ""})
           </button>
           <button
             type="button"
@@ -527,14 +663,14 @@ export function UpdatesFeedClient() {
             <option value="collected">本站新收录 ↓</option>
           </select>
 
-          {scope === "followed" && followedCollegeCount > 0 && (
+          {scope === "followed" && hasPreciseScopeActive && (
             <label className="inline-toggle-label subtle-meta">
               <input
                 type="checkbox"
                 checked={includeSchoolLevel}
                 onChange={(e) => setIncludeSchoolLevel(e.target.checked)}
               />
-              含整校通知
+              含校级通用公告（独立分组）
             </label>
           )}
 
@@ -548,6 +684,40 @@ export function UpdatesFeedClient() {
             </button>
           )}
         </div>
+
+        {drillFilter && (
+          <div className="updates-drilldown-bar" role="status">
+            <span>
+              当前精准筛选：院校 <strong>{drillFilter.inst}</strong>
+              {drillFilter.college
+                ? ` · ${drillFilter.kind === "institute" ? "科研院所" : "学院"}「${drillFilter.college}」`
+                : "（整校视图）"}
+              {hasPreciseScopeActive && "（不会混入同校其他学院通知）"}
+            </span>
+            <button
+              type="button"
+              className="subtle-link"
+              onClick={() => {
+                setDrillFilter(null);
+                router.replace("/updates", { scroll: false });
+              }}
+            >
+              返回全部关注 ×
+            </button>
+          </div>
+        )}
+
+        {scope === "followed" && !drillFilter && followedSchoolIds.length > 0 && (
+          <div className="updates-scope-bar subtle-meta">
+            <span>关注范围：</span>
+            <span className="tag">整校 {schoolWideCount}</span>
+            <span className="tag tag-accent">学院精准 {collegeCount}</span>
+            <span className="tag tag-accent">科研院所 {instituteCount}</span>
+            <span className="updates-scope-note">
+              无法确认学院归属的公告独立归入校级分组，不强行关联到具体学院。
+            </span>
+          </div>
+        )}
       </div>
 
       {loading ? (
@@ -612,115 +782,41 @@ export function UpdatesFeedClient() {
         </div>
       ) : (
         <>
-          <ul className="updates-feed-list">
-            {visible.map((item) => {
-              const unread = isUnread(item.id);
-              const isFollowedSchool = followedSet.has(item.institutionId);
-              const sourceKey = buildAnnouncementSourceKey(item.institutionId, item.articleUrl);
-              const existing = findBySource(item.institutionId, item.articleUrl, sourceKey);
-              const sameSchoolApps = followedItems.filter(
-                (f) => f.institutionId === item.institutionId && f.id !== existing?.id,
-              );
-              return (
-                <li
-                  key={item.id}
-                  className={`update-feed-card ${unread ? "update-feed-unread" : "update-feed-read"}`}
-                >
-                  <div className="update-feed-head">
-                    <div className="inst-title-row compact">
-                      <SchoolEmblem
-                        institutionId={item.institutionId}
-                        name={item.schoolName}
-                        size={24}
-                      />
-                      <Link
-                        href={`/schools/${item.institutionId}`}
-                        className="update-school-link"
-                      >
-                        <strong>{item.schoolName}</strong>
-                      </Link>
-                      {item.attributionLevel === "college" && item.collegeName ? (
-                        <span className="tag tag-accent">学院：{item.collegeName}</span>
-                      ) : (
-                        <span className="tag">校级公告</span>
-                      )}
-                      {isFollowedSchool && (
-                        <span className="tag tag-status-open">已关注</span>
-                      )}
-                      {item.isHistorical && <span className="tag">历史参考</span>}
-                      {item.isDateUnknown && <span className="tag">日期未明确</span>}
-                      {unread && <span className="tag tag-status-warn">新</span>}
-                    </div>
-                    <div className="update-date-stack subtle-meta">
-                      <span>
-                        官网：<strong>{item.publishedDateKey ?? item.publishedAtRaw ?? "未明确"}</strong>
-                      </span>
-                      <span>
-                        · 收录：{item.collectedDateKey ?? item.firstSeenAt.slice(0, 10)}
-                      </span>
-                    </div>
+          {scope === "followed" && hasPreciseScopeActive ? (
+            <div className="updates-grouped-wrap">
+              <section className="updates-group-section" aria-label="精准匹配的学院与科研院所公告">
+                <div className="updates-group-head">
+                  <h2>精准匹配的学院 / 科研院所公告（{preciseRows.length}）</h2>
+                  <span className="subtle-meta">同校其他学院公告不会进入本分组</span>
+                </div>
+                {preciseRows.length > 0 ? (
+                  <ul className="updates-feed-list">
+                    {preciseRows.map(renderUpdateCard)}
+                  </ul>
+                ) : (
+                  <p className="subtle-meta" style={{ margin: "6px 0 0" }}>
+                    当前批次暂无直接署名目标学院/科研院所的公告；如已开启，下方独立展示所属高校的校级通用公告。
+                  </p>
+                )}
+              </section>
+
+              {includeSchoolLevel && schoolWideRows.length > 0 && (
+                <section className="updates-group-section updates-group-school" aria-label="校级通用公告">
+                  <div className="updates-group-head">
+                    <h2>校级通用公告（独立分组 · {schoolWideRows.length}）</h2>
+                    <span className="subtle-meta">未明确学院归属或全校性通知，不强行关联到单一学院</span>
                   </div>
-                  <a
-                    href={item.articleUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="update-title-link"
-                    onClick={() => markRead(item.id)}
-                  >
-                    {item.title.replace(/^[·•▪・\s\-–—]+/, "")} ↗
-                  </a>
-                  <div className="update-feed-meta">
-                    <a
-                      href={item.articleUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="subtle-link"
-                      onClick={() => markRead(item.id)}
-                    >
-                      查看原文 ↗
-                    </a>
-                    <button
-                      type="button"
-                      className={`follow-btn ${existing ? "active" : ""}`}
-                      onClick={() => handleAddOrView(item)}
-                    >
-                      {existing ? "✓ 已加入 · 查看申请" : "+ 加入申请"}
-                    </button>
-                    {sameSchoolApps.length > 0 && !existing && (
-                      <button
-                        type="button"
-                        className="subtle-link"
-                        onClick={() => {
-                          const target = sameSchoolApps[0];
-                          const ok = attachRelatedAnnouncement(target.id, {
-                            title: item.title,
-                            url: item.articleUrl,
-                          });
-                          markRead(item.id);
-                          notify(
-                            ok
-                              ? `已作为补充公告关联至「${target.schoolName}·${target.unitName}」`
-                              : "该公告已关联",
-                          );
-                        }}
-                      >
-                        关联到「{sameSchoolApps[0].unitName}」
-                      </button>
-                    )}
-                    {unread && (
-                      <button
-                        type="button"
-                        className="subtle-link"
-                        onClick={() => markRead(item.id)}
-                      >
-                        已读
-                      </button>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                  <ul className="updates-feed-list">
+                    {schoolWideRows.map(renderUpdateCard)}
+                  </ul>
+                </section>
+              )}
+            </div>
+          ) : (
+            <ul className="updates-feed-list">
+              {visible.map(renderUpdateCard)}
+            </ul>
+          )}
 
           {hasMore && (
             <div className="load-more-row compact-load-more">
