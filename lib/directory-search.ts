@@ -108,6 +108,44 @@ export type AmbiguousMatch = {
   instIds: string[];
 };
 
+export type ResolvedAmbiguousMatch = {
+  term: string;
+  candidates: Array<{ id: string; name: string }>;
+};
+
+export function resolveAmbiguousMatches(
+  parsed: ParsedDirectoryQuery,
+  schools: SearchableSchool[],
+): ResolvedAmbiguousMatch[] {
+  if (parsed.ambiguousMatches.length === 0) return [];
+  const byId = new Map(
+    schools.map((s) => [s.id, s.currentDisplayName || s.canonicalName]),
+  );
+  return parsed.ambiguousMatches.map((amb) => ({
+    term: amb.term,
+    candidates: amb.instIds.map((id) => ({ id, name: byId.get(id) ?? id })),
+  }));
+}
+
+/**
+ * 统一跨页匹配函数（供院校库、招生项目库、官网动态与申请工作台共用）：
+ * - 已识别出校名/简称/英文缩写时，按 institutionId 精准匹配，并要求剩余关键词全部命中；
+ * - 未识别出校名时，退回全文 AND 匹配已归一化且展开中科院简称的关键词。
+ */
+export function matchesParsedDirectoryQuery(
+  parsed: ParsedDirectoryQuery,
+  item: { institutionId: string; haystack: string },
+): boolean {
+  if (!parsed.normalized) return true;
+  const hay = normalizeSearchText(item.haystack);
+  if (parsed.matchedSchoolIds.length > 0) {
+    if (!parsed.matchedSchoolIds.includes(item.institutionId)) return false;
+    if (parsed.remainderTokens.length === 0) return true;
+    return parsed.remainderTokens.every((tok) => hay.includes(tok));
+  }
+  return parsed.fallbackTokens.every((tok) => hay.includes(tok));
+}
+
 export type ParsedDirectoryQuery = {
   raw: string;
   normalized: string;

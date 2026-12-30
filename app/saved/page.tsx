@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SavedCollegesWorkspace } from "@/components/SavedCollegesWorkspace";
 import { loadCuratedPrograms } from "@/lib/curated-programs";
+import { loadSearchableSchools } from "@/lib/school-search-server";
 import { toCatalogSnapshots } from "@/lib/sync-merge";
 
 export const metadata: Metadata = {
@@ -12,9 +13,13 @@ export const metadata: Metadata = {
 export default function SavedPage() {
   const { programs } = loadCuratedPrograms();
   const catalogSnapshots = toCatalogSnapshots(programs);
+  const searchSchools = loadSearchableSchools();
   return (
     <Suspense fallback={<div className="page-section"><p className="subtle-meta">加载申请工作台…</p></div>}>
-      <SavedCollegesWorkspace catalogSnapshots={catalogSnapshots} />
+      <SavedCollegesWorkspace
+        catalogSnapshots={catalogSnapshots}
+        searchSchools={searchSchools}
+      />
     </Suspense>
   );
 }

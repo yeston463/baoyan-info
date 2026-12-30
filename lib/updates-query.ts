@@ -5,6 +5,12 @@ import {
   type CollegeLookupMap,
 } from "./college-attribution";
 import {
+  matchesParsedDirectoryQuery,
+  parseDirectoryQuery,
+  resolveAmbiguousMatches,
+  type SearchableSchool,
+} from "./directory-search";
+import {
   classifyUpdateDates,
   sortUpdates,
   type UpdateFilterTab,
@@ -62,6 +68,8 @@ export type UpdatesQueryParams = {
   includeSchoolLevel?: boolean;
   /** 可选：静态学院归属词典（未传时所有公告诚实标记为 school_default） */
   collegeLookup?: CollegeLookupMap;
+  /** 可选：全量院校别名词典（供全站统一搜索、中文连写与歧义提示使用） */
+  searchSchools?: SearchableSchool[];
   q?: string;
   tab?: UpdateFilterTab;
   type?: "all" | "tuimian" | "camp";
@@ -158,7 +166,22 @@ export function queryUpdatesCollection(
   const includeSchoolLevel = params.includeSchoolLevel !== false;
   const collegeLookup = params.collegeLookup ?? {};
 
-  const qTokens = (params.q ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const rawQ = (params.q ?? "").trim();
+  const effectiveSearchSchools: SearchableSchool[] =
+    params.searchSchools && params.searchSchools.length > 0
+      ? params.searchSchools
+      : Array.from(
+          new Map(
+            rows.map((r) => [
+              r.institutionId,
+              { id: r.institutionId, canonicalName: r.schoolName, aliases: [] },
+            ]),
+          ).values(),
+        );
+  const parsedQuery = rawQ ? parseDirectoryQuery(rawQ, effectiveSearchSchools) : null;
+  const ambiguousMatches = parsedQuery
+    ? resolveAmbiguousMatches(parsedQuery, effectiveSearchSchools)
+    : [];
   const tab = params.tab ?? "all";
   const typeFilter = params.type ?? "all";
   const yearFilter = (params.year ?? "all").trim();
@@ -211,10 +234,16 @@ export function queryUpdatesCollection(
     if (typeFilter === "tuimian" && !TUIMIAN_RE.test(r.title)) return false;
     if (typeFilter === "camp" && !CAMP_RE.test(r.title)) return false;
     if (yearFilter !== "all" && r.noticeYear !== yearFilter) return false;
-    if (qTokens.length > 0) {
-      const hay =
-        `${r.institutionId} ${r.schoolName} ${r.collegeName ?? ""} ${r.title}`.toLowerCase();
-      if (!qTokens.every((t) => hay.includes(t))) return false;
+    if (parsedQuery && parsedQuery.normalized) {
+      const haystack = `${r.institutionId} ${r.schoolName} ${r.collegeName ?? ""} ${r.title}`;
+      if (
+        !matchesParsedDirectoryQuery(parsedQuery, {
+          institutionId: r.institutionId,
+          haystack,
+        })
+      ) {
+        return false;
+      }
     }
     return true;
   });
@@ -265,6 +294,8 @@ export function queryUpdatesCollection(
     monitoredSchoolsInDb: monitoredSchools.size,
     configuredTargetCount: CONFIGURED_MONITOR_SCHOOL_COUNT,
     latestSeenAt,
+    ambiguousMatches,
+    remainderTokens: parsedQuery?.remainderTokens ?? [],
     counts: {
       all: baseScoped.length,
       publishedToday,

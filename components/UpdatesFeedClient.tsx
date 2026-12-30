@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ResolvedAmbiguousMatch } from "@/lib/directory-search";
 import { toBeijingDateKey } from "@/lib/domain";
 import {
   buildAnnouncementSourceKey,
@@ -13,6 +14,7 @@ import { useReadUpdates } from "@/lib/updates-read-store";
 import { useUserStore } from "@/lib/user-store";
 import { FeedbackModal } from "./FeedbackModal";
 import { SchoolEmblem } from "./SchoolEmblem";
+import { SearchDisambigHint } from "./SearchDisambigHint";
 
 type UpdateItem = {
   id: string;
@@ -49,6 +51,8 @@ type UpdatesApiPayload = {
   monitoredSchoolsInDb?: number;
   configuredTargetCount?: number;
   latestSeenAt?: string | null;
+  ambiguousMatches?: ResolvedAmbiguousMatch[];
+  remainderTokens?: string[];
   counts?: {
     all: number;
     publishedToday: number;
@@ -119,6 +123,8 @@ export function UpdatesFeedClient() {
   const [monitoredInDb, setMonitoredInDb] = useState<number>(0);
   const [configuredTargets, setConfiguredTargets] = useState<number>(100);
   const [latestSeenAt, setLatestSeenAt] = useState<string | null>(null);
+  const [ambiguousMatches, setAmbiguousMatches] = useState<ResolvedAmbiguousMatch[]>([]);
+  const [remainderTokens, setRemainderTokens] = useState<string[]>([]);
   const [includeSchoolLevel, setIncludeSchoolLevel] = useState<boolean>(true);
   const [serverCounts, setServerCounts] = useState({
     all: 0,
@@ -248,6 +254,8 @@ export function UpdatesFeedClient() {
           setConfiguredTargets(payload.configuredTargetCount);
         }
         if (payload.latestSeenAt !== undefined) setLatestSeenAt(payload.latestSeenAt);
+        setAmbiguousMatches(Array.isArray(payload.ambiguousMatches) ? payload.ambiguousMatches : []);
+        setRemainderTokens(Array.isArray(payload.remainderTokens) ? payload.remainderTokens : []);
         if (payload.counts) setServerCounts(payload.counts);
 
         if (!baselineSeededRef.current && incoming.length > 0 && scope === "all") {
@@ -412,10 +420,19 @@ export function UpdatesFeedClient() {
         <input
           type="search"
           className="toolbar-search"
-          placeholder="服务端全库检索学校或公告关键词（如：夏令营、推免、浙大）"
+          placeholder="搜学校、简称或关键词（如：中科大、清华计算机、夏令营）"
           value={keyword}
           onChange={(event) => setKeyword(event.target.value)}
           aria-label="筛选官网更新动态"
+        />
+
+        <SearchDisambigHint
+          matches={ambiguousMatches}
+          remainderTokens={remainderTokens}
+          onSelect={(next) => {
+            setKeyword(next);
+            setDebouncedQ(next);
+          }}
         />
 
         <div className="pill-filter-row" role="tablist" aria-label="动态范围">

@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { loadCollegeLookup } from "@/lib/college-attribution";
+import { normalizeSearchText } from "@/lib/directory-search";
 import { toBeijingDateKey } from "@/lib/domain";
 import { getNeonSql, isNeonConfigured } from "@/lib/neon";
 import { cacheGetJson, cacheSetJson } from "@/lib/redis";
+import { loadSearchableSchools } from "@/lib/school-search-server";
 import { normalizeTimestampIso, type UpdateFilterTab, type UpdateSortMode } from "@/lib/updates-date";
 import {
   CONFIGURED_MONITOR_SCHOOL_COUNT,
@@ -43,6 +45,8 @@ export async function GET(request: NextRequest) {
       monitoredSchoolsInDb: 0,
       configuredTargetCount: CONFIGURED_MONITOR_SCHOOL_COUNT,
       latestSeenAt: null,
+      ambiguousMatches: [],
+      remainderTokens: [],
       counts: {
         all: 0,
         publishedToday: 0,
@@ -82,7 +86,7 @@ export async function GET(request: NextRequest) {
     : undefined;
   const includeSchoolLevel = params.get("includeSchoolLevel") !== "0";
 
-  const q = (params.get("q") ?? "").trim().toLowerCase();
+  const q = normalizeSearchText(params.get("q") ?? "");
   const rawTab = (params.get("tab") ?? "all").trim();
   const tab: UpdateFilterTab = VALID_TABS.has(rawTab as UpdateFilterTab)
     ? (rawTab as UpdateFilterTab)
@@ -100,7 +104,7 @@ export async function GET(request: NextRequest) {
 
   const idsSig = institutionIds ? [...institutionIds].sort().join(",") : "";
   const tgtSig = followTargets ? [...followTargets].sort().join(",") : "";
-  const cacheKey = `upd:v4:${todayKey}:${institutionId}:${idsSig}:${tgtSig}:${includeSchoolLevel ? 1 : 0}:${q}:${tab}:${type}:${year}:${sortMode}:${page}:${limit}`;
+  const cacheKey = `upd:v5:${todayKey}:${institutionId}:${idsSig}:${tgtSig}:${includeSchoolLevel ? 1 : 0}:${q}:${tab}:${type}:${year}:${sortMode}:${page}:${limit}`;
   const cached = await cacheGetJson<Record<string, unknown>>(cacheKey);
   if (cached) {
     return NextResponse.json(cached, { headers: { "X-Cache": "HIT" } });
@@ -152,6 +156,7 @@ export async function GET(request: NextRequest) {
     followTargets,
     includeSchoolLevel,
     collegeLookup: loadCollegeLookup(),
+    searchSchools: loadSearchableSchools(),
     q,
     tab,
     type,

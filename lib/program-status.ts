@@ -1,3 +1,9 @@
+import {
+  matchesParsedDirectoryQuery,
+  parseDirectoryQuery,
+  type SearchableSchool,
+} from "./directory-search";
+
 export type ProgramStatusKey =
   | "upcoming"
   | "open"
@@ -317,16 +323,37 @@ export type ProgramFilterState = {
   status?: string;
 };
 
+function deriveMinimalSearchSchools<T extends ProgramFilterable>(
+  programs: readonly T[],
+): SearchableSchool[] {
+  const seen = new Map<string, SearchableSchool>();
+  for (const p of programs) {
+    if (!seen.has(p.institutionId)) {
+      seen.set(p.institutionId, {
+        id: p.institutionId,
+        canonicalName: p.schoolName,
+        aliases: [],
+      });
+    }
+  }
+  return Array.from(seen.values());
+}
+
 export function filterPrograms<T extends ProgramFilterable>(
   programs: readonly T[],
   filters: ProgramFilterState,
   nowOrDateKey: string | Date,
+  searchSchools?: SearchableSchool[],
 ): T[] {
-  const tokens = (filters.keyword ?? "")
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
+  const rawKeyword = (filters.keyword ?? "").trim();
+  const parsed = rawKeyword
+    ? parseDirectoryQuery(
+        rawKeyword,
+        searchSchools && searchSchools.length > 0
+          ? searchSchools
+          : deriveMinimalSearchSchools(programs),
+      )
+    : null;
   const year = filters.admissionYear ?? "all";
   const pType = filters.programType ?? "all";
   const tier = filters.tier ?? "all";
@@ -341,8 +368,8 @@ export function filterPrograms<T extends ProgramFilterable>(
     if (level !== "all" && p.level !== level) return false;
     if (province !== "all" && (p.province ?? "") !== province) return false;
     if (status !== "all" && computeProgramStatus(p, nowOrDateKey).key !== status) return false;
-    if (tokens.length === 0) return true;
-    const hay = [
+    if (!parsed || !parsed.normalized) return true;
+    const haystack = [
       p.institutionId,
       p.schoolName,
       p.collegeName,
@@ -354,10 +381,11 @@ export function filterPrograms<T extends ProgramFilterable>(
       p.majors.join(" "),
       p.englishRequirement,
       p.sourceNote,
-    ]
-      .join(" ")
-      .toLowerCase();
-    return tokens.every((t) => hay.includes(t));
+    ].join(" ");
+    return matchesParsedDirectoryQuery(parsed, {
+      institutionId: p.institutionId,
+      haystack,
+    });
   });
 }
 

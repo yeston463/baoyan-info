@@ -5,6 +5,11 @@ import { useRouter } from "next/navigation";
 import { useRef, useEffect, useMemo, useState } from "react";
 import { buildProgramSourceKey } from "@/lib/application-match";
 import type { CuratedProgram } from "@/lib/curated-programs";
+import {
+  parseDirectoryQuery,
+  resolveAmbiguousMatches,
+  type SearchableSchool,
+} from "@/lib/directory-search";
 import { toBeijingDateKey } from "@/lib/domain";
 import { useFollowedColleges } from "@/lib/followed-store";
 import type { ImportMode } from "@/lib/program-import";
@@ -22,6 +27,7 @@ import {
 import { useUserStore } from "@/lib/user-store";
 import { ProgramImportModal } from "./ProgramImportModal";
 import { SchoolEmblem } from "./SchoolEmblem";
+import { SearchDisambigHint } from "./SearchDisambigHint";
 
 type ViewMode = "card" | "table";
 const VIEW_KEY = "baoyan-info.programs-view.v1";
@@ -30,10 +36,12 @@ export function ProgramsClient({
   programs,
   pilotScope,
   updatedAt,
+  searchSchools = [],
 }: {
   programs: CuratedProgram[];
   pilotScope: string;
   updatedAt: string;
+  searchSchools?: SearchableSchool[];
 }) {
   const router = useRouter();
   const { addApplication, findBySource } = useFollowedColleges();
@@ -94,14 +102,28 @@ export function ProgramsClient({
     return { years, types, provinces, statuses };
   }, [programs, todayKey]);
 
+  const parsedQuery = useMemo(
+    () =>
+      keyword.trim()
+        ? parseDirectoryQuery(keyword, searchSchools)
+        : null,
+    [keyword, searchSchools],
+  );
+  const ambiguousMatches = useMemo(
+    () =>
+      parsedQuery ? resolveAmbiguousMatches(parsedQuery, searchSchools) : [],
+    [parsedQuery, searchSchools],
+  );
+
   const visible = useMemo(() => {
     const filtered = filterPrograms(
       programs,
       { keyword, admissionYear, programType, tier, level, province, status: statusFilter },
       todayKey,
+      searchSchools,
     );
     return sortPrograms(filtered, sortMode, todayKey);
-  }, [programs, keyword, admissionYear, programType, tier, level, province, statusFilter, sortMode, todayKey]);
+  }, [programs, keyword, admissionYear, programType, tier, level, province, statusFilter, sortMode, todayKey, searchSchools]);
 
   const hasActiveFilters =
     Boolean(keyword.trim()) ||
@@ -251,6 +273,12 @@ export function ProgramsClient({
             </div>
           </div>
         </div>
+
+        <SearchDisambigHint
+          matches={ambiguousMatches}
+          remainderTokens={parsedQuery?.remainderTokens ?? []}
+          onSelect={(next) => setKeyword(next)}
+        />
 
         <div className="updates-select-row programs-facet-row">
           <select

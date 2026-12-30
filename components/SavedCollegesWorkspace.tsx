@@ -11,6 +11,12 @@ import {
   useSyncExternalStore,
 } from "react";
 import { generateApplicationsCsv } from "@/lib/csv-export";
+import {
+  matchesParsedDirectoryQuery,
+  parseDirectoryQuery,
+  resolveAmbiguousMatches,
+  type SearchableSchool,
+} from "@/lib/directory-search";
 import { toBeijingDateKey } from "@/lib/domain";
 import {
   type FollowTierTag,
@@ -55,6 +61,7 @@ import {
   MATERIAL_TEMPLATES,
 } from "@/lib/workbench";
 import { SchoolEmblem } from "./SchoolEmblem";
+import { SearchDisambigHint } from "./SearchDisambigHint";
 import { CalendarPanel } from "./workbench/CalendarPanel";
 import { CompareModal } from "./workbench/CompareModal";
 import { CustomAppModal } from "./workbench/CustomAppModal";
@@ -128,8 +135,10 @@ function downloadBlob(content: string, mime: string, filename: string) {
 
 export function SavedCollegesWorkspace({
   catalogSnapshots,
+  searchSchools = [],
 }: {
   catalogSnapshots?: Record<string, ProgramCatalogSnapshot>;
+  searchSchools?: SearchableSchool[];
 }) {
   const searchParams = useSearchParams();
   const focusParam = searchParams.get("focus") ?? "";
@@ -280,8 +289,17 @@ export function SavedCollegesWorkspace({
     }, 0);
   }, [focusParam, items]);
 
+  const parsedKeyword = useMemo(
+    () => (keyword.trim() ? parseDirectoryQuery(keyword, searchSchools) : null),
+    [keyword, searchSchools],
+  );
+  const ambiguousMatches = useMemo(
+    () =>
+      parsedKeyword ? resolveAmbiguousMatches(parsedKeyword, searchSchools) : [],
+    [parsedKeyword, searchSchools],
+  );
+
   const visible = useMemo(() => {
-    const tokens = keyword.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return items.filter((item) => {
       if (filterMode === "unchecked" && item.lastCheckedDate === todayKey) {
         return false;
@@ -308,8 +326,8 @@ export function SavedCollegesWorkspace({
       ) {
         return false;
       }
-      if (tokens.length > 0) {
-        const hay = [
+      if (parsedKeyword && parsedKeyword.normalized) {
+        const haystack = [
           item.institutionId,
           item.schoolName,
           item.unitName,
@@ -320,14 +338,19 @@ export function SavedCollegesWorkspace({
           item.portalNote ?? "",
           item.tierTag ?? "",
           item.appStatus ?? "",
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!tokens.every((t) => hay.includes(t))) return false;
+        ].join(" ");
+        if (
+          !matchesParsedDirectoryQuery(parsedKeyword, {
+            institutionId: item.institutionId,
+            haystack,
+          })
+        ) {
+          return false;
+        }
       }
       return true;
     });
-  }, [items, filterMode, tierFilter, statusFilter, admissionYearFilter, keyword, todayKey]);
+  }, [items, filterMode, tierFilter, statusFilter, admissionYearFilter, parsedKeyword, todayKey]);
 
   const groupedVisible = useMemo(() => {
     if (!groupBySchool) return null;
@@ -2266,7 +2289,7 @@ export function SavedCollegesWorkspace({
                 <input
                   type="search"
                   className="toolbar-search"
-                  placeholder="筛选学校、学院、批次或备注"
+                  placeholder="搜学校、简称、学院、批次或备注（如：中科大、清华计算机）"
                   value={keyword}
                   onChange={(event) => setKeyword(event.target.value)}
                   aria-label="筛选已关注院系"
@@ -2279,6 +2302,11 @@ export function SavedCollegesWorkspace({
                   复制待查官网链接
                 </button>
               </div>
+              <SearchDisambigHint
+                matches={ambiguousMatches}
+                remainderTokens={parsedKeyword?.remainderTokens ?? []}
+                onSelect={(next) => setKeyword(next)}
+              />
             </div>
           )}
 

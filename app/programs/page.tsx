@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ProgramsClient } from "@/components/ProgramsClient";
 import { loadCuratedPrograms } from "@/lib/curated-programs";
+import { loadSearchableSchools } from "@/lib/school-search-server";
 
 export const metadata: Metadata = {
   title: "招生项目库（精选试点）｜保研信息网",
@@ -10,11 +11,13 @@ export const metadata: Metadata = {
 
 export default function ProgramsPage() {
   const { programs, pilotScope, updatedAt } = loadCuratedPrograms();
+  const searchSchools = loadSearchableSchools();
   return (
     <ProgramsClient
       programs={programs}
       pilotScope={pilotScope}
       updatedAt={updatedAt}
+      searchSchools={searchSchools}
     />
   );
 }
