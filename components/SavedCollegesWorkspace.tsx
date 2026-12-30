@@ -98,16 +98,8 @@ const TIER_TAGS: Array<{ value: FollowTierTag; label: string }> = [
 
 const BATCH_QUICK_OPTIONS = ["", "夏令营", "预推免", "九推", "直博", "补录", "导师联系"];
 
-const UNIT_TYPE_LABELS: Record<string, string> = {
-  tuimian_column: "推免专栏",
-  college: "学院",
-  department: "系",
-  institute: "研究院/所",
-  medical_school: "医学院/部",
-  affiliated_hospital: "附属医院",
-  graduate_school: "研究生院",
-  campus_graduate_office: "分校区研办",
-};
+const UNIT_TYPE_LABELS_UNUSED_CHECK = true;
+void UNIT_TYPE_LABELS_UNUSED_CHECK;
 
 type SyncConflictState = {
   remoteVersion: number;
@@ -250,7 +242,26 @@ export function SavedCollegesWorkspace({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [showCustomModal, setShowCustomModal] = useState(false);
   const [showCompareModal, setShowCompareModal] = useState(false);
+  const [openCardMenuId, setOpenCardMenuId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!openCardMenuId) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest(".saved-card-more-wrap")) {
+        setOpenCardMenuId(null);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenCardMenuId(null);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openCardMenuId]);
 
   const todayKey = useMemo(() => toBeijingDateKey(new Date()), []);
 
@@ -787,16 +798,23 @@ export function SavedCollegesWorkspace({
     const mat = getEffectiveMaterials(item);
     const skippedSet = new Set(item.skippedMaterials ?? []);
     const customDraft = customMatDrafts[item.id] ?? "";
+    const scopeInfo = item.institutionId !== "custom" ? classifyFollowScope(item) : null;
+    const cardMenuOpen = openCardMenuId === item.id;
+    const showCampusSeparately =
+      item.campusName &&
+      item.campusName !== item.unitName &&
+      !/^(校本部|官方公告)$/.test(item.campusName);
 
     return (
       <article
         key={item.id}
         id={`app-card-${item.id}`}
-        className={`app-card followed-card ${!checkedToday && isStale ? "followed-card-stale" : ""} ${cf ? "followed-card-conflict" : ""}`}
+        className={`app-card followed-card followed-card-v2 ${!checkedToday && isStale ? "followed-card-stale" : ""} ${cf ? "followed-card-conflict" : ""}`}
       >
         <div className="app-card-head">
-          <div>
-            <div className="detail-tags">
+          <div className="saved-card-identity-col">
+            {/* 学校与学院名称置顶 */}
+            <div className="saved-card-title-row">
               <label className="card-select-check" title="勾选以参与横向对比或定向导出">
                 <input
                   type="checkbox"
@@ -804,40 +822,53 @@ export function SavedCollegesWorkspace({
                   onChange={() => toggleSelect(item.id)}
                   aria-label={`勾选 ${item.schoolName} ${item.unitName}`}
                 />
-                <span>选</span>
               </label>
-              <span className="tag">
-                {item.institutionId === "custom" ? "自定义" : item.institutionId}
-              </span>
-              {item.moe985 && <span className="tag tag-accent">985</span>}
-              {item.moe211 === false ? (
-                <>
-                  {item.doubleFirstClass && (
-                    <span className="tag tag-accent">双一流</span>
-                  )}
-                  {item.added2025 && (
-                    <span className="tag tag-status-open">2025新增</span>
-                  )}
-                </>
+              <SchoolEmblem
+                institutionId={item.institutionId}
+                name={item.schoolName}
+                size={30}
+                priority
+              />
+              <div className="saved-card-heading-text">
+                <h3>
+                  {item.institutionId !== "custom" ? (
+                    <Link href={`/schools/${item.institutionId}`}>
+                      {item.schoolName}
+                    </Link>
+                  ) : (
+                    item.schoolName
+                  )}{" "}
+                  <span className="saved-card-unit-sep">·</span> {item.unitName}
+                </h3>
+                {showCampusSeparately && (
+                  <span className="subtle-meta">{item.campusName}</span>
+                )}
+              </div>
+            </div>
+
+            {/* 去重精简标签行 */}
+            <div className="detail-tags saved-card-tags-compact">
+              {item.institutionId === "custom" ? (
+                <span className="tag">自定义</span>
+              ) : item.moe985 ? (
+                <span className="tag tag-accent">985</span>
+              ) : item.doubleFirstClass ? (
+                <span className="tag tag-accent">双一流</span>
               ) : null}
-              <span className={`tag ${item.isTuimianColumn ? "tag-accent" : ""}`}>
-                {UNIT_TYPE_LABELS[item.unitType] ?? item.unitType}
-              </span>
-              {item.batchLabel && (
-                <span className="tag tag-accent">{item.batchLabel}</span>
+              {scopeInfo && (
+                <span className={`tag ${scopeInfo.kind === "school" ? "" : "tag-accent"}`}>
+                  {scopeInfo.label}
+                </span>
               )}
+              {item.batchLabel && <span className="tag">{item.batchLabel}</span>}
               {item.isReferenceOnly && (
-                <span className="tag tag-status-ref">参考收藏（不提醒）</span>
+                <span className="tag tag-status-ref">参考收藏</span>
               )}
               {item.isTemplate && (
                 <span className="tag tag-status-ref">
-                  模板{item.templateSourceYear ? `（源${item.templateSourceYear}级）` : ""}
+                  模板{item.templateSourceYear ? `(${item.templateSourceYear})` : ""}
                 </span>
               )}
-              {item.sourceProgramId && (
-                <span className="tag">已关联项目库</span>
-              )}
-              <span className="tag">{item.campusName}</span>
               {item.tierTag && (
                 <span className={`tag tier-badge tier-badge-${item.tierTag}`}>
                   {item.tierTag}
@@ -846,103 +877,54 @@ export function SavedCollegesWorkspace({
               {item.appStatus && (
                 <span className="tag tag-status-upcoming">{item.appStatus}</span>
               )}
-              <span className="tag" title={mat.displayText}>
-                材料 {mat.shortText}
-              </span>
-              {cf && (
-                <span className="tag conflict-badge">
-                  ⚠ {cf.date} {cf.exactTimeOverlap ? "时段重叠" : "面试撞车"}
+              {!item.isReferenceOnly && (
+                <span className="tag" title={mat.displayText}>
+                  材料 {mat.shortText}
                 </span>
               )}
-              {checkedToday ? (
-                <span className="tag tag-status-open">今日已巡检</span>
-              ) : diff === null ? (
-                <span className="tag stale-badge">尚未巡检</span>
-              ) : diff >= 3 ? (
-                <span className="tag stale-badge">已 {diff} 天未巡检</span>
-              ) : (
-                <span className="tag">{diff} 天前巡检</span>
+              {cf && (
+                <span className="tag conflict-badge">
+                  ⚠ {cf.date} {cf.exactTimeOverlap ? "重叠" : "撞车"}
+                </span>
               )}
             </div>
-            <div className="inst-title-row compact">
-              <SchoolEmblem
-                institutionId={item.institutionId}
-                name={item.schoolName}
-                size={34}
-                priority
-              />
-              <h3>
-                {item.institutionId !== "custom" ? (
-                  <Link href={`/schools/${item.institutionId}`}>
-                    {item.schoolName}
-                  </Link>
-                ) : (
-                  item.schoolName
-                )}{" "}
-                · {item.unitName}
-              </h3>
+
+            <div className="saved-card-links-row">
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                className="subtle-link program-primary-link"
+              >
+                查看官方原文 ↗
+              </a>
+              {scopeInfo && (
+                <Link href={buildScopedUpdatesHref(item)} className="subtle-link">
+                  查看{scopeInfo.kind === "institute" ? "院所" : scopeInfo.kind === "college" ? "学院" : "该校"}动态 →
+                </Link>
+              )}
+              {checkedToday ? (
+                <span className="subtle-meta">今日已巡检</span>
+              ) : diff !== null && diff >= 3 ? (
+                <span className="subtle-meta saved-stale-text">已 {diff} 天未巡检</span>
+              ) : null}
             </div>
-            {item.institutionId !== "custom" && (() => {
-              const scopeInfo = classifyFollowScope(item);
-              return (
-                <div className="saved-scope-link-row">
-                  <span className={`tag ${scopeInfo.kind === "school" ? "" : "tag-accent"}`}>
-                    {scopeInfo.label}
-                  </span>
-                  <Link href={buildScopedUpdatesHref(item)} className="subtle-link">
-                    查看{scopeInfo.kind === "institute" ? "院所" : scopeInfo.kind === "college" ? "学院" : "该校"}动态 →
-                  </Link>
-                </div>
-              );
-            })()}
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noreferrer"
-              className="subtle-link college-link"
-            >
-              {item.url} ↗
-            </a>
           </div>
 
-          <div className="app-head-actions">
-            <label className="tier-select-wrap">
-              <span className="sr-only">选择院校梯队</span>
-              <select
-                className="tier-select"
-                value={item.tierTag ?? ""}
-                onChange={(event) =>
-                  updateTierTag(item.id, event.target.value as FollowTierTag)
-                }
-                aria-label={`${item.schoolName} ${item.unitName} 梯队标签`}
-              >
-                {TIER_TAGS.map((t) => (
-                  <option key={t.value || "none"} value={t.value}>
-                    梯队：{t.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+          <div className="app-head-actions saved-card-actions-compact">
             <button
               type="button"
-              className={checkedToday ? "secondary-button" : "primary-button"}
-              onClick={() => toggleCheckedToday(item.id)}
-            >
-              {checkedToday ? "✓ 今日已巡检" : "标为今日已巡检"}
-            </button>
-            <button
-              type="button"
-              className="secondary-button"
+              className="secondary-button compact-btn"
               onClick={() =>
                 setExpandedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
               }
             >
-              {expanded ? "收起详情 ▲" : "申请详情 / 材料 ▼"}
+              {expanded ? "收起 ▲" : "详情 / 材料 ▼"}
             </button>
-            {isIntentStatus(item.appStatus) && (
+            {isIntentStatus(item.appStatus) && !item.isReferenceOnly && (
               <button
                 type="button"
-                className="primary-button"
+                className="primary-button compact-btn"
                 onClick={() => {
                   startApplication(item.id);
                   notify(`已开始申请：${item.schoolName} · ${item.unitName}`);
@@ -951,24 +933,78 @@ export function SavedCollegesWorkspace({
                 开始申请
               </button>
             )}
-            <button
-              type="button"
-              className="subtle-link"
-              onClick={() => handleDuplicateBatch(item.id)}
-              title="为同一学院再建一条不同批次记录（如夏令营+预推免）"
-            >
-              +新增批次
-            </button>
-            <button
-              type="button"
-              className="subtle-link"
-              onClick={() => {
-                removeFollow(item.id);
-                notify(`已取消关注：${item.schoolName} · ${item.unitName}`);
-              }}
-            >
-              取消关注
-            </button>
+            <div className="saved-card-more-wrap program-more-wrap">
+              <button
+                type="button"
+                className="subtle-link program-more-trigger"
+                aria-expanded={cardMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setOpenCardMenuId(cardMenuOpen ? null : item.id)}
+              >
+                更多 ▾
+              </button>
+              {cardMenuOpen && (
+                <div className="program-more-menu" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      toggleCheckedToday(item.id);
+                      setOpenCardMenuId(null);
+                    }}
+                  >
+                    {checkedToday ? "取消今日已巡检" : "标为今日已巡检"}
+                  </button>
+                  <div className="saved-menu-tier-row">
+                    <span className="subtle-meta">梯队：</span>
+                    {TIER_TAGS.map((t) => (
+                      <button
+                        key={t.value || "none"}
+                        type="button"
+                        className={`toggle-chip ${item.tierTag === t.value ? "active" : ""}`}
+                        onClick={() => {
+                          updateTierTag(item.id, t.value);
+                          setOpenCardMenuId(null);
+                        }}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setOpenCardMenuId(null);
+                      handleDuplicateBatch(item.id);
+                    }}
+                  >
+                    + 新增申请批次
+                  </button>
+                  {item.sourceProgramId && (
+                    <Link
+                      href={`/programs/${item.sourceProgramId}`}
+                      role="menuitem"
+                      onClick={() => setOpenCardMenuId(null)}
+                    >
+                      查看关联项目 →
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="saved-menu-danger"
+                    onClick={() => {
+                      setOpenCardMenuId(null);
+                      removeFollow(item.id);
+                      notify(`已取消关注：${item.schoolName} · ${item.unitName}`);
+                    }}
+                  >
+                    取消关注
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -2196,131 +2232,150 @@ export function SavedCollegesWorkspace({
 
           {/* 共享筛选条（表格 / 看板 / 卡片视图展示；总览与月历基于全量数据） */}
           {(viewMode === "table" || viewMode === "kanban" || viewMode === "cards") && (
-            <div className="toolbar-card coverage-toolbar">
-              <div className="navigator-filter-bar">
-                <div className="pill-filter-row" role="tablist" aria-label="状态筛选">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={filterMode === "all"}
-                    className={`pill-btn ${filterMode === "all" ? "active" : ""}`}
-                    onClick={() => setFilterMode("all")}
-                  >
-                    全部 ({items.length})
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={filterMode === "urgent"}
-                    className={`pill-btn ${filterMode === "urgent" ? "active" : ""}`}
-                    onClick={() => setFilterMode("urgent")}
-                  >
-                    7天内截止 ({stats.urgent})
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={filterMode === "unchecked"}
-                    className={`pill-btn ${filterMode === "unchecked" ? "active" : ""}`}
-                    onClick={() => setFilterMode("unchecked")}
-                  >
-                    今日待巡检 ({Math.max(0, items.length - stats.checked)})
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={filterMode === "stale"}
-                    className={`pill-btn ${filterMode === "stale" ? "active" : ""}`}
-                    onClick={() => setFilterMode("stale")}
-                  >
-                    超3天未巡检 ({stats.stale})
-                  </button>
-                </div>
-
-                <div className="pill-filter-row" aria-label="梯队与进度筛选">
-                  <button
-                    type="button"
-                    className={`toggle-chip ${tierFilter === "all" ? "active" : ""}`}
-                    onClick={() => setTierFilter("all")}
-                  >
-                    全部梯队
-                  </button>
-                  {TIER_TAGS.map((t) => (
-                    <button
-                      key={t.value || "none"}
-                      type="button"
-                      className={`toggle-chip ${tierFilter === t.value ? "active" : ""}`}
-                      onClick={() => setTierFilter(t.value)}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                  <select
-                    className="tier-select"
-                    value={statusFilter}
-                    onChange={(event) =>
-                      setStatusFilter(event.target.value as "all" | AppStatus)
-                    }
-                    aria-label="按申请进度筛选"
-                  >
-                    <option value="all">进度：全部</option>
-                    {ALLOWED_APP_STATUSES.map((st) => (
-                      <option key={st || "empty"} value={st}>
-                        进度：{st || "未设置"}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    className="tier-select"
-                    value={admissionYearFilter}
-                    onChange={(event) => setAdmissionYearFilter(event.target.value)}
-                    aria-label="按入学年份筛选"
-                  >
-                    <option value="all">入学年份：全部</option>
-                    {Array.from(
-                      new Set(items.map((i) => i.admissionYear).filter((y): y is string => Boolean(y))),
-                    )
-                      .sort()
-                      .map((yr) => (
-                        <option key={yr} value={yr}>
-                          {yr} 入学
-                        </option>
-                      ))}
-                  </select>
-                  {viewMode === "cards" && (
-                    <button
-                      type="button"
-                      className={`toggle-chip ${groupBySchool ? "active" : ""}`}
-                      onClick={() => setGroupBySchool((v) => !v)}
-                    >
-                      按学校分组
-                    </button>
-                  )}
-                </div>
-              </div>
-
+            <div className="toolbar-card coverage-toolbar saved-toolbar-v2">
               <div className="toolbar-filters saved-actions-row">
                 <input
                   type="search"
                   className="toolbar-search"
-                  placeholder="搜学校、简称、学院、批次或备注（如：中科大、清华计算机）"
+                  placeholder="搜学校、简称、学院或备注（如：中科大、清华计算机）"
                   value={keyword}
                   onChange={(event) => setKeyword(event.target.value)}
                   aria-label="筛选已关注院系"
                 />
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => void copyUncheckedUrls()}
-                >
-                  复制待查官网链接
-                </button>
               </div>
+
               <SearchDisambigHint
                 matches={ambiguousMatches}
                 remainderTokens={parsedKeyword?.remainderTokens ?? []}
                 onSelect={(next) => setKeyword(next)}
               />
+
+              <div className="pill-filter-row" role="tablist" aria-label="状态筛选">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={filterMode === "all"}
+                  className={`pill-btn ${filterMode === "all" ? "active" : ""}`}
+                  onClick={() => setFilterMode("all")}
+                >
+                  全部 ({items.length})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={filterMode === "urgent"}
+                  className={`pill-btn ${filterMode === "urgent" ? "active" : ""}`}
+                  onClick={() => setFilterMode("urgent")}
+                >
+                  7天内截止 ({stats.urgent})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={filterMode === "unchecked"}
+                  className={`pill-btn ${filterMode === "unchecked" ? "active" : ""}`}
+                  onClick={() => setFilterMode("unchecked")}
+                >
+                  今日待巡检 ({Math.max(0, items.length - stats.checked)})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={filterMode === "stale"}
+                  className={`pill-btn ${filterMode === "stale" ? "active" : ""}`}
+                  onClick={() => setFilterMode("stale")}
+                >
+                  超3天未巡检 ({stats.stale})
+                </button>
+              </div>
+
+              <details className="saved-more-filters">
+                <summary>
+                  更多筛选与工具
+                  {(tierFilter !== "all" ||
+                  statusFilter !== "all" ||
+                  admissionYearFilter !== "all" ||
+                  groupBySchool
+                    ? `（已选 ${
+                        (tierFilter !== "all" ? 1 : 0) +
+                        (statusFilter !== "all" ? 1 : 0) +
+                        (admissionYearFilter !== "all" ? 1 : 0) +
+                        (groupBySchool ? 1 : 0)
+                      } 项）`
+                    : "")}
+                </summary>
+                <div className="saved-more-filters-body">
+                  <div className="pill-filter-row" aria-label="梯队与进度筛选">
+                    <button
+                      type="button"
+                      className={`toggle-chip ${tierFilter === "all" ? "active" : ""}`}
+                      onClick={() => setTierFilter("all")}
+                    >
+                      全部梯队
+                    </button>
+                    {TIER_TAGS.map((t) => (
+                      <button
+                        key={t.value || "none"}
+                        type="button"
+                        className={`toggle-chip ${tierFilter === t.value ? "active" : ""}`}
+                        onClick={() => setTierFilter(t.value)}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="saved-more-controls-row">
+                    <select
+                      className="tier-select"
+                      value={statusFilter}
+                      onChange={(event) =>
+                        setStatusFilter(event.target.value as "all" | AppStatus)
+                      }
+                      aria-label="按申请进度筛选"
+                    >
+                      <option value="all">进度：全部</option>
+                      {ALLOWED_APP_STATUSES.map((st) => (
+                        <option key={st || "empty"} value={st}>
+                          进度：{st || "未设置"}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      className="tier-select"
+                      value={admissionYearFilter}
+                      onChange={(event) => setAdmissionYearFilter(event.target.value)}
+                      aria-label="按入学年份筛选"
+                    >
+                      <option value="all">入学年份：全部</option>
+                      {Array.from(
+                        new Set(items.map((i) => i.admissionYear).filter((y): y is string => Boolean(y))),
+                      )
+                        .sort()
+                        .map((yr) => (
+                          <option key={yr} value={yr}>
+                            {yr} 入学
+                          </option>
+                        ))}
+                    </select>
+                    {viewMode === "cards" && (
+                      <button
+                        type="button"
+                        className={`toggle-chip ${groupBySchool ? "active" : ""}`}
+                        onClick={() => setGroupBySchool((v) => !v)}
+                      >
+                        按学校分组
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="secondary-button compact-btn"
+                      onClick={() => void copyUncheckedUrls()}
+                    >
+                      复制待查官网链接
+                    </button>
+                  </div>
+                </div>
+              </details>
             </div>
           )}
 

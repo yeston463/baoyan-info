@@ -73,7 +73,7 @@ export function OverviewPanel({
   );
 
   const activeItems = useMemo(
-    () => items.filter((i) => !isEndedStatus(i.appStatus)),
+    () => items.filter((i) => !isEndedStatus(i.appStatus) && !i.isReferenceOnly),
     [items],
   );
 

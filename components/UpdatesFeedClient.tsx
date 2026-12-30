@@ -26,6 +26,7 @@ type UpdateItem = {
   doubleFirstClass: boolean;
   sourceUrl: string;
   title: string;
+  rawTitle?: string;
   articleUrl: string;
   publishedAtRaw: string | null;
   publishedDateKey?: string | null;
@@ -95,7 +96,11 @@ function inferBatchLabelFromTitle(title: string): string {
   return "";
 }
 
-export function UpdatesFeedClient() {
+export function UpdatesFeedClient({
+  schoolNameMap = {},
+}: {
+  schoolNameMap?: Record<string, string>;
+} = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlInst = (searchParams.get("inst") ?? "").trim();
@@ -613,7 +618,7 @@ export function UpdatesFeedClient() {
           )}
         </div>
 
-        <div className="updates-select-row">
+        <div className="updates-select-row updates-select-grid-22e">
           <select
             className="compact-filter-select"
             value={timeFilter}
@@ -662,33 +667,50 @@ export function UpdatesFeedClient() {
             <option value="official">官网发布日期 ↓</option>
             <option value="collected">本站新收录 ↓</option>
           </select>
-
-          {scope === "followed" && hasPreciseScopeActive && (
-            <label className="inline-toggle-label subtle-meta">
-              <input
-                type="checkbox"
-                checked={includeSchoolLevel}
-                onChange={(e) => setIncludeSchoolLevel(e.target.checked)}
-              />
-              含校级通用公告（独立分组）
-            </label>
-          )}
-
-          {(scope !== "all" ||
-            timeFilter !== "all" ||
-            typeFilter !== "all" ||
-            yearFilter !== "all" ||
-            keyword.trim()) && (
-            <button type="button" className="subtle-link" onClick={resetFilters}>
-              清空
-            </button>
-          )}
         </div>
+
+        {(scope === "followed" && hasPreciseScopeActive) ||
+        scope !== "all" ||
+        timeFilter !== "all" ||
+        typeFilter !== "all" ||
+        yearFilter !== "all" ||
+        keyword.trim() ? (
+          <div className="updates-toggle-actions-row">
+            {scope === "followed" && hasPreciseScopeActive && (
+              <label className="inline-toggle-label updates-school-group-toggle subtle-meta">
+                <input
+                  type="checkbox"
+                  checked={includeSchoolLevel}
+                  onChange={(e) => setIncludeSchoolLevel(e.target.checked)}
+                />
+                <span>含校级通用公告（独立分组）</span>
+              </label>
+            )}
+            {(scope !== "all" ||
+              timeFilter !== "all" ||
+              typeFilter !== "all" ||
+              yearFilter !== "all" ||
+              keyword.trim()) && (
+              <button
+                type="button"
+                className="subtle-link updates-clear-btn"
+                onClick={resetFilters}
+              >
+                清空筛选
+              </button>
+            )}
+          </div>
+        ) : null}
 
         {drillFilter && (
           <div className="updates-drilldown-bar" role="status">
             <span>
-              当前精准筛选：院校 <strong>{drillFilter.inst}</strong>
+              当前精准筛选：
+              <strong>
+                {schoolNameMap[drillFilter.inst] ??
+                  rows.find((r) => r.institutionId === drillFilter.inst)?.schoolName ??
+                  drillFilter.inst}
+              </strong>
               {drillFilter.college
                 ? ` · ${drillFilter.kind === "institute" ? "科研院所" : "学院"}「${drillFilter.college}」`
                 : "（整校视图）"}

@@ -50,6 +50,14 @@ DATE_RE = re.compile(r"(20\d{2}[-/.年]\d{1,2}[-/.月]\d{1,2})")
 FULL_DATE_RE = re.compile(
     r"^\s*(20\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?:\s*日)?(?:\s|$|T)"
 )
+GLUED_DD_YYYYMM_RE = re.compile(
+    r"^\s*([0-3]\d)\s*(20\d{2})[.\-/](0?[1-9]|1[0-2])(?:\s+|$)"
+)
+SPLIT_YYYYMM_RE = re.compile(r"^\s*(20\d{2})[.\-/年](0?[1-9]|1[0-2])\s*月?\s*$")
+SPLIT_DAY_RE = re.compile(r"^\s*([0-3]?\d)\s*日?\s*$")
+LEADING_BULLET_RE = re.compile(r"^[·•▪・\s\-–—]+")
+DATE_CLASS_RE = re.compile(r"(?:^|[-_\s])(time|date|day|month|year|pubdate|rq)(?:$|[-_\s])", re.I)
+TITLE_CLASS_RE = re.compile(r"(?:^|[-_\s])(name|title|txt|bt|subject)(?:$|[-_\s])", re.I)
 NAV_EXACT_LABELS = frozenset(
     {
         "登录",
@@ -101,30 +109,188 @@ def parse_official_date_key(raw: str | None) -> str | None:
     return parsed.isoformat()
 
 
+def parse_split_date_parts(parts: list[str]) -> str | None:
+    """解析独立或分离的日期 DOM 节点（如 ['18', '2026.09'] 或 ['2026-09-18']）。"""
+    cleaned = [re.sub(r"\s+", " ", p).strip() for p in parts if p and p.strip()]
+    if not cleaned:
+        return None
+    for part in cleaned:
+        direct = parse_official_date_key(part)
+        if direct:
+            return direct
+    joined = " ".join(cleaned)
+    gm = GLUED_DD_YYYYMM_RE.match(joined)
+    if gm:
+        day, year, month = int(gm.group(1)), int(gm.group(2)), int(gm.group(3))
+        try:
+            return date(year, month, day).isoformat()
+        except ValueError:
+            return None
+    day_val: int | None = None
+    ym_val: tuple[int, int] | None = None
+    for part in cleaned:
+        ym = SPLIT_YYYYMM_RE.match(part)
+        if ym:
+            ym_val = (int(ym.group(1)), int(ym.group(2)))
+            continue
+        dm = SPLIT_DAY_RE.match(part)
+        if dm and day_val is None:
+            day_val = int(dm.group(1))
+    if ym_val and day_val is not None:
+        try:
+            return date(ym_val[0], ym_val[1], day_val).isoformat()
+        except ValueError:
+            return None
+    return None
+
+
+def extract_date_and_clean_title(
+    raw_text: str,
+    *,
+    attr_title: str | None = None,
+    date_parts: list[str] | None = None,
+    title_parts: list[str] | None = None,
+) -> tuple[str, str | None, str | None]:
+    """优先使用独立日期节点与标题节点，其次解析粘连/内嵌日期；绝不删除 2027年 等招生年份。
+
+    返回 (clean_title, published_at_raw, published_date)。
+    """
+    norm_text = re.sub(r"\s+", " ", (raw_text or "")).strip()
+    parsed_date: str | None = None
+    raw_date: str | None = None
+
+    # 1. 优先独立日期 DOM 节点（如 <em>18</em><span>2026.09</span>）
+    if date_parts:
+        parsed_date = parse_split_date_parts(date_parts)
+        if parsed_date:
+            raw_date = parsed_date
+
+    # 2. 选择最干净的标题来源（DOM title/name 节点 > a[title] > 原始拼接文本）
+    dom_title = re.sub(r"\s+", " ", " ".join(title_parts or [])).strip()
+    clean_attr = re.sub(r"\s+", " ", (attr_title or "")).strip()
+    if dom_title and len(dom_title) >= 6:
+        candidate_title = dom_title
+    elif clean_attr and len(clean_attr) >= 6 and not GLUED_DD_YYYYMM_RE.match(clean_attr):
+        candidate_title = clean_attr
+    else:
+        candidate_title = norm_text
+
+    # 3. 处理 182026.09 / 18 2026.09 粘连前缀（只剥离前缀日期，保留 2027年）
+    gm = GLUED_DD_YYYYMM_RE.match(candidate_title)
+    if gm:
+        day, year, month = int(gm.group(1)), int(gm.group(2)), int(gm.group(3))
+        try:
+            iso = date(year, month, day).isoformat()
+            if not parsed_date:
+                parsed_date = iso
+                raw_date = iso
+            stripped = candidate_title[gm.end() :].strip(" -|[]()（）")
+            if len(stripped) >= 6:
+                candidate_title = stripped
+        except ValueError:
+            pass
+
+    if not parsed_date:
+        gm_raw = GLUED_DD_YYYYMM_RE.match(norm_text)
+        if gm_raw:
+            day, year, month = int(gm_raw.group(1)), int(gm_raw.group(2)), int(gm_raw.group(3))
+            try:
+                iso = date(year, month, day).isoformat()
+                parsed_date = iso
+                raw_date = iso
+            except ValueError:
+                pass
+
+    # 4. 兜底提取完整 YYYY-MM-DD（仅剥离精确匹配的完整日期，不误伤 2027年）
+    if not parsed_date:
+        dm = DATE_RE.search(norm_text)
+        if dm:
+            raw_date = dm.group(1)
+            parsed_date = parse_official_date_key(raw_date)
+            stripped = DATE_RE.sub("", candidate_title).strip(" -|[]()（）")
+            if len(stripped) >= 6:
+                candidate_title = stripped
+    elif DATE_RE.search(candidate_title):
+        stripped = DATE_RE.sub("", candidate_title).strip(" -|[]()（）")
+        if len(stripped) >= 6:
+            candidate_title = stripped
+
+    candidate_title = LEADING_BULLET_RE.sub("", candidate_title).strip()
+    if len(candidate_title) < 6:
+        candidate_title = LEADING_BULLET_RE.sub("", norm_text).strip()
+    return candidate_title[:240], raw_date, parsed_date
+
+
 class _LinkExtractor(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self._href: str | None = None
+        self._attr_title: str | None = None
         self._parts: list[str] = []
-        self.links: list[tuple[str, str]] = []
+        self._date_parts: list[str] = []
+        self._title_parts: list[str] = []
+        self._tag_stack: list[tuple[str, bool, bool]] = []
+        self.links: list[dict[str, object]] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag.lower() == "a":
-            attr_map = dict(attrs)
+        t = tag.lower()
+        attr_map = dict(attrs)
+        if t == "a":
             self._href = attr_map.get("href")
+            self._attr_title = attr_map.get("title")
             self._parts = []
+            self._date_parts = []
+            self._title_parts = []
+            self._tag_stack = []
+            return
+        if self._href is not None:
+            cls = attr_map.get("class") or ""
+            in_date = bool(self._tag_stack and self._tag_stack[-1][1]) or bool(
+                t == "time" or DATE_CLASS_RE.search(cls)
+            )
+            in_title = bool(self._tag_stack and self._tag_stack[-1][2]) or bool(
+                not in_date and TITLE_CLASS_RE.search(cls)
+            )
+            self._tag_stack.append((t, in_date, in_title))
 
     def handle_data(self, data: str) -> None:
-        if self._href is not None:
-            self._parts.append(data)
+        if self._href is None:
+            return
+        text = data.strip()
+        if not text:
+            return
+        self._parts.append(text)
+        if self._tag_stack and self._tag_stack[-1][1]:
+            self._date_parts.append(text)
+        elif self._tag_stack and self._tag_stack[-1][2]:
+            self._title_parts.append(text)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag.lower() == "a" and self._href is not None:
-            text = re.sub(r"\s+", " ", "".join(self._parts)).strip()
-            if text:
-                self.links.append((text, self._href))
+        t = tag.lower()
+        if t == "a" and self._href is not None:
+            raw_text = re.sub(r"\s+", " ", " ".join(self._parts)).strip()
+            if raw_text or self._title_parts or self._attr_title:
+                self.links.append(
+                    {
+                        "href": self._href,
+                        "text": raw_text,
+                        "attr_title": self._attr_title,
+                        "date_parts": list(self._date_parts),
+                        "title_parts": list(self._title_parts),
+                    }
+                )
             self._href = None
+            self._attr_title = None
             self._parts = []
+            self._date_parts = []
+            self._title_parts = []
+            self._tag_stack = []
+            return
+        if self._href is not None and self._tag_stack:
+            for i in range(len(self._tag_stack) - 1, -1, -1):
+                if self._tag_stack[i][0] == t:
+                    del self._tag_stack[i:]
+                    break
 
 
 def _stable_id(iid: str, article_url: str) -> str:
@@ -164,10 +330,21 @@ def _extract_from_source(
 
     base_host = (urlparse(source_url).hostname or "").lower()
     seen_urls: set[str] = set()
-    for text, href in parser.links:
+    for link in parser.links:
+        href = str(link["href"])
+        raw_text = str(link["text"])
+        attr_title = str(link["attr_title"]) if link.get("attr_title") else None
+        date_parts = [str(x) for x in (link.get("date_parts") or [])]  # type: ignore[union-attr]
+        title_parts = [str(x) for x in (link.get("title_parts") or [])]  # type: ignore[union-attr]
         if href.startswith(("javascript:", "mailto:", "#")):
             continue
-        if not is_relevant_announcement_title(text):
+        clean_title, raw_date, parsed_date = extract_date_and_clean_title(
+            raw_text,
+            attr_title=attr_title,
+            date_parts=date_parts,
+            title_parts=title_parts,
+        )
+        if not is_relevant_announcement_title(clean_title):
             continue
         abs_url = urljoin(source_url, href)
         parsed = urlparse(abs_url)
@@ -180,19 +357,14 @@ def _extract_from_source(
         if abs_url.rstrip("/") == source_url.rstrip("/") or abs_url in seen_urls:
             continue
         seen_urls.add(abs_url)
-        dm = DATE_RE.search(text)
-        raw_date = dm.group(1) if dm else None
-        clean_title = DATE_RE.sub("", text).strip(" -|[]()（）")
-        if len(clean_title) < 6:
-            clean_title = text
         found.append(
             {
                 "institution_id": iid,
                 "source_url": source_url,
-                "title": clean_title[:240],
+                "title": clean_title,
                 "article_url": abs_url[:1000],
                 "published_at_raw": raw_date,
-                "published_date": parse_official_date_key(raw_date),
+                "published_date": parsed_date,
             }
         )
         if len(found) >= 6:
@@ -214,7 +386,8 @@ def upsert_feed_updates(
     rows: list[dict[str, str | None]],
     now: datetime,
 ) -> tuple[int, bool]:
-    """幂等写入官网动态：重复巡检仅更新 last_checked_at，绝不覆盖 first_seen_at。
+    """幂等写入官网动态：重复巡检仅更新 last_checked_at。
+    绝不覆盖 title/first_seen_at 或已核验的非空 published_date。
     若目标库尚未执行 b6updatesdate01，自动降级仅写入基础列避免定时任务崩溃。
     """
     if not rows:

@@ -144,8 +144,12 @@ export function buildTodayTasks(
     });
   }
 
-  // 5. 关注学校的官网公开动态（含参考收藏的学校，最多带入 3 条）
-  const followedInstIds = new Set(items.filter((i) => !isEndedStatus(i.appStatus)).map((i) => i.institutionId));
+  // 5. 关注学校的官网公开动态（排除已结束与仅作参考的历史收藏，最多带入 3 条）
+  const followedInstIds = new Set(
+    items
+      .filter((i) => !isEndedStatus(i.appStatus) && !i.isReferenceOnly)
+      .map((i) => i.institutionId),
+  );
   let updateAdded = 0;
   for (const u of options?.followedUpdates ?? []) {
     if (updateAdded >= 3) break;

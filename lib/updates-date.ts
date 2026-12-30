@@ -14,6 +14,46 @@ export type UpdateFilterTab =
 
 const FULL_DATE_RE =
   /^\s*(20\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?:\s*日)?(?:\s|$|T)/;
+const GLUED_PREFIX_RE =
+  /^\s*([0-3]\d)\s*(20\d{2})[.\-/](0?[1-9]|1[0-2])(?:\s+|$)/;
+const LEADING_BULLET_RE = /^[·•▪・\s\-–—]+/;
+
+/**
+ * 兼容解析历史存量标题中的粘连日期前缀（如 `182026.09 2027年推荐免试...`）。
+ * 绝不删除 `2027年` 等招生年份，返回清理后的标题与校验通过的 YYYY-MM-DD。
+ */
+export function normalizeGluedAnnouncementTitle(rawTitle: string): {
+  title: string;
+  extractedDateKey: string | null;
+} {
+  const input = (rawTitle ?? "").normalize("NFKC").trim();
+  const gm = input.match(GLUED_PREFIX_RE);
+  if (gm) {
+    const day = Number(gm[1]);
+    const year = Number(gm[2]);
+    const month = Number(gm[3]);
+    const dt = new Date(Date.UTC(year, month - 1, day));
+    if (
+      dt.getUTCFullYear() === year &&
+      dt.getUTCMonth() === month - 1 &&
+      dt.getUTCDate() === day
+    ) {
+      const dateKey = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const stripped = input
+        .slice(gm[0].length)
+        .replace(LEADING_BULLET_RE, "")
+        .trim();
+      if (stripped.length >= 6) {
+        return { title: stripped, extractedDateKey: dateKey };
+      }
+      return { title: input, extractedDateKey: dateKey };
+    }
+  }
+  return {
+    title: input.replace(LEADING_BULLET_RE, "").trim() || input,
+    extractedDateKey: null,
+  };
+}
 
 /**
  * 严格解析官网公告原文日期为 YYYY-MM-DD。

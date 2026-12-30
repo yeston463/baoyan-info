@@ -12,6 +12,8 @@ import {
 } from "./directory-search";
 import {
   classifyUpdateDates,
+  normalizeGluedAnnouncementTitle,
+  parseOfficialDateKey,
   sortUpdates,
   type UpdateFilterTab,
   type UpdateSortMode,
@@ -38,6 +40,8 @@ export type UpdateRecordInput = {
 };
 
 export type EnrichedUpdateRecord = UpdateRecordInput & {
+  /** 原始采集标题（未清理前），保留供审计溯源 */
+  rawTitle?: string;
   publishedDateKey: string | null;
   collectedDateKey: string | null;
   lastCheckedAt: string;
@@ -197,16 +201,31 @@ export function queryUpdatesCollection(
   const enriched: EnrichedUpdateRecord[] = rows.map((r) => {
     monitoredSchools.add(r.institutionId);
     if (!latestSeenAt || r.firstSeenAt > latestSeenAt) latestSeenAt = r.firstSeenAt;
+    const normTitle = normalizeGluedAnnouncementTitle(r.title);
+    const effectiveRawDate =
+      r.publishedAtRaw ?? normTitle.extractedDateKey ?? null;
+    const resolvedPubDate =
+      parseOfficialDateKey(r.publishedAtRaw) ?? normTitle.extractedDateKey ?? null;
     const flags = classifyUpdateDates(
-      { publishedAtRaw: r.publishedAtRaw, firstSeenAt: r.firstSeenAt },
+      {
+        publishedAtRaw: effectiveRawDate,
+        publishedDateKey: resolvedPubDate,
+        firstSeenAt: r.firstSeenAt,
+      },
       todayKey,
     );
-    const noticeYear = extractUpdateYear(flags.publishedDateKey, r.publishedAtRaw);
+    const noticeYear = extractUpdateYear(flags.publishedDateKey, effectiveRawDate);
     if (noticeYear !== "unknown") yearSet.add(noticeYear);
-    const attr = attributeUpdateToCollege(r, collegeLookup);
+    const attr = attributeUpdateToCollege(
+      { ...r, title: normTitle.title },
+      collegeLookup,
+    );
     if (attr.attributionLevel === "college") collegeAttributedCount += 1;
     return {
       ...r,
+      rawTitle: r.title,
+      title: normTitle.title,
+      publishedAtRaw: effectiveRawDate,
       publishedDateKey: flags.publishedDateKey,
       collectedDateKey: flags.collectedDateKey,
       lastCheckedAt: r.lastCheckedAt ?? r.firstSeenAt,

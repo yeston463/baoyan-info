@@ -4,6 +4,8 @@ from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import sessionmaker
 
 from app.check_updates import (
+    _LinkExtractor,
+    extract_date_and_clean_title,
     is_relevant_announcement_title,
     parse_official_date_key,
     upsert_feed_updates,
@@ -133,4 +135,92 @@ def test_announcement_title_filter_positive_and_negative_samples():
     )
     assert is_relevant_announcement_title("2026年专职辅导员招聘选拔公告") is False
     assert is_relevant_announcement_title("研究生院办公家具采购公告") is False
+
+
+def test_tsinghua_split_date_dom_and_glued_prefix_preserve_admission_year():
+    html = """
+    <ul>
+      <li>
+        <a href="../../info/1011/3264.htm" target="_blank"
+           title="2027年推荐免试直硕、直博生履行正式报名手续的通知及资格复审要求">
+          <div class="time"><em>18</em><span>2026.09</span></div>
+          <div class="name">2027年推荐免试直硕、直博生履行正式报名手续的通知及资格复审要求</div>
+        </a>
+      </li>
+      <li>
+        <a href="../../info/1011/3258.htm" target="_blank"
+           title="清华大学2027年推荐免试调剂信息">
+          <div class="time"><em>10</em><span>2026.09</span></div>
+          <div class="name">清华大学2027年推荐免试调剂信息</div>
+        </a>
+      </li>
+    </ul>
+    """
+    parser = _LinkExtractor()
+    parser.feed(html)
+    assert len(parser.links) == 2
+
+    t1, raw1, d1 = extract_date_and_clean_title(
+        str(parser.links[0]["text"]),
+        attr_title=str(parser.links[0]["attr_title"]),
+        date_parts=parser.links[0]["date_parts"],  # type: ignore[arg-type]
+        title_parts=parser.links[0]["title_parts"],  # type: ignore[arg-type]
+    )
+    assert d1 == "2026-09-18"
+    assert raw1 == "2026-09-18"
+    assert t1 == "2027年推荐免试直硕、直博生履行正式报名手续的通知及资格复审要求"
+
+    # 纯文本粘连格式（存量脏数据兼容）也不得误删 2027年
+    t2, raw2, d2 = extract_date_and_clean_title(
+        "102026.09 清华大学2027年推荐免试调剂信息"
+    )
+    assert d2 == "2026-09-10"
+    assert raw2 == "2026-09-10"
+    assert t2 == "清华大学2027年推荐免试调剂信息"
+
+
+def test_recrawl_never_overwrites_manually_verified_title_or_date():
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    Session = sessionmaker(bind=engine)
+    t1 = datetime(2026, 12, 29, 2, 0, tzinfo=UTC)
+    t2 = t1 + timedelta(hours=6)
+
+    with Session() as session:
+        session.add(
+            Institution(
+                id="003",
+                canonical_name="清华大学",
+                province="北京",
+                city="北京",
+                moe_211=True,
+                moe_985=True,
+                needs_multi_campus_check=False,
+            )
+        )
+        session.commit()
+
+        verified_row = {
+            "institution_id": "003",
+            "source_url": "https://yz.tsinghua.edu.cn/zsxx/bszs/tjms.htm",
+            "title": "清华大学2027年推荐免试调剂信息",
+            "article_url": "https://yz.tsinghua.edu.cn/info/1011/3258.htm",
+            "published_at_raw": "2026-09-10",
+            "published_date": "2026-09-10",
+        }
+        upsert_feed_updates(session, [verified_row], t1)
+
+        bad_recrawl = {
+            **verified_row,
+            "title": "102026.09 清华大学2027年推荐免试调剂信息",
+            "published_at_raw": None,
+            "published_date": None,
+        }
+        upsert_feed_updates(session, [bad_recrawl], t2)
+        session.expire_all()
+        rec = session.scalar(select(SourceFeedUpdate))
+        assert rec is not None
+        assert rec.title == "清华大学2027年推荐免试调剂信息"
+        assert rec.published_date == "2026-09-10"
+        assert rec.published_at_raw == "2026-09-10"
 

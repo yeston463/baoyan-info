@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { UpdatesFeedClient } from "@/components/UpdatesFeedClient";
+import { loadSearchableSchools } from "@/lib/school-search-server";
 
 export const metadata: Metadata = {
   title: "官网动态监测｜保研信息网",
@@ -9,6 +10,11 @@ export const metadata: Metadata = {
 };
 
 export default function UpdatesPage() {
+  const schools = loadSearchableSchools();
+  const schoolNameMap: Record<string, string> = {};
+  for (const s of schools) {
+    schoolNameMap[s.id] = s.currentDisplayName || s.canonicalName;
+  }
   return (
     <Suspense
       fallback={
@@ -17,7 +23,7 @@ export default function UpdatesPage() {
         </div>
       }
     >
-      <UpdatesFeedClient />
+      <UpdatesFeedClient schoolNameMap={schoolNameMap} />
     </Suspense>
   );
 }

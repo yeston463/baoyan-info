@@ -337,30 +337,36 @@ export function ProgramsClient({
           </div>
         </div>
 
-        {/* 高频招生类型快捷标签（桌面与手机均常驻一行可横滑） */}
-        <div className="programs-quick-types" role="tablist" aria-label="高频招生类型筛选">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={programType === "all"}
-            className={`pill-btn ${programType === "all" ? "active" : ""}`}
-            onClick={() => setProgramType("all")}
-          >
-            全部 ({programs.length})
-          </button>
-          {facetOptions.types.map((t) => (
+        {/* 高频招生类型快捷标签（含渐隐与移动端滑动提示） */}
+        <div className="programs-quick-types-shell">
+          <div className="programs-quick-types" role="tablist" aria-label="高频招生类型筛选">
             <button
-              key={t}
               type="button"
               role="tab"
-              aria-selected={programType === t}
-              className={`pill-btn ${programType === t ? "active" : ""}`}
-              onClick={() => setProgramType(programType === t ? "all" : t)}
+              aria-selected={programType === "all"}
+              className={`pill-btn ${programType === "all" ? "active" : ""}`}
+              onClick={() => setProgramType("all")}
             >
-              {t} ({facetOptions.typeCounts.get(t) ?? 0})
+              全部 ({programs.length})
             </button>
-          ))}
+            {facetOptions.types.map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={programType === t}
+                className={`pill-btn ${programType === t ? "active" : ""}`}
+                onClick={() => setProgramType(programType === t ? "all" : t)}
+              >
+                {t} ({facetOptions.typeCounts.get(t) ?? 0})
+              </button>
+            ))}
+          </div>
+          <span className="programs-scroll-fade" aria-hidden="true" />
         </div>
+        <span className="programs-scroll-hint subtle-meta" aria-hidden="true">
+          ← 左右滑动查看更多招生类型 →
+        </span>
 
         <SearchDisambigHint
           matches={ambiguousMatches}
@@ -452,6 +458,9 @@ export function ProgramsClient({
 
           <span className="subtle-meta programs-result-count">
             匹配 <strong>{visible.length}</strong> / {programs.length} 项
+            {activeDrawerFilterCount + (keyword.trim() ? 1 : 0) > 0 && (
+              <> · 已选 <strong>{activeDrawerFilterCount + (keyword.trim() ? 1 : 0)}</strong> 项条件</>
+            )}
           </span>
 
           {hasActiveFilters && (
@@ -464,6 +473,9 @@ export function ProgramsClient({
         <div className="programs-mobile-summary-row">
           <span className="subtle-meta">
             匹配 <strong>{visible.length}</strong> / {programs.length} 项
+            {activeDrawerFilterCount + (keyword.trim() ? 1 : 0) > 0 && (
+              <> · 已选 <strong>{activeDrawerFilterCount + (keyword.trim() ? 1 : 0)}</strong> 项</>
+            )}
           </span>
           {hasActiveFilters && (
             <button type="button" className="subtle-link" onClick={resetFilters}>

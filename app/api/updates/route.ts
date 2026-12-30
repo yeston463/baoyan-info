@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
 
   const idsSig = institutionIds ? [...institutionIds].sort().join(",") : "";
   const tgtSig = followTargets ? [...followTargets].sort().join(",") : "";
-  const cacheKey = `upd:v5:${todayKey}:${institutionId}:${idsSig}:${tgtSig}:${includeSchoolLevel ? 1 : 0}:${q}:${tab}:${type}:${year}:${sortMode}:${page}:${limit}`;
+  const cacheKey = `upd:v6:${todayKey}:${institutionId}:${idsSig}:${tgtSig}:${includeSchoolLevel ? 1 : 0}:${q}:${tab}:${type}:${year}:${sortMode}:${page}:${limit}`;
   const cached = await cacheGetJson<Record<string, unknown>>(cacheKey);
   if (cached) {
     return NextResponse.json(cached, { headers: { "X-Cache": "HIT" } });
