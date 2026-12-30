@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { SavedCollegesWorkspace } from "@/components/SavedCollegesWorkspace";
-import { loadCuratedPrograms } from "@/lib/curated-programs";
+import { getProgramsReadMode, getPublicPrograms } from "@/lib/program-repository";
 import { loadSearchableSchools } from "@/lib/school-search-server";
 import { toCatalogSnapshots } from "@/lib/sync-merge";
 
@@ -10,8 +11,11 @@ export const metadata: Metadata = {
   description: "保研申请工作台：管理意向关注与正式申请、日程冲突检测、材料清单、多院系对比及静态 ICS/CSV 导出。",
 };
 
-export default function SavedPage() {
-  const { programs } = loadCuratedPrograms();
+export default async function SavedPage() {
+  if (getProgramsReadMode() !== "static") {
+    await connection();
+  }
+  const { programs } = await getPublicPrograms();
   const catalogSnapshots = toCatalogSnapshots(programs);
   const searchSchools = loadSearchableSchools();
   return (

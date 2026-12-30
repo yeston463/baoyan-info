@@ -1,17 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { MetadataRoute } from "next";
-import { loadCuratedPrograms } from "@/lib/curated-programs";
+import { connection } from "next/server";
+import { getProgramsReadMode, getPublicPrograms } from "@/lib/program-repository";
 import type { Institution } from "@/lib/types";
 
 const BASE_URL = "https://baoyan-info.vercel.app";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (getProgramsReadMode() !== "static") {
+    await connection();
+  }
   const covPath = path.join(process.cwd(), "public", "data", "coverage-index.json");
   const parsed = JSON.parse(fs.readFileSync(covPath, "utf8")) as {
     data: Institution[];
   };
-  const { programs } = loadCuratedPrograms();
+  const { programs } = await getPublicPrograms();
   const now = new Date();
   return [
     { url: BASE_URL, lastModified: now, changeFrequency: "weekly", priority: 1 },

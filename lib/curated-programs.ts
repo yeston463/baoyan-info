@@ -105,9 +105,14 @@ export function loadCuratedPrograms(
   dataDir = path.join(process.cwd(), "public", "data"),
 ): CuratedProgramsFile {
   const filePath = path.join(dataDir, "curated-programs.json");
-  const raw = JSON.parse(fs.readFileSync(filePath, "utf8")) as CuratedProgramsFile;
+  const raw = JSON.parse(fs.readFileSync(filePath, "utf8")) as CuratedProgramsFile & {
+    unpublishedIds?: string[];
+  };
+  const blocked = new Set(Array.isArray(raw.unpublishedIds) ? raw.unpublishedIds.map(String) : []);
   const provMap = loadProvinceMap(dataDir);
-  const programs = (Array.isArray(raw.programs) ? raw.programs : []).map((p) => {
+  const programs = (Array.isArray(raw.programs) ? raw.programs : [])
+    .filter((p) => !blocked.has(p.id))
+    .map((p) => {
     const geo = provMap.get(p.institutionId);
     return {
       ...p,

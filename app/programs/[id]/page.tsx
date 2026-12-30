@@ -1,31 +1,18 @@
-import fs from "node:fs";
-import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ProgramDetailClient } from "@/components/ProgramDetailClient";
-import { loadCuratedProgramById, loadCuratedPrograms } from "@/lib/curated-programs";
-import { parseAndVerifySnapshotJson } from "@/lib/programs-snapshot";
+import { loadCuratedPrograms } from "@/lib/curated-programs";
+import { getProgramsReadMode, getPublicProgramById } from "@/lib/program-repository";
 
 /**
- * 允许旧静态构建后新增的项目 ID 经动态路由打开（配合 DB 切换开关）。
+ * 允许旧静态构建后新增的项目 ID 经动态路由打开（配合 PROGRAMS_READ_MODE=db）。
  */
 export const dynamicParams = true;
 
-function isProgramExplicitlyUnpublished(id: string): boolean {
-  try {
-    const raw = fs.readFileSync(
-      path.join(process.cwd(), "public", "data", "curated-programs.json"),
-      "utf8",
-    );
-    const parsed = parseAndVerifySnapshotJson(raw);
-    return parsed.ok && parsed.snapshot.unpublishedIds.includes(id);
-  } catch {
-    return false;
-  }
-}
-
 export function generateStaticParams() {
+  if (getProgramsReadMode() !== "static") return [];
   const { programs } = loadCuratedPrograms();
   return programs.map((p) => ({ id: p.id }));
 }
@@ -35,12 +22,15 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
+  if (getProgramsReadMode() !== "static") {
+    await connection();
+  }
   const { id } = await params;
-  if (isProgramExplicitlyUnpublished(id)) {
+  const found = await getPublicProgramById(id);
+  if (found.status === "unpublished") {
     return { title: "该项目已下架｜保研信息网" };
   }
-  const found = loadCuratedProgramById(id);
-  if (!found) {
+  if (found.status !== "found") {
     return { title: "项目未找到｜保研信息网" };
   }
   const { program } = found;
@@ -59,8 +49,12 @@ export default async function ProgramDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  if (getProgramsReadMode() !== "static") {
+    await connection();
+  }
   const { id } = await params;
-  if (isProgramExplicitlyUnpublished(id)) {
+  const found = await getPublicProgramById(id);
+  if (found.status === "unpublished") {
     return (
       <section className="page-section">
         <div className="login-gate-card">
@@ -81,8 +75,7 @@ export default async function ProgramDetailPage({
       </section>
     );
   }
-  const found = loadCuratedProgramById(id);
-  if (!found) notFound();
+  if (found.status !== "found") notFound();
   return (
     <ProgramDetailClient
       program={found.program}
