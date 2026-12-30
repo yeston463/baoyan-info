@@ -835,3 +835,37 @@ class ProgramAnnouncementLink(Base):
     scope: Mapped[str] = mapped_column(String(16), default="draft", nullable=False)
     created_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+# ============================================================
+# 7. Batch 23C: 数据质量异常池
+# ============================================================
+
+
+class DataQualityIssue(Base):
+    """持久化数据质量待办：按 dedupe_key 幂等去重，修复可关闭，复发自动重开。"""
+
+    __tablename__ = "data_quality_issue"
+    __table_args__ = (
+        UniqueConstraint("dedupe_key", name="uq_dq_issue_dedupe_key"),
+        Index("ix_dq_issue_status_rule", "status", "rule_code"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_new_id)
+    dedupe_key: Mapped[str] = mapped_column(String(200), nullable=False)
+    entity_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    entity_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    rule_code: Mapped[str] = mapped_column(String(64), nullable=False)
+    severity: Mapped[str] = mapped_column(String(8), default="p1", nullable=False)
+    title: Mapped[str] = mapped_column(String(320), nullable=False)
+    evidence: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    suggestion: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    assignee: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # open / resolved / ignored
+    status: Mapped[str] = mapped_column(String(24), default="open", nullable=False)
+    resolution_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reopened_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    row_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    detected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

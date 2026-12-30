@@ -5,11 +5,21 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { escapeCsvCell } from "@/lib/csv-export";
 import { useUserStore } from "@/lib/user-store";
 
+import { AdminAuditAndRolesPanel } from "./admin/AdminAuditAndRolesPanel";
 import { AdminProgramsPanel } from "./admin/AdminProgramsPanel";
+import { AdminQualityPanel } from "./admin/AdminQualityPanel";
 import { AdminSidebarShell, type AdminPrincipalView } from "./admin/AdminSidebarShell";
 import { AdminUpdatesPanel } from "./admin/AdminUpdatesPanel";
 
-type AdminTab = "overview" | "updates" | "programs" | "feedback" | "channels" | "monitor";
+type AdminTab =
+  | "overview"
+  | "updates"
+  | "programs"
+  | "feedback"
+  | "channels"
+  | "quality"
+  | "monitor"
+  | "audit";
 type FeedbackStatusFilter = "pending" | "needs_verify" | "approved" | "rejected" | "all";
 type MissingFilter = "all" | "no_portal" | "no_wechat" | "both_missing";
 
@@ -595,9 +605,17 @@ export function AdminWorkspace() {
       title: "官方渠道维护",
       subtitle: "维护报名系统、推免专栏与官方微信公众号，同步刷新公开缓存。",
     },
+    quality: {
+      title: "数据质量中心",
+      subtitle: "10 类规则异常检测、幂等对账关闭/复发重开与防注入 CSV 导出。",
+    },
     monitor: {
       title: "采集监测管理",
       subtitle: "查看 GitHub Actions feed-watch 巡检最新捕获结果与受限来源。",
+    },
+    audit: {
+      title: "操作审计与角色",
+      subtitle: "筛选全部后台操作留痕，管理 viewer / editor / admin 具名权限。",
     },
   };
 
@@ -617,7 +635,9 @@ export function AdminWorkspace() {
           badge: overview?.feedback.pending || undefined,
         },
         { key: "channels", label: "官方渠道维护" },
+        { key: "quality", label: "数据质量中心" },
         { key: "monitor", label: "采集监测管理" },
+        { key: "audit", label: "操作审计与角色" },
       ]}
       activeKey={tab}
       onSelect={(k) => setTab(k as AdminTab)}
@@ -667,6 +687,17 @@ export function AdminWorkspace() {
               notify(`已创建项目草稿 ${json.programId}`);
             }
           }}
+        />
+      )}
+
+      {tab === "quality" && (
+        <AdminQualityPanel role={principal?.role ?? "viewer"} onNotice={(msg) => notify(msg)} />
+      )}
+
+      {tab === "audit" && (
+        <AdminAuditAndRolesPanel
+          role={principal?.role ?? "viewer"}
+          onNotice={(msg) => notify(msg)}
         />
       )}
 
