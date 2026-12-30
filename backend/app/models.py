@@ -651,6 +651,8 @@ class SourceFeedUpdate(Base):
         ),
         Index("ix_source_feed_first_seen", "first_seen_at"),
         Index("ix_source_feed_inst_seen", "institution_id", "first_seen_at"),
+        Index("ix_source_feed_hidden", "is_hidden"),
+        Index("ix_source_feed_verified", "manual_verified_at"),
     )
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_new_id)
@@ -665,3 +667,74 @@ class SourceFeedUpdate(Base):
     published_date: Mapped[str | None] = mapped_column(String(10), nullable=True)
     first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     last_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    # Batch 23A-1: 原始快照与人工校正/隐藏/归属/乐观锁（全部可空或带默认值，兼容历史记录）
+    raw_title: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    raw_published_at_text: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    raw_article_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
+    corrected_title: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    corrected_published_date: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    # school / college / institute / unknown（未知不得自动归为校级）
+    attribution_level: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    attribution_unit_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    attribution_unit_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    is_hidden: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    hidden_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    hidden_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    hidden_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    manual_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    manual_verified_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    linked_program_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    row_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AdminOperator(Base):
+    """具名后台操作者（viewer / editor / admin），仅保存 token SHA-256 摘要，不存明文口令。"""
+
+    __tablename__ = "admin_operator"
+    __table_args__ = (
+        Index("ix_admin_operator_role_enabled", "role", "enabled"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_new_id)
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    role: Mapped[str] = mapped_column(String(24), default="viewer", nullable=False)
+    token_sha256: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    row_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+class SourceFeedProposal(Base):
+    """editor 提交的公告校正提案：审核通过前不影响任何公开字段。"""
+
+    __tablename__ = "source_feed_proposal"
+    __table_args__ = (
+        Index("ix_source_feed_proposal_status", "status", "created_at"),
+        Index("ix_source_feed_proposal_feed", "feed_update_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=_new_id)
+    feed_update_id: Mapped[str] = mapped_column(
+        ForeignKey("source_feed_update.id", ondelete="CASCADE"), nullable=False
+    )
+    proposed_title: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    proposed_published_date: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    proposed_attribution_level: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    proposed_unit_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    proposed_unit_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    proposed_is_hidden: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    base_row_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    status: Mapped[str] = mapped_column(String(24), default="pending", nullable=False)
+    proposed_by: Mapped[str] = mapped_column(String(64), nullable=False)
+    reviewed_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

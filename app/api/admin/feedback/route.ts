@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequestAuthorized } from "@/lib/admin-auth";
+import { authorizeAdminRole } from "@/lib/admin-auth";
 import { getNeonSql, isNeonConfigured } from "@/lib/neon";
 
 export const runtime = "nodejs";
@@ -14,7 +14,7 @@ const ALLOWED_STATUS_FILTERS = new Set([
 ]);
 
 export async function GET(request: NextRequest) {
-  const auth = isAdminRequestAuthorized(request);
+  const auth = authorizeAdminRole(request, "viewer");
   if (!auth.ok) {
     return NextResponse.json(
       { error: auth.code, message: auth.message },

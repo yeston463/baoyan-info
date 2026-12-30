@@ -18,7 +18,8 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 import httpx
-from sqlalchemy import func, inspect, select
+from sqlalchemy import Boolean, Column, DateTime, Integer, String, case, func, inspect, select
+from sqlalchemy import table as sa_table
 
 from .db import configure_database, get_session_factory
 from .models import SourceFeedUpdate
@@ -372,13 +373,18 @@ def _extract_from_source(
     return iid, source_url, ("ok" if found else "empty"), found
 
 
+def _feed_table_columns(session) -> set[str]:
+    """探测目标库 source_feed_update 已存在的列（兼容未升级旧库）。"""
+    try:
+        return {c["name"] for c in inspect(session.bind).get_columns("source_feed_update")}
+    except Exception:
+        return set()
+
+
 def _table_has_b6_columns(session) -> bool:
     """检查目标数据库是否已应用 b6updatesdate01 迁移（避免未迁移时写入崩溃）。"""
-    try:
-        cols = {c["name"] for c in inspect(session.bind).get_columns("source_feed_update")}
-        return "published_date" in cols and "last_checked_at" in cols
-    except Exception:
-        return False
+    cols = _feed_table_columns(session)
+    return "published_date" in cols and "last_checked_at" in cols
 
 
 def upsert_feed_updates(
@@ -387,13 +393,16 @@ def upsert_feed_updates(
     now: datetime,
 ) -> tuple[int, bool]:
     """幂等写入官网动态：重复巡检仅更新 last_checked_at。
-    绝不覆盖 title/first_seen_at 或已核验的非空 published_date。
-    若目标库尚未执行 b6updatesdate01，自动降级仅写入基础列避免定时任务崩溃。
+    绝不覆盖 title/raw_*/corrected_*/is_hidden/manual_verified_*/row_version/first_seen_at
+    或已核验的非空 published_date。
+    若目标库尚未执行 b6updatesdate01 或 d1batch23a，自动降级兼容写入避免定时任务崩溃。
     """
+    cols = _feed_table_columns(session)
+    has_b6 = "published_date" in cols and "last_checked_at" in cols
+    has_23a = "raw_title" in cols and "is_hidden" in cols and "row_version" in cols
     if not rows:
-        return 0, _table_has_b6_columns(session)
+        return 0, has_b6
 
-    has_b6 = _table_has_b6_columns(session)
     before = int(session.scalar(select(func.count()).select_from(SourceFeedUpdate)) or 0)
 
     payload: list[dict[str, object]] = []
@@ -413,14 +422,74 @@ def upsert_feed_updates(
                 r["published_at_raw"]
             )
             rec["last_checked_at"] = now
+        if has_23a:
+            rec["raw_title"] = str(r.get("raw_title") or r["title"])
+            rec["raw_published_at_text"] = r.get("raw_published_at_text") or r["published_at_raw"]
+            rec["raw_article_url"] = str(r["article_url"])
+            rec["is_hidden"] = False
+            rec["row_version"] = 1
         payload.append(rec)
 
-    table = SourceFeedUpdate.__table__
+    # SQLAlchemy 会对 ORM Table 自动补 Python 侧 default 列（如 is_hidden/row_version），
+    # 面对尚未升级 b6/d1batch23a 的旧库时，必须按实际存在列构造轻量 Table。
+    base_col_defs = [
+        Column("id", String(64)),
+        Column("institution_id", String(16)),
+        Column("source_url", String(1024)),
+        Column("title", String(512)),
+        Column("article_url", String(1024)),
+        Column("title_hash", String(64)),
+        Column("published_at_raw", String(64)),
+        Column("first_seen_at", DateTime(timezone=True)),
+    ]
+    if has_b6:
+        base_col_defs.extend(
+            [
+                Column("published_date", String(10)),
+                Column("last_checked_at", DateTime(timezone=True)),
+            ]
+        )
+    if has_23a:
+        base_col_defs.extend(
+            [
+                Column("raw_title", String(512)),
+                Column("raw_published_at_text", String(128)),
+                Column("raw_article_url", String(1024)),
+                Column("corrected_published_date", String(10)),
+                Column("is_hidden", Boolean()),
+                Column("manual_verified_at", DateTime(timezone=True)),
+                Column("row_version", Integer()),
+            ]
+        )
+    table = (
+        SourceFeedUpdate.__table__
+        if (has_b6 and has_23a)
+        else sa_table("source_feed_update", *base_col_defs)
+    )
     if session.bind.dialect.name == "postgresql":
         from sqlalchemy.dialects.postgresql import insert as pg_insert
 
         stmt = pg_insert(table).values(payload)
-        if has_b6:
+        if has_b6 and has_23a:
+            stmt = stmt.on_conflict_do_update(
+                index_elements=["institution_id", "article_url"],
+                set_={
+                    "last_checked_at": stmt.excluded.last_checked_at,
+                    "published_date": case(
+                        (
+                            table.c.manual_verified_at.is_(None)
+                            & table.c.corrected_published_date.is_(None)
+                            & table.c.is_hidden.is_(False),
+                            func.coalesce(
+                                table.c.published_date,
+                                stmt.excluded.published_date,
+                            ),
+                        ),
+                        else_=table.c.published_date,
+                    ),
+                },
+            )
+        elif has_b6:
             stmt = stmt.on_conflict_do_update(
                 index_elements=["institution_id", "article_url"],
                 set_={
@@ -440,7 +509,26 @@ def upsert_feed_updates(
         from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
         stmt = sqlite_insert(table).values(payload)
-        if has_b6:
+        if has_b6 and has_23a:
+            stmt = stmt.on_conflict_do_update(
+                index_elements=["institution_id", "article_url"],
+                set_={
+                    "last_checked_at": stmt.excluded.last_checked_at,
+                    "published_date": case(
+                        (
+                            table.c.manual_verified_at.is_(None)
+                            & table.c.corrected_published_date.is_(None)
+                            & table.c.is_hidden.is_(False),
+                            func.coalesce(
+                                table.c.published_date,
+                                stmt.excluded.published_date,
+                            ),
+                        ),
+                        else_=table.c.published_date,
+                    ),
+                },
+            )
+        elif has_b6:
             stmt = stmt.on_conflict_do_update(
                 index_elements=["institution_id", "article_url"],
                 set_={

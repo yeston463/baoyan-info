@@ -3,10 +3,10 @@ import {
   ADMIN_COOKIE_NAME,
   ADMIN_SESSION_TTL_SECONDS,
   createAdminSessionCookieValue,
-  getAdminToken,
+  getAdminSigningSecret,
   isAdminConfigured,
-  isAdminRequestAuthorized,
-  verifyAdminToken,
+  resolveAdminPrincipal,
+  verifyOperatorToken,
 } from "@/lib/admin-auth";
 import { checkRateLimit } from "@/lib/redis";
 
@@ -15,11 +15,18 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   const configured = isAdminConfigured();
-  const auth = configured ? isAdminRequestAuthorized(request) : { ok: false as const };
+  const auth = configured ? resolveAdminPrincipal(request) : { ok: false as const };
   return NextResponse.json(
     {
       configured,
       authenticated: auth.ok,
+      principal: auth.ok
+        ? {
+            id: auth.principal.id,
+            name: auth.principal.name,
+            role: auth.principal.role,
+          }
+        : null,
     },
     { headers: { "Cache-Control": "no-store" } },
   );
@@ -30,7 +37,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error: "ADMIN_UNCONFIGURED",
-        message: "服务端未配置 ADMIN_TOKEN，请先在环境变量中配置后再登录。",
+        message: "服务端未配置 ADMIN_TOKEN 或 ADMIN_OPERATORS_JSON，请先配置环境变量。",
       },
       { status: 403 },
     );
@@ -57,15 +64,29 @@ export async function POST(request: NextRequest) {
   }
 
   const candidate = typeof body.token === "string" ? body.token : "";
-  if (!verifyAdminToken(candidate)) {
+  const principal = verifyOperatorToken(candidate);
+  if (!principal) {
     return NextResponse.json(
       { error: "INVALID_TOKEN", message: "管理员口令错误。" },
       { status: 401 },
     );
   }
 
-  const cookieVal = createAdminSessionCookieValue(getAdminToken());
-  const res = NextResponse.json({ authenticated: true });
+  const signingSecret = getAdminSigningSecret();
+  const cookieVal = createAdminSessionCookieValue(
+    signingSecret,
+    ADMIN_SESSION_TTL_SECONDS,
+    Date.now(),
+    principal,
+  );
+  const res = NextResponse.json({
+    authenticated: true,
+    principal: {
+      id: principal.id,
+      name: principal.name,
+      role: principal.role,
+    },
+  });
   res.cookies.set(ADMIN_COOKIE_NAME, cookieVal, {
     httpOnly: true,
     sameSite: "lax",
@@ -77,7 +98,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE() {
-  const res = NextResponse.json({ authenticated: false });
+  const res = NextResponse.json({ authenticated: false, principal: null });
   res.cookies.set(ADMIN_COOKIE_NAME, "", {
     httpOnly: true,
     sameSite: "lax",

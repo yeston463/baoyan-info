@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequestAuthorized } from "@/lib/admin-auth";
+import { newAuditId, sanitizeAuditPayload } from "@/lib/admin-audit";
+import { authorizeAdminRole } from "@/lib/admin-auth";
 import { getNeonSql, isNeonConfigured } from "@/lib/neon";
 import { cacheDeleteKey } from "@/lib/redis";
 import { isValidHttpUrl } from "@/lib/validation";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 const ALLOWED_KINDS = new Set(["portal_system", "wechat_mp", "tuimian_column"]);
 
 export async function GET(request: NextRequest) {
-  const auth = isAdminRequestAuthorized(request);
+  const auth = authorizeAdminRole(request, "viewer");
   if (!auth.ok) {
     return NextResponse.json(
       { error: auth.code, message: auth.message },
@@ -67,7 +68,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = isAdminRequestAuthorized(request);
+  const auth = authorizeAdminRole(request, "admin");
   if (!auth.ok) {
     return NextResponse.json(
       { error: auth.code, message: auth.message },
@@ -127,17 +128,37 @@ export async function POST(request: NextRequest) {
   if (!sql) return NextResponse.json({ error: "DB_OFFLINE" }, { status: 503 });
 
   const id = crypto.randomBytes(16).toString("hex");
+  const auditId = newAuditId();
+  const reason = sourceNote || "后台手动维护";
+  const afterJson = JSON.stringify(
+    sanitizeAuditPayload({ institutionId, channelKind, label, value, sourceNote }),
+  );
+
+  // 单条原子 CTE：渠道写入与 audit_log 处于同一 PostgreSQL 事务中
   const rows = (await sql`
-    INSERT INTO official_channel_meta
-      (id, institution_id, channel_kind, label, value, source_note, updated_at)
-    VALUES
-      (${id}, ${institutionId}, ${channelKind}, ${label}, ${value}, ${sourceNote}, NOW())
-    ON CONFLICT (institution_id, channel_kind, value)
-    DO UPDATE SET
-      label = EXCLUDED.label,
-      source_note = EXCLUDED.source_note,
-      updated_at = NOW()
-    RETURNING id, institution_id, channel_kind, label, value, source_note, updated_at
+    WITH upserted AS (
+      INSERT INTO official_channel_meta
+        (id, institution_id, channel_kind, label, value, source_note, updated_at)
+      VALUES
+        (${id}, ${institutionId}, ${channelKind}, ${label}, ${value}, ${sourceNote}, NOW())
+      ON CONFLICT (institution_id, channel_kind, value)
+      DO UPDATE SET
+        label = EXCLUDED.label,
+        source_note = EXCLUDED.source_note,
+        updated_at = NOW()
+      RETURNING id, institution_id, channel_kind, label, value, source_note, updated_at
+    ),
+    audit AS (
+      INSERT INTO audit_log
+        (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
+      SELECT
+        ${auditId}, ${auth.principal.role}, ${auth.principal.id}, 'official_channel.upsert',
+        'official_channel_meta', u.id, NULL, ${afterJson}::json, ${reason}, NOW()
+      FROM upserted u
+      RETURNING id
+    )
+    SELECT u.id, u.institution_id, u.channel_kind, u.label, u.value, u.source_note, u.updated_at
+    FROM upserted u
   `) as Array<Record<string, unknown>>;
 
   const saved = rows[0];
@@ -148,20 +169,11 @@ export async function POST(request: NextRequest) {
   ]);
   const cacheCleared = cacheResults.every(Boolean);
 
-  const auditId = crypto.randomBytes(16).toString("hex");
-  await sql`
-    INSERT INTO audit_log
-      (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
-    VALUES
-      (${auditId}, 'admin', 'admin_token', 'official_channel.upsert', 'official_channel_meta',
-       ${String(saved.id)}, NULL, ${JSON.stringify(saved)}::json, ${sourceNote || "后台手动维护"}, NOW())
-  `;
-
   return NextResponse.json({ data: saved, auditId, cacheCleared }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {
-  const auth = isAdminRequestAuthorized(request);
+  const auth = authorizeAdminRole(request, "admin");
   if (!auth.ok) {
     return NextResponse.json(
       { error: auth.code, message: auth.message },
@@ -179,10 +191,34 @@ export async function DELETE(request: NextRequest) {
   const sql = getNeonSql();
   if (!sql) return NextResponse.json({ error: "DB_OFFLINE" }, { status: 503 });
 
+  const auditId = newAuditId();
+  // 单条原子 CTE：删除与 audit_log 同事务
   const deleted = (await sql`
-    DELETE FROM official_channel_meta
-    WHERE id = ${id}
-    RETURNING id, institution_id, channel_kind, label, value, source_note
+    WITH removed AS (
+      DELETE FROM official_channel_meta
+      WHERE id = ${id}
+      RETURNING id, institution_id, channel_kind, label, value, source_note
+    ),
+    audit AS (
+      INSERT INTO audit_log
+        (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
+      SELECT
+        ${auditId}, ${auth.principal.role}, ${auth.principal.id}, 'official_channel.delete',
+        'official_channel_meta', r.id,
+        json_build_object(
+          'id', r.id,
+          'institutionId', r.institution_id,
+          'channelKind', r.channel_kind,
+          'label', r.label,
+          'value', r.value,
+          'sourceNote', r.source_note
+        ),
+        NULL, '后台手动移除官方渠道', NOW()
+      FROM removed r
+      RETURNING id
+    )
+    SELECT id, institution_id, channel_kind, label, value, source_note
+    FROM removed
   `) as Array<Record<string, unknown>>;
 
   if (deleted.length === 0) {
@@ -196,15 +232,6 @@ export async function DELETE(request: NextRequest) {
     cacheDeleteKey("ch:summary:v1"),
   ]);
   const cacheCleared = cacheResults.every(Boolean);
-
-  const auditId = crypto.randomBytes(16).toString("hex");
-  await sql`
-    INSERT INTO audit_log
-      (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
-    VALUES
-      (${auditId}, 'admin', 'admin_token', 'official_channel.delete', 'official_channel_meta',
-       ${id}, ${JSON.stringify(row)}::json, NULL, '后台手动移除官方渠道', NOW())
-  `;
 
   return NextResponse.json({ deleted: true, auditId, cacheCleared });
 }

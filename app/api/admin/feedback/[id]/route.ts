@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequestAuthorized } from "@/lib/admin-auth";
+import { newAuditId, sanitizeAuditPayload } from "@/lib/admin-audit";
+import { authorizeAdminRole } from "@/lib/admin-auth";
 import { getNeonSql, isNeonConfigured } from "@/lib/neon";
 import { cacheDeleteKey } from "@/lib/redis";
 import { isValidHttpUrl } from "@/lib/validation";
@@ -14,13 +15,15 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
-  const auth = isAdminRequestAuthorized(request);
+  const auth = authorizeAdminRole(request, "admin");
   if (!auth.ok) {
     return NextResponse.json(
       { error: auth.code, message: auth.message },
       { status: auth.status },
     );
   }
+  const actorId = auth.principal.id;
+  const actorType = auth.principal.role;
 
   if (!isNeonConfigured()) {
     return NextResponse.json(
@@ -193,19 +196,21 @@ export async function PATCH(
         ? "needs_verify"
         : "approved";
 
-  const auditId = crypto.randomBytes(16).toString("hex");
+  const auditId = newAuditId();
   const allowedPrevStatuses =
     action === "needs_verify" ? ["pending"] : ["pending", "needs_verify"];
 
-  const beforeJson = JSON.stringify({
-    feedbackStatus: prevStatus,
-    kind,
-    unitId,
-    suggestedUrl: fb.suggested_url ?? null,
-    wechatName: fb.wechat_name ?? null,
-    existingChannelCount: beforeChannels.length,
-    targetSourceUrl: targetSource ? String(targetSource.url) : null,
-  });
+  const beforeJson = JSON.stringify(
+    sanitizeAuditPayload({
+      feedbackStatus: prevStatus,
+      kind,
+      unitId,
+      suggestedUrl: fb.suggested_url ?? null,
+      wechatName: fb.wechat_name ?? null,
+      existingChannelCount: beforeChannels.length,
+      targetSourceUrl: targetSource ? String(targetSource.url) : null,
+    }),
+  );
 
   // 2. 单条原子数据修改 CTE（全成功或全回滚，并发双点只会命中一次）
   let appliedTarget: "channel" | "official_source" | "audit_only" = "audit_only";
@@ -246,7 +251,7 @@ export async function PATCH(
           INSERT INTO audit_log
             (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
           SELECT
-            ${auditId}, 'admin', 'admin_token', ${`link_feedback.${action}`}, 'link_feedback', ${id},
+            ${auditId}, ${actorType}, ${actorId}, ${`link_feedback.${action}`}, 'link_feedback', ${id},
             ${beforeJson}::json, ${afterJson}::json, ${reviewReason || sourceNote}, NOW()
           FROM claimed
           RETURNING id
@@ -314,7 +319,7 @@ export async function PATCH(
           INSERT INTO audit_log
             (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
           SELECT
-            ${auditId}, 'admin', 'admin_token', ${`link_feedback.${action}`}, 'link_feedback', ${id},
+            ${auditId}, ${actorType}, ${actorId}, ${`link_feedback.${action}`}, 'link_feedback', ${id},
             ${beforeJson}::json, ${afterJson}::json, ${reviewReason || sourceNote}, NOW()
           FROM claimed
           RETURNING id
@@ -397,7 +402,7 @@ export async function PATCH(
           INSERT INTO audit_log
             (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
           SELECT
-            ${auditId}, 'admin', 'admin_token', ${`link_feedback.${action}`}, 'link_feedback', ${id},
+            ${auditId}, ${actorType}, ${actorId}, ${`link_feedback.${action}`}, 'link_feedback', ${id},
             ${beforeJson}::json, ${afterJson}::json, ${reviewReason || sourceNote}, NOW()
           FROM claimed
           RETURNING id
@@ -453,7 +458,7 @@ export async function PATCH(
           INSERT INTO audit_log
             (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
           SELECT
-            ${auditId}, 'admin', 'admin_token', ${`link_feedback.${action}`}, 'link_feedback', ${id},
+            ${auditId}, ${actorType}, ${actorId}, ${`link_feedback.${action}`}, 'link_feedback', ${id},
             ${beforeJson}::json, ${afterJson}::json, ${reviewReason || sourceNote}, NOW()
           FROM claimed
           RETURNING id
@@ -489,7 +494,7 @@ export async function PATCH(
         INSERT INTO audit_log
           (id, actor_type, actor_id, action, entity_type, entity_id, before_json, after_json, reason, created_at)
         SELECT
-          ${auditId}, 'admin', 'admin_token', ${`link_feedback.${action}`}, 'link_feedback', ${id},
+          ${auditId}, ${actorType}, ${actorId}, ${`link_feedback.${action}`}, 'link_feedback', ${id},
           ${beforeJson}::json, ${afterJson}::json, ${reviewReason || sourceNote}, NOW()
         FROM claimed
         RETURNING id
