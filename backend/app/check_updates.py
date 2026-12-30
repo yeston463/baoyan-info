@@ -50,9 +50,40 @@ DATE_RE = re.compile(r"(20\d{2}[-/.年]\d{1,2}[-/.月]\d{1,2})")
 FULL_DATE_RE = re.compile(
     r"^\s*(20\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})(?:\s*日)?(?:\s|$|T)"
 )
-SKIP_TITLE_RE = re.compile(
-    r"(登录|注册|更多|首页|下一页|上一页|下载|返回|English|关于我们|民主推荐|干部选拔|办公室副主任|主任秘书|岗位聘任)"
+NAV_EXACT_LABELS = frozenset(
+    {
+        "登录",
+        "注册",
+        "登录/注册",
+        "更多",
+        "查看更多",
+        "首页",
+        "返回首页",
+        "下一页",
+        "上一页",
+        "下载",
+        "返回",
+        "English",
+        "关于我们",
+        "联系我们",
+        "友情链接",
+    }
 )
+IRRELEVANT_NOTICE_RE = re.compile(
+    r"(民主推荐|干部选拔|干部任免|办公室副主任|主任秘书|岗位聘任|教职工招聘|专职辅导员招聘|人才引进|招标公告|采购公告|中标公示|资产处置|停电通知|停水通知)"
+)
+
+
+def is_relevant_announcement_title(raw_title: str) -> bool:
+    """三层标题判定：1) 精确排除独立导航文案 2) 排除明确无关公告 3) 命中招生关键词。"""
+    text = re.sub(r"\s+", " ", (raw_title or "")).strip()
+    if len(text) < 8 or len(text) > 120:
+        return False
+    if text in NAV_EXACT_LABELS:
+        return False
+    if IRRELEVANT_NOTICE_RE.search(text):
+        return False
+    return bool(KEYWORD_RE.search(text))
 
 
 def parse_official_date_key(raw: str | None) -> str | None:
@@ -136,11 +167,7 @@ def _extract_from_source(
     for text, href in parser.links:
         if href.startswith(("javascript:", "mailto:", "#")):
             continue
-        if len(text) < 8 or len(text) > 120:
-            continue
-        if SKIP_TITLE_RE.search(text):
-            continue
-        if not KEYWORD_RE.search(text):
+        if not is_relevant_announcement_title(text):
             continue
         abs_url = urljoin(source_url, href)
         parsed = urlparse(abs_url)

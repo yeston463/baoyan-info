@@ -919,8 +919,41 @@ export function analyzeSyncConflict(
 export type SyncMergeDecision = "local" | "remote";
 export type SyncDeleteDecision = "keep" | "delete";
 
+export function getUnresolvedSyncConflicts(
+  analysis: SyncAnalysisResult,
+  fieldDecisions: Record<string, SyncMergeDecision>,
+  deleteDecisions: Record<string, SyncDeleteDecision>,
+): {
+  unresolvedDeleteIds: string[];
+  unresolvedFieldKeys: string[];
+  totalUnresolved: number;
+} {
+  const unresolvedDeleteIds = analysis.deleteConflicts
+    .filter((dc) => deleteDecisions[dc.id] !== "keep" && deleteDecisions[dc.id] !== "delete")
+    .map((dc) => dc.id);
+
+  const unresolvedFieldKeys: string[] = [];
+  for (const cf of analysis.conflicts) {
+    const wholeFallback = fieldDecisions[cf.id];
+    for (const fc of cf.fieldConflicts) {
+      const k = `${cf.id}::${fc.key}`;
+      if (!fieldDecisions[k] && !wholeFallback) {
+        unresolvedFieldKeys.push(k);
+      }
+    }
+  }
+
+  return {
+    unresolvedDeleteIds,
+    unresolvedFieldKeys,
+    totalUnresolved: unresolvedDeleteIds.length + unresolvedFieldKeys.length,
+  };
+}
+
 /**
- * 执行逐字段 / 删除冲突合并；未显式决定的冲突默认保留本机，绝不静默覆盖或复活删除。
+ * 执行逐字段 / 删除冲突合并：
+ * - 删除冲突必须显式传入 "keep" 或 "delete"，缺失时直接抛错，严禁默认删除或静默丢弃。
+ * - 普通字段冲突未显式决定时保守保留本机（UI 层另展示清晰“待处理”提示）。
  */
 export function applyThreeWaySyncMerge(
   analysis: SyncAnalysisResult,
@@ -928,6 +961,13 @@ export function applyThreeWaySyncMerge(
   deleteDecisions: Record<string, SyncDeleteDecision> = {},
   nowIso: string = new Date().toISOString(),
 ): FollowedCollegeItem[] {
+  for (const dc of analysis.deleteConflicts) {
+    const pick = deleteDecisions[dc.id];
+    if (pick !== "keep" && pick !== "delete") {
+      throw new Error(`删除冲突尚未确认：${dc.label}`);
+    }
+  }
+
   const merged: FollowedCollegeItem[] = [
     ...analysis.onlyRemote,
     ...analysis.onlyLocal,
@@ -936,8 +976,7 @@ export function applyThreeWaySyncMerge(
   ];
 
   for (const dc of analysis.deleteConflicts) {
-    const pick =
-      deleteDecisions[dc.id] ?? (dc.deletedSide === "remote" ? "keep" : "delete");
+    const pick = deleteDecisions[dc.id];
     if (pick === "keep") merged.push({ ...dc.survivingItem, updatedAt: nowIso });
   }
 

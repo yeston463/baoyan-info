@@ -3,7 +3,11 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import sessionmaker
 
-from app.check_updates import parse_official_date_key, upsert_feed_updates
+from app.check_updates import (
+    is_relevant_announcement_title,
+    parse_official_date_key,
+    upsert_feed_updates,
+)
 from app.models import Base, Institution, SourceFeedUpdate
 
 
@@ -105,3 +109,28 @@ def test_upsert_adapts_safely_when_b6_columns_not_yet_migrated():
         assert inserted == 1
         inserted_dup, _ = upsert_feed_updates(session, [row], now + timedelta(hours=1))
         assert inserted_dup == 0
+
+
+def test_announcement_title_filter_positive_and_negative_samples():
+    # 真实招生公告包含“注册”、“下载”、“登录”等词，绝不能被误过滤
+    assert is_relevant_announcement_title("2027年推免报名系统注册通知") is True
+    assert is_relevant_announcement_title("夏令营申请材料下载") is True
+    assert is_relevant_announcement_title("2027年接收推荐免试研究生登录报名须知") is True
+    assert is_relevant_announcement_title("2027年全国优秀大学生夏令营招生简章") is True
+
+    # 独立导航文字应精确排除
+    assert is_relevant_announcement_title("注册") is False
+    assert is_relevant_announcement_title("下载") is False
+    assert is_relevant_announcement_title("登录/注册") is False
+    assert is_relevant_announcement_title("关于我们") is False
+
+    # 明确无关公告（干部选拔/采购招标等）必须排除
+    assert (
+        is_relevant_announcement_title(
+            "关于在研究生院范围内以民主推荐方式选拔研究生院办公室副主任、质量与专业学位处主任秘书的公告"
+        )
+        is False
+    )
+    assert is_relevant_announcement_title("2026年专职辅导员招聘选拔公告") is False
+    assert is_relevant_announcement_title("研究生院办公家具采购公告") is False
+

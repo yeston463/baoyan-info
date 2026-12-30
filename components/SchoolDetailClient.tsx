@@ -13,6 +13,13 @@ import { type ChannelMetaItem, OfficialChannelsBlock } from "./OfficialChannelsB
 import { SchoolEmblem } from "./SchoolEmblem";
 import { SchoolHistoryTimeline } from "./SchoolHistoryTimeline";
 
+function formatGluedAnnouncementDate(raw: string): string {
+  return raw.replace(
+    /(^|[^\d])([0-3]\d)(20\d{2})\.(0[1-9]|1[0-2])(?=\s|$)/g,
+    "$1$3.$4.$2",
+  );
+}
+
 const UNIT_TYPE_LABELS: Record<string, string> = {
   all: "全部",
   college: "学院",
@@ -365,11 +372,13 @@ export function SchoolDetailClient({
           <ul className="college-list">
             {filteredTuimian.map((src) => {
               const cleanLabel =
-                (src.scopeNote ?? "推荐免试/夏令营专栏")
-                  .replace(/^推免\/夏令营候选栏目：/, "")
-                  .replace(/^推免\/夏令营官方入口：/, "")
-                  .split("（来源页：")[0]
-                  .split("（公开搜索核验：")[0] || "推荐免试/夏令营专栏";
+                formatGluedAnnouncementDate(
+                  (src.scopeNote ?? "推荐免试/夏令营专栏")
+                    .replace(/^推免\/夏令营候选栏目：/, "")
+                    .replace(/^推免\/夏令营官方入口：/, "")
+                    .split("（来源页：")[0]
+                    .split("（公开搜索核验：")[0] || "推荐免试/夏令营专栏",
+                );
               const followed = isFollowed(src.id);
               return (
                 <li key={src.id} className="college-row">

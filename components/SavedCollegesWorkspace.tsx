@@ -32,6 +32,7 @@ import {
   analyzeThreeWaySync,
   applyThreeWaySyncMerge,
   detectCatalogDiffDetails,
+  getUnresolvedSyncConflicts,
   type ProgramCatalogSnapshot,
   type SyncDeleteDecision,
   type SyncMergeDecision,
@@ -1835,6 +1836,12 @@ export function SavedCollegesWorkspace({
         {syncConflict && (() => {
           const syncBase = readStoredSyncBase();
           const analysis = analyzeThreeWaySync(syncBase, items, syncConflict.remoteItems);
+          const unresolved = getUnresolvedSyncConflicts(
+            analysis,
+            syncDecisions,
+            syncDeleteDecisions,
+          );
+          const hasUnresolvedDeletes = unresolved.unresolvedDeleteIds.length > 0;
           const autoMergedCount = analysis.autoMergedItems.length;
           return (
             <div className="sync-conflict-box" role="alert">
@@ -1847,9 +1854,19 @@ export function SavedCollegesWorkspace({
                   自动合并 {autoMergedCount} 项 · 仅本机新增 {analysis.onlyLocal.length} 项 ·
                   仅云端新增 {analysis.onlyRemote.length} 项 · 已删除同步{" "}
                   {analysis.deletedLocally.length + analysis.deletedRemotely.length} 项 ·
-                  需确认冲突{" "}
+                  待确认冲突{" "}
                   <strong>{analysis.conflicts.length + analysis.deleteConflicts.length}</strong>{" "}
                   项
+                  {hasUnresolvedDeletes && (
+                    <span className="tag tag-status-warn" style={{ marginLeft: 6 }}>
+                      {unresolved.unresolvedDeleteIds.length} 项删除冲突未确认
+                    </span>
+                  )}
+                  {unresolved.unresolvedFieldKeys.length > 0 && (
+                    <span className="tag" style={{ marginLeft: 6 }}>
+                      {unresolved.unresolvedFieldKeys.length} 处字段未显式选择（默认留本机）
+                    </span>
+                  )}
                 </p>
               </div>
 
@@ -1869,17 +1886,22 @@ export function SavedCollegesWorkspace({
               {analysis.deleteConflicts.length > 0 && (
                 <ul className="sync-conflict-list">
                   {analysis.deleteConflicts.map((dc) => {
-                    const pick =
-                      syncDeleteDecisions[dc.id] ??
-                      (dc.deletedSide === "remote" ? "keep" : "delete");
+                    const pick = syncDeleteDecisions[dc.id];
                     return (
                       <li key={`del-${dc.id}`} className="sync-conflict-item">
                         <div>
-                          <strong>删除冲突 · {dc.label}</strong>
+                          <strong>
+                            删除冲突 · {dc.label}
+                            {!pick && (
+                              <span className="tag tag-status-warn" style={{ marginLeft: 6 }}>
+                                待选择
+                              </span>
+                            )}
+                          </strong>
                           <div className="subtle-meta">
                             {dc.deletedSide === "remote"
-                              ? "云端已删除，本机有修改"
-                              : "本机已删除，云端有修改"}
+                              ? "云端已删除，本机有修改（必须手动选择）"
+                              : "本机已删除，云端有修改（必须手动选择）"}
                           </div>
                         </div>
                         <div className="pill-filter-row">
@@ -1923,11 +1945,17 @@ export function SavedCollegesWorkspace({
                       <div className="sync-field-conflicts">
                         {cf.fieldConflicts.map((fc) => {
                           const dKey = `${cf.id}::${fc.key}`;
-                          const pick = syncDecisions[dKey] ?? "local";
+                          const explicitPick = syncDecisions[dKey];
+                          const pick = explicitPick ?? "local";
                           return (
                             <div key={dKey} className="sync-field-row">
                               <div className="sync-field-values">
-                                <strong>{fc.label}</strong>
+                                <strong>
+                                  {fc.label}
+                                  {!explicitPick && (
+                                    <em className="field-source-chip">待确认·暂留本机</em>
+                                  )}
+                                </strong>
                                 <span className="subtle-meta">
                                   本机：{fc.localDisplay} | 云端：{fc.remoteDisplay}
                                 </span>
@@ -1965,8 +1993,13 @@ export function SavedCollegesWorkspace({
                 <button
                   type="button"
                   className="primary-button"
-                  disabled={syncBusy}
+                  disabled={syncBusy || hasUnresolvedDeletes}
+                  title={hasUnresolvedDeletes ? "请先确认所有删除冲突" : undefined}
                   onClick={() => {
+                    if (hasUnresolvedDeletes) {
+                      notify("请先逐项确认所有删除冲突后再提交合并");
+                      return;
+                    }
                     const merged = applyThreeWaySyncMerge(
                       analysis,
                       syncDecisions,
@@ -1983,19 +2016,27 @@ export function SavedCollegesWorkspace({
                 <button
                   type="button"
                   className="secondary-button"
+                  disabled={hasUnresolvedDeletes}
+                  title={hasUnresolvedDeletes ? "请先确认所有删除冲突" : undefined}
                   onClick={() => {
+                    if (hasUnresolvedDeletes) {
+                      notify("请先逐项确认所有删除冲突后再应用到本地");
+                      return;
+                    }
                     const merged = applyThreeWaySyncMerge(
                       analysis,
                       syncDecisions,
                       syncDeleteDecisions,
                     );
                     replaceItems(merged);
+                    // 关键修复：版本号与共同基线同步推进为云端 remoteItems（保留未上传本地改动）
+                    writeStoredSyncBase(syncConflict.remoteItems);
                     setSyncVersion(syncConflict.remoteVersion);
                     setSyncConflict(null);
                     setSyncDecisions({});
                     setSyncDeleteDecisions({});
                     notify(
-                      `仅在本地应用合并结果（共 ${merged.length} 项），稍后可再上传云端`,
+                      `仅在本地应用合并结果（共 ${merged.length} 项），基线已对齐至 v${syncConflict.remoteVersion}，稍后可再上传云端`,
                     );
                   }}
                 >
