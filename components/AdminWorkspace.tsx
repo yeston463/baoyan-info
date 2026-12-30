@@ -144,6 +144,13 @@ const CHANNEL_KIND_LABELS: Record<string, string> = {
   tuimian_column: "推免专栏",
 };
 
+function formatAdminTimestamp(raw: string): string {
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return raw.slice(0, 19).replace("T", " ");
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} UTC`;
+}
+
 function pct(part: number, total: number): string {
   if (total <= 0) return "0%";
   return `${((part / total) * 100).toFixed(1)}%`;
@@ -916,7 +923,7 @@ export function AdminWorkspace() {
                           {log.action} · {log.entityType}/{log.entityId.slice(0, 10)}
                         </strong>
                         <span className="subtle-meta">
-                          {log.createdAt.slice(0, 19).replace("T", " ")} UTC
+                          {formatAdminTimestamp(log.createdAt)}
                           {log.reason ? ` · ${log.reason}` : ""}
                         </span>
                       </div>
@@ -975,7 +982,7 @@ export function AdminWorkspace() {
                             {STATUS_LABELS[row.status] ?? row.status}
                           </span>
                           <span className="subtle-meta">
-                            提交于 {row.createdAt.slice(0, 19).replace("T", " ")} UTC
+                            提交于 {formatAdminTimestamp(row.createdAt)}
                           </span>
                         </div>
                         <h3>

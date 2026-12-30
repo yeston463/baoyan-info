@@ -112,7 +112,10 @@ export async function GET(request: NextRequest) {
           wechatName: r.wechat_name ? String(r.wechat_name) : null,
           note: String(r.note ?? ""),
           status: String(r.status),
-          createdAt: String(r.created_at),
+          createdAt:
+            r.created_at instanceof Date
+              ? r.created_at.toISOString()
+              : String(r.created_at),
           currentSnapshot: {
             officialPortalUrl: r.official_portal_url
               ? String(r.official_portal_url)

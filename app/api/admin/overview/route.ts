@@ -40,8 +40,8 @@ export async function GET(request: NextRequest) {
         COUNT(*)::int AS total_schools,
         COUNT(*) FILTER (WHERE moe_985 = true)::int AS total_985,
         COUNT(*) FILTER (WHERE moe_211 = true)::int AS total_211,
-        COUNT(*) FILTER (WHERE COALESCE(discovery_method, '') <> 'public_search_index')::int AS direct_schools,
-        COUNT(*) FILTER (WHERE discovery_method = 'public_search_index')::int AS portal_only_schools
+        COUNT(*) FILTER (WHERE COALESCE(data_source_mode, '') <> 'public_search_index')::int AS direct_schools,
+        COUNT(*) FILTER (WHERE data_source_mode = 'public_search_index')::int AS portal_only_schools
       FROM institution
     `,
     sql`SELECT COUNT(*)::int AS total_units FROM academic_unit`,
@@ -185,7 +185,10 @@ export async function GET(request: NextRequest) {
         beforeJson: r.before_json ?? null,
         afterJson: r.after_json ?? null,
         reason: r.reason ? String(r.reason) : null,
-        createdAt: String(r.created_at),
+        createdAt:
+          r.created_at instanceof Date
+            ? r.created_at.toISOString()
+            : String(r.created_at),
       })),
     },
     { headers: { "Cache-Control": "no-store" } },

@@ -25,6 +25,13 @@ type OperatorRow = {
   created_at?: string;
 };
 
+function formatAuditTime(raw: string): string {
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return raw.slice(0, 19).replace("T", " ");
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
 export function AdminAuditAndRolesPanel({
   role,
   onNotice,
@@ -206,7 +213,7 @@ export function AdminAuditAndRolesPanel({
                 ) : (
                   logs.map((l) => (
                     <tr key={l.id}>
-                      <td className="subtle-meta">{l.createdAt.slice(0, 19).replace("T", " ")}</td>
+                      <td className="subtle-meta" style={{ whiteSpace: "nowrap" }}>{formatAuditTime(l.createdAt)}</td>
                       <td>
                         <strong>{l.actorId ?? l.actorType}</strong>
                         <div className="subtle-meta">{l.actorType}</div>

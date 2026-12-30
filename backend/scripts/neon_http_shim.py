@@ -164,6 +164,11 @@ def make_handler(default_dsn: str):
     return NeonShimHandler
 
 
+class _HighBacklogThreadingHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    request_queue_size = 128
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
@@ -171,7 +176,7 @@ def main() -> None:
     parser.add_argument("--dsn", default="")
     args = parser.parse_args()
     dsn = args.dsn or os.getenv("DATABASE_URL", "")
-    server = ThreadingHTTPServer((args.host, args.port), make_handler(dsn))
+    server = _HighBacklogThreadingHTTPServer((args.host, args.port), make_handler(dsn))
     print(f"NEON_HTTP_SHIM_READY=http://{args.host}:{args.port}/sql", flush=True)
     server.serve_forever()
 

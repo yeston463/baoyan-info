@@ -1,30 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { ProgramDetailClient } from "@/components/ProgramDetailClient";
-import { loadCuratedPrograms } from "@/lib/curated-programs";
-import { getProgramsReadMode, getPublicProgramById } from "@/lib/program-repository";
+import { getPublicProgramById } from "@/lib/program-repository";
 
 /**
- * 允许旧静态构建后新增的项目 ID 经动态路由打开（配合 PROGRAMS_READ_MODE=db）。
+ * 动态渲染并允许任意项目 ID 按需访问：
+ * - static / shadow / db 三种模式均实时遵循 PROGRAMS_READ_MODE
+ * - 避免 generateStaticParams + connection() 在 Next.js 16 触发 DYNAMIC_SERVER_USAGE (500)
+ * - 防止已下架项目或 V1→V2 更新被旧 ISR 缓存残留
  */
+export const dynamic = "force-dynamic";
 export const dynamicParams = true;
-
-export function generateStaticParams() {
-  if (getProgramsReadMode() !== "static") return [];
-  const { programs } = loadCuratedPrograms();
-  return programs.map((p) => ({ id: p.id }));
-}
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  if (getProgramsReadMode() !== "static") {
-    await connection();
-  }
   const { id } = await params;
   const found = await getPublicProgramById(id);
   if (found.status === "unpublished") {
@@ -49,9 +42,6 @@ export default async function ProgramDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  if (getProgramsReadMode() !== "static") {
-    await connection();
-  }
   const { id } = await params;
   const found = await getPublicProgramById(id);
   if (found.status === "unpublished") {

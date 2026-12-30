@@ -43,7 +43,10 @@ export async function GET(request: NextRequest) {
       beforeJson: sanitizeAuditPayload(r.before_json ?? null),
       afterJson: sanitizeAuditPayload(r.after_json ?? null),
       reason: r.reason ? String(r.reason) : null,
-      createdAt: String(r.created_at),
+      createdAt:
+        r.created_at instanceof Date
+          ? r.created_at.toISOString()
+          : String(r.created_at),
     }))
     .filter((it) => {
       if (!q) return true;
