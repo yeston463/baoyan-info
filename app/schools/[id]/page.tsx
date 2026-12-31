@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { getSiteUrl } from "@/lib/site-url";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ChannelMetaItem } from "@/components/OfficialChannelsBlock";
@@ -63,7 +64,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${name} 推免与二级学院官方入口｜保研信息网`,
       description: desc,
-      url: `https://baoyan-info.vercel.app/schools/${id}`,
+      url: `${getSiteUrl()}/schools/${id}`,
     },
   };
 }

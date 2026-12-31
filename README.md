@@ -1,6 +1,6 @@
 # 保研信息网（`baoyan-info`）
 
-线上地址：**https://baoyan-info.vercel.app/**
+线上地址：**https://baoyan-info.meoy.top/**（备用默认域名：`https://baoyan-info.vercel.app/`）
 
 零假数据、免注册可用的全国推免资格高校与科研院所官方入口导航与 **保研申请工作台**。**不自动抓取或猜测官方截止日期**，所有公告与要求以各校官网为准；支持五视图申请管理、静态日历 `.ics` / Excel `.csv` 导出、免注册跨端云同步、官网动态监测联动与服务端鉴权后台审核。
 

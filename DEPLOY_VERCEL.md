@@ -1,6 +1,6 @@
 # 保研信息网（`baoyan-info`）Vercel 公网部署手册
 
-线上生产地址：**https://baoyan-info.vercel.app/**
+线上生产地址：**https://baoyan-info.meoy.top/**（备用默认域名：`https://baoyan-info.vercel.app/`）
 
 > 架构采用 **Next.js（Vercel Serverless）+ Neon PostgreSQL（HTTP 无长连接）+ Upstash Redis REST + GitHub Actions 定时合规巡检**。同时保留仓内全量静态快照（431 所院校与 430 枚本地校徽），即使断库仍可正常访问首页导航与本地申请工作台。
 

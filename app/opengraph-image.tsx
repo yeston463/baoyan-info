@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ImageResponse } from "next/og";
+import { getSiteHost } from "@/lib/site-url";
 import type { CoverageStats } from "@/lib/types";
 
 export const alt = "保研信息网｜全国推免高校与科研院所官方入口导航";
@@ -58,7 +59,7 @@ export default function Image() {
             BY
           </div>
           <div style={{ fontSize: "30px", fontWeight: 700, color: "#0e4a3f" }}>
-            baoyan-info.vercel.app
+            {getSiteHost()}
           </div>
         </div>
 
