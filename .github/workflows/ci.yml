@@ -38,7 +38,7 @@ jobs:
       - run: python -m app.seed --with-demo-notices
         env:
           DATABASE_URL: sqlite:///./ci_check.sqlite3
-      - run: pytest
+      - run: python -m pytest
 
   postgres:
     runs-on: ubuntu-latest
@@ -72,7 +72,50 @@ jobs:
         working-directory: backend
         env:
           PG_TEST_DATABASE_URL: postgresql+psycopg://baoyan:baoyan_ci_password@127.0.0.1:5432/baoyan_ci
-        run: pytest tests/test_batch23e_postgres.py -v
+        run: python -m pytest tests/test_batch23e_postgres.py -v
+      - name: Re-seed 431 institutions and 102 curated programs for live Next.js smoke test
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg://baoyan:baoyan_ci_password@127.0.0.1:5432/baoyan_ci
+        run: |
+          python -c "
+          import json, psycopg
+          from pathlib import Path
+          dsn = 'postgresql://baoyan:baoyan_ci_password@127.0.0.1:5432/baoyan_ci'
+          with psycopg.connect(dsn, autocommit=True) as conn:
+              conn.execute('DROP SCHEMA public CASCADE; CREATE SCHEMA public;')
+          "
+          alembic upgrade head
+          python -c "
+          import json
+          from pathlib import Path
+          from app.db import configure_database, get_session_factory
+          from app.models import Institution
+          raw = json.loads(Path('../public/data/coverage-index.json').read_text(encoding='utf-8'))
+          configure_database('postgresql+psycopg://baoyan:baoyan_ci_password@127.0.0.1:5432/baoyan_ci')
+          with get_session_factory()() as s:
+              for row in raw['data']:
+                  s.add(Institution(
+                      id=str(row['id']),
+                      canonical_name=row.get('canonicalName') or row.get('currentDisplayName') or str(row['id']),
+                      current_display_name=row.get('currentDisplayName'),
+                      aliases_json=row.get('aliases') or [],
+                      province=row.get('province') or '',
+                      city=row.get('city') or '',
+                      moe_211=bool(row.get('moe211')),
+                      moe_985=bool(row.get('moe985')),
+                      double_first_class=bool(row.get('doubleFirstClass')),
+                      tuimian_eligible=row.get('tuimianEligible', True) is not False,
+                      tuimian_receiver_only=bool(row.get('tuimianReceiverOnly')),
+                      added_2025=bool(row.get('added2025')),
+                      data_source_mode=row.get('dataSourceMode'),
+                      needs_multi_campus_check=bool(row.get('needsMultiCampusCheck')),
+                      coverage_status=row.get('coverageStatus') or '已收录',
+                      official_portal_url=row.get('officialPortalUrl'),
+                  ))
+              s.commit()
+          "
+          python -m scripts.seed_curated_programs
       - name: Install & build Next.js app in db mode
         env:
           PROGRAMS_READ_MODE: db
@@ -92,6 +135,12 @@ jobs:
           npx next start -H 127.0.0.1 -p 3130 &
           WEB_PID=$!
           trap "kill $SHIM_PID $WEB_PID 2>/dev/null || true" EXIT
-          sleep 4
+          for i in $(seq 1 20); do
+            if curl -sf "http://127.0.0.1:3130/api/programs" > /dev/null 2>&1; then break; fi
+            sleep 1
+          done
           curl -sf "http://127.0.0.1:3130/api/programs" | grep -q '"total":102'
           curl -sf -H "x-admin-token: ci-admin-token-123456" "http://127.0.0.1:3130/api/admin/programs" | grep -q '"total":102'
+          curl -sf -H "x-admin-token: ci-admin-token-123456" "http://127.0.0.1:3130/api/admin/overview" | grep -q '"totalSchools":431'
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:3130/programs/prog-003-2027-tm')" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:3130/programs/nonexistent-draft-id')" = "404"
