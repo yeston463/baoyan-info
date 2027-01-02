@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { SiteShell } from "@/components/SiteShell";
 import { getSiteUrl } from "@/lib/site-url";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <UserStoreProvider>
           <SiteShell>{children}</SiteShell>
         </UserStoreProvider>
+        <Analytics />
       </body>
     </html>
   );
